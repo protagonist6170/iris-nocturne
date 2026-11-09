@@ -258,10 +258,40 @@ class VscodeTest(unittest.TestCase):
             theme["notificationCenterHeader.background"],
             theme["notifications.background"],
         )
-        self.assertEqual(theme["button.secondaryBackground"], "#2C3550")
-        self.assertEqual(theme["button.secondaryHoverBackground"], "#38415D")
-        self.assertEqual(theme["statusBarItem.prominentBackground"], "#2C3550")
-        self.assertEqual(theme["statusBarItem.prominentHoverBackground"], "#38415D")
+        for color, names in {
+            "#2B2D4A": (
+                "editorWidget.background", "editorSuggestWidget.background",
+                "editorHoverWidget.background", "quickInput.background",
+                "menu.background", "notifications.background",
+                "button.secondaryBackground", "statusBarItem.prominentBackground",
+            ),
+            "#22263E": (
+                "input.background", "dropdown.background",
+                "settings.textInputBackground", "settings.dropdownBackground",
+            ),
+            "#5A5C7C": (
+                "input.border", "dropdown.border", "settings.textInputBorder",
+                "settings.dropdownBorder",
+            ),
+            "#6E6A92": (
+                "menu.border", "editorWidget.border", "editorHoverWidget.border",
+            ),
+            "#403C5D": (
+                "button.secondaryHoverBackground",
+                "statusBarItem.prominentHoverBackground",
+            ),
+            "#4A456B": (
+                "menu.selectionBackground", "quickInputList.focusBackground",
+                "editorSuggestWidget.selectedBackground",
+            ),
+        }.items():
+            for name in names:
+                with self.subTest(color=name):
+                    self.assertEqual(theme[name], color)
+        self.assertEqual(theme["titleBar.activeBackground"], "#343054")
+        self.assertEqual(
+            theme["editor.selectionBackground"], self.palette["colors"]["selection"]
+        )
 
     def test_tree_surfaces_have_solid_fallbacks_and_distinct_gradient_states(self):
         theme = json.loads(
@@ -288,9 +318,9 @@ class VscodeTest(unittest.TestCase):
             "tree.indentGuidesStroke": "#B1B6D040",
             "tree.inactiveIndentGuidesStroke": "#B1B6D01F",
             "multiDiffEditor.headerBackground": "#302B57",
-            "multiDiffEditor.border": "#45516D",
-            "terminalStickyScroll.background": "#2C3550",
-            "terminalStickyScrollHover.background": "#38415D",
+            "multiDiffEditor.border": "#6E6A92",
+            "terminalStickyScroll.background": "#2B2D4A",
+            "terminalStickyScrollHover.background": "#403C5D",
         }.items():
             with self.subTest(color=name):
                 self.assertEqual(theme[name], color)
@@ -303,8 +333,8 @@ class VscodeTest(unittest.TestCase):
             "#9DA9FF40",
         })
         # Scoped tree colors must not recolor floating list widgets globally.
-        self.assertEqual(theme["list.hoverBackground"], "#38415D")
-        self.assertEqual(theme["quickInputList.focusBackground"], "#363D70")
+        self.assertEqual(theme["list.hoverBackground"], "#403C5D")
+        self.assertEqual(theme["quickInputList.focusBackground"], "#4A456B")
 
 
 if __name__ == "__main__":

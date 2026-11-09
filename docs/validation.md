@@ -287,11 +287,11 @@ with it disabled:
 | Tree drag and drop | Target feedback uses one `#9DA9FF40` layer, including selected targets and list/container targets, with iris insertion lines. Pinned targets retain their opaque gradient; active/inactive indentation guides use `#B1B6D040`/`#B1B6D01F` |
 | Editor Sticky Scroll | Pinned code and line numbers retain the coordinated opaque background; editor hover behavior is unchanged |
 | Other hover states | Common toolbars and unselected activity-bar icons retain `#37365F`; menus, quick input, suggestions, embedded Peek trees, Notebook, and extension webviews do not inherit the tree overrides |
-| Multi-file Diff | Headers use opaque `#302B57` and `#45516D` borders; inserted/deleted lines retain their semantic colors |
+| Multi-file Diff | Headers use opaque `#302B57` and `#6E6A92` borders; inserted/deleted lines retain their semantic colors |
 | Floating content | Settings JSON, Settings UI, modal editors, Peek, suggestions, hovers, find, command input, action lists, menus, notifications, inline-chat affordances, editor/terminal voice widgets, and the browser pause message cover underlying content |
-| Welcome onboarding | The card uses opaque `#2C3550`, including the editor-background role inherited by its nested controls. The outer `#0006` overlay and 8px blur remain native; blurred workbench content must not show through the card |
+| Welcome onboarding | The card uses opaque `#2B2D4A`, including the editor-background role inherited by its nested controls. The outer `#0006` overlay and 8px blur remain native; blurred workbench content must not show through the card |
 | Code | Python, C++, TS/TSX, Markdown, and configuration files preserve shared syntax categories and readable diagnostics and diffs |
-| Terminal | ANSI colors, background-colored output, selection, and the panel gradient remain legible. Terminal Sticky Scroll keeps opaque `#2C3550` with `#38415D` hover |
+| Terminal | ANSI colors, background-colored output, selection, and the panel gradient remain legible. Terminal Sticky Scroll keeps opaque `#2B2D4A` with `#403C5D` hover |
 | Notebook and Output Sticky Scroll | Notebook heading and Output pinned headers use opaque `#302B57`, matching editor Sticky Scroll. Other Notebook cells, focus/selection boundaries, Markdown, and existing output remain readable |
 | Window changes | Resizing, changing panel height/visibility, scrolling, and relocating views preserve gradient alignment and usable controls |
 | Solid fallback | With the gradient disabled, side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |

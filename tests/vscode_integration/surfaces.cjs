@@ -37,14 +37,14 @@ async function main() {
       // These inert fixtures exercise VS Code's installed CSS in the real
       // workbench cascade without signing in or starting microphone capture.
       const fixtures = [
-        ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], '#2C3550'],
-        ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], '#2C3550'],
-        ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], '#2C3550'],
-        ['action-list', ['action-widget'], '#2C3550'],
-        ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], '#2C3550'],
+        ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], '#2B2D4A'],
+        ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], '#2B2D4A'],
+        ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], '#2B2D4A'],
+        ['action-list', ['action-widget'], '#2B2D4A'],
+        ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], '#2B2D4A'],
         ['notebook-sticky', ['part editor', 'notebookOverlay', 'notebook-sticky-scroll-container'], '#302B57'],
         ['output-sticky', ['part panel', 'content', 'pane-body output-view', 'monaco-editor', 'sticky-widget'], '#302B57'],
-        ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], '#2C3550'],
+        ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], '#2B2D4A'],
         ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], 'transparent'],
       ];
       const color = (element) => {
@@ -65,7 +65,7 @@ async function main() {
           samples.push({name, expected, ...color(element)});
         }
         const onboarding = document.querySelector('.onboarding-a-card');
-        if (onboarding) samples.push({name: 'onboarding', expected: '#2C3550', ...color(onboarding)});
+        if (onboarding) samples.push({name: 'onboarding', expected: '#2B2D4A', ...color(onboarding)});
         const overlay = document.querySelector('.onboarding-a-overlay');
         const backdrop = overlay ? {background: getComputedStyle(overlay).backgroundColor, blur: getComputedStyle(overlay).backdropFilter} : null;
         return {title: document.title, samples, backdrop};

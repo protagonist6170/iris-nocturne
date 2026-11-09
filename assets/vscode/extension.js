@@ -6,7 +6,7 @@ const vscode = require('vscode');
 const {Background, value: record} = require('./background');
 const appearance = require('./managed-appearance.json');
 
-// Index top-level properties for local text edits. JSON.parse validates JSONC
+// Index object properties for local text edits. JSON.parse validates JSONC
 // after comments/trailing commas are masked; offsets still refer to the source.
 function settingsText(text) {
   const code = text.replace(/^\uFEFF/, ' ').replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
@@ -87,28 +87,48 @@ function settings() {
     return vscode.workspace.openTextDocument(vscode.Uri.parse(source.uri));
   }
   function patch(text, key, value) {
+    const keys = key.startsWith('color:') ? ['workbench.colorCustomizations', '[Iris Nocturne]', key.slice(6)] : [key];
+    return patchObject(text, keys, value, '  ', text.includes('\r\n') ? '\r\n' : '\n');
+  }
+  function patchObject(text, keys, value, fallbackIndent, newline) {
     const {data, properties, opening} = settingsText(text);
-    if (key.startsWith('color:')) {
-      const all = {...data['workbench.colorCustomizations']};
-      const iris = {...all['[Iris Nocturne]']};
-      if (value === undefined) delete iris[key.slice(6)]; else iris[key.slice(6)] = value;
-      if (Object.keys(iris).length) all['[Iris Nocturne]'] = iris; else delete all['[Iris Nocturne]'];
-      key = 'workbench.colorCustomizations';
-      value = Object.keys(all).length ? all : undefined;
-    }
+    const [key, ...rest] = keys;
     const index = properties.findIndex((property) => property.key === key);
     const property = properties[index];
+    if (rest.length) {
+      if (!property && value === undefined) return text;
+      if (property && (!data[key] || Array.isArray(data[key]) || typeof data[key] !== 'object')) {
+        throw new Error(`User setting ${key} must be a JSON object.`);
+      }
+      if (!property) {
+        let nested = value;
+        for (const name of rest.slice().reverse()) nested = {[name]: nested};
+        return patchObject(text, [key], nested, fallbackIndent, newline);
+      }
+      const original = text.slice(property.from, property.to);
+      const indent = text.slice(0, property.start).split('\n').at(-1).match(/^\s*/)[0];
+      const updated = patchObject(original, rest, value, indent + '  ', newline);
+      const parsed = settingsText(updated);
+      // Keep empty containers when they contain comments, including comments
+      // orphaned by removal of a managed property.
+      if (!parsed.properties.length && !/\/\*|\/\//.test(updated)) return patchObject(text, [key], undefined, fallbackIndent, newline);
+      return text.slice(0, property.from) + updated + text.slice(property.to);
+    }
     if (property && value === undefined) {
       const comma = property.comma ?? properties[index - 1]?.comma;
-      const edits = [{from: property.start, to: property.to}];
+      const removed = text.slice(property.start, property.to);
+      const comments = removed.replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|[^\s]/g,
+          (token) => token.startsWith('/') ? token : '');
+      const edits = [{from: property.start, to: property.to, replacement: comments}];
       if (comma !== undefined) edits.push({from: comma, to: comma + 1});
-      for (const {from, to} of edits.sort((a, b) => b.from - a.from)) text = text.slice(0, from) + text.slice(to);
+      for (const {from, to, replacement = ''} of edits.sort((a, b) => b.from - a.from)) text = text.slice(0, from) + replacement + text.slice(to);
     } else if (property) {
       const indent = text.slice(0, property.start).split('\n').at(-1).match(/^\s*/)[0];
-      text = text.slice(0, property.from) + JSON.stringify(value, null, 2).replace(/\n/g, '\n' + indent) + text.slice(property.to);
+      text = text.slice(0, property.from) + JSON.stringify(value, null, 2).replace(/\n/g, newline + indent) + text.slice(property.to);
     } else if (value !== undefined) {
+      const indent = properties.length ? text.slice(0, properties[0].start).split('\n').at(-1).match(/^\s*/)[0] : fallbackIndent;
       text = text.slice(0, opening + 1) +
-        `\n  ${JSON.stringify(key)}: ${JSON.stringify(value, null, 2).replace(/\n/g, '\n  ')}${properties.length ? ',' : ''}\n` + text.slice(opening + 1);
+        `${newline}${indent}${JSON.stringify(key)}: ${JSON.stringify(value, null, 2).replace(/\n/g, newline + indent)}${properties.length ? ',' : ''}${newline}` + text.slice(opening + 1);
     }
     return text;
   }

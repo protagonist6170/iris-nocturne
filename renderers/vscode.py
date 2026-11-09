@@ -13,7 +13,7 @@ EXPORT_DIR = "vscode"
 # Direction D's application chrome is local to this adapter. Keep its native
 # theme and optional stylesheet in agreement without changing shared colors.
 D_CHROME = {
-    "TITLEBAR": "#302A58",
+    "TITLEBAR": "#343054",
     "TABS": "#2D2855",
     "ACTIVE_TAB": "#47416F",
     "UNFOCUSED_TAB": "#3A355F",
@@ -32,10 +32,12 @@ D_CHROME = {
     "TREE_INACTIVE_GUIDE": "#B1B6D01F",
     "TREE_STICKY_BORDER": "#A7A1CF3B",
     "CURRENT_LINE": "#2E3457",
-    "FLOATING_SURFACE": "#2C3550",
-    "FLOATING_INPUT": "#253049",
-    "FLOATING_HOVER": "#38415D",
-    "FLOATING_BORDER": "#45516D",
+    "FLOATING_SURFACE": "#2B2D4A",
+    "FLOATING_INPUT": "#22263E",
+    "FLOATING_HOVER": "#403C5D",
+    "FLOATING_SELECTION": "#4A456B",
+    "FLOATING_INPUT_BORDER": "#5A5C7C",
+    "FLOATING_BORDER": "#6E6A92",
 }
 
 
@@ -148,8 +150,6 @@ def _workbench_colors(
             "notebook.outputContainerBorderColor",
         ),
         "floating_border": (
-            "input.border",
-            "dropdown.border",
             "menu.border",
             "editorWidget.border",
             "editorSuggestWidget.border",
@@ -158,9 +158,13 @@ def _workbench_colors(
             "notificationToast.border",
             "widget.border",
             "pickerGroup.border",
+            "debugToolBar.border",
+        ),
+        "floating_input_border": (
+            "input.border",
+            "dropdown.border",
             "settings.textInputBorder",
             "settings.dropdownBorder",
-            "debugToolBar.border",
         ),
         "muted": (
             "sideBar.foreground",
@@ -281,6 +285,7 @@ def _workbench_colors(
         "floating_input": D_CHROME["FLOATING_INPUT"],
         "floating_hover": D_CHROME["FLOATING_HOVER"],
         "floating_border": D_CHROME["FLOATING_BORDER"],
+        "floating_input_border": D_CHROME["FLOATING_INPUT_BORDER"],
     }
     result = {
         name: workbench_colors[role]
@@ -311,6 +316,9 @@ def _workbench_colors(
             "tree.inactiveIndentGuidesStroke": D_CHROME["TREE_INACTIVE_GUIDE"],
             "multiDiffEditor.headerBackground": D_CHROME["SIDEBAR_TITLE"],
             "multiDiffEditor.border": D_CHROME["FLOATING_BORDER"],
+            "menu.selectionBackground": D_CHROME["FLOATING_SELECTION"],
+            "quickInputList.focusBackground": D_CHROME["FLOATING_SELECTION"],
+            "editorSuggestWidget.selectedBackground": D_CHROME["FLOATING_SELECTION"],
             "toolbar.hoverBackground": D_CHROME["SIDEBAR_HOVER"],
             "modernActivityBarItem.hoverBackground": D_CHROME["SIDEBAR_HOVER"],
             "editor.lineHighlightBackground": D_CHROME["CURRENT_LINE"],

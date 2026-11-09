@@ -521,6 +521,41 @@ test('JSONC local edits preserve unrelated text, comments, escaped keys and trai
   assert.deepEqual(f.config.get('workbench.colorCustomizations'), {'[Other Theme]': {'editor.background': '#112233'}});
 });
 
+test('background reviews preserve comments and unmanaged colors inside JSONC customizations', async (t) => {
+  const f = await fixture(t);
+  const other = '    "[Other Theme]": {\n      // other theme background\n      "editor.background": "#112233",\n    },';
+  const personal = '      // personal Iris color\n      "editor.foreground" : "#abcdef",';
+  const managed = '      "terminal.background" /* managed color */ : "#123456",';
+  f.editDocument(f.document, `{\n  "workbench.colorTheme": "Iris Nocturne",\n  "workbench.colorCustomizations": {\n${other}\n    "[Iris Nocturne]": {\n${personal}\n${managed}\n    },\n  },\n}`.replaceAll('\n', '\r\n'));
+  f.saveSettings();
+  await f.activate();
+  f.responses.set('theme', null);
+  const verify = (enabled) => {
+    const text = f.document.getText();
+    assert.ok(text.includes(other.replaceAll('\n', '\r\n')), 'other theme text is unchanged');
+    assert.ok(text.includes(personal.replaceAll('\n', '\r\n')), 'unmanaged Iris text is unchanged');
+    assert.ok(text.includes('/* managed color */'), 'comment beside managed value survives');
+    assert.doesNotMatch(text, /(?<!\r)\n/, 'line endings remain CRLF');
+    const colors = parse(text)['workbench.colorCustomizations'];
+    assert.equal(colors['[Other Theme]']['editor.background'], '#112233');
+    assert.equal(colors['[Iris Nocturne]']['editor.foreground'], '#abcdef');
+    assert.equal(colors['[Iris Nocturne]']['terminal.background'], enabled ? '#00000000' : '#123456');
+    assert.equal(colors['[Iris Nocturne]']['minimap.background'], enabled ? '#00000000' : undefined);
+  };
+  for (const restore of ['disableGradient', 'restoreAppearance']) {
+    await f.complete('enableGradient');
+    verify(true);
+    if (restore === 'disableGradient') {
+      f.editDocument(f.document, f.document.text.replace('"minimap.background": "#00000000"',
+          '"minimap.background" /* added while enabled */: "#00000000"'));
+      f.saveSettings();
+    }
+    await f.complete(restore);
+    verify(false);
+    assert.ok(f.document.text.includes('/* added while enabled */'));
+  }
+});
+
 for (const titleBar of [undefined, 'custom']) {
 test(`restarting binds recorded resources when application settings ${titleBar ? 'needed no edit' : 'were edited'}`, async (t) => {
   const f = await fixture(t);
