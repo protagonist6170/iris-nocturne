@@ -259,7 +259,8 @@ class VscodeTest(unittest.TestCase):
             theme["notifications.background"],
         )
         for color, names in {
-            "#2B2D4A": (
+            "#3D4063": (
+                "welcomePage.tileBackground",
                 "editorWidget.background", "editorSuggestWidget.background",
                 "editorHoverWidget.background", "quickInput.background",
                 "menu.background", "notifications.background",
@@ -319,7 +320,7 @@ class VscodeTest(unittest.TestCase):
             "tree.inactiveIndentGuidesStroke": "#B1B6D01F",
             "multiDiffEditor.headerBackground": "#302B57",
             "multiDiffEditor.border": "#6E6A92",
-            "terminalStickyScroll.background": "#2B2D4A",
+            "terminalStickyScroll.background": "#3D4063",
             "terminalStickyScrollHover.background": "#403C5D",
         }.items():
             with self.subTest(color=name):

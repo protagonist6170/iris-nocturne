@@ -289,9 +289,9 @@ with it disabled:
 | Other hover states | Common toolbars and unselected activity-bar icons retain `#37365F`; menus, quick input, suggestions, embedded Peek trees, Notebook, and extension webviews do not inherit the tree overrides |
 | Multi-file Diff | Headers use opaque `#302B57` and `#6E6A92` borders; inserted/deleted lines retain their semantic colors |
 | Floating content | Settings JSON, Settings UI, modal editors, Peek, suggestions, hovers, find, command input, action lists, menus, notifications, inline-chat affordances, editor/terminal voice widgets, and the browser pause message cover underlying content |
-| Welcome onboarding | The card uses opaque `#2B2D4A`, including the editor-background role inherited by its nested controls. The outer `#0006` overlay and 8px blur remain native; blurred workbench content must not show through the card |
+| Welcome page | Walkthrough tiles use `#3D4063` and brighten on hover. The onboarding card and its nested editor backgrounds use the same opaque color over the native `#0006` overlay and 8px blur |
 | Code | Python, C++, TS/TSX, Markdown, and configuration files preserve shared syntax categories and readable diagnostics and diffs |
-| Terminal | ANSI colors, background-colored output, selection, and the panel gradient remain legible. Terminal Sticky Scroll keeps opaque `#2B2D4A` with `#403C5D` hover |
+| Terminal | ANSI colors, background-colored output, selection, and the panel gradient remain legible. Terminal Sticky Scroll uses opaque `#3D4063` with `#403C5D` hover |
 | Notebook and Output Sticky Scroll | Notebook heading and Output pinned headers use opaque `#302B57`, matching editor Sticky Scroll. Other Notebook cells, focus/selection boundaries, Markdown, and existing output remain readable |
 | Window changes | Resizing, changing panel height/visibility, scrolling, and relocating views preserve gradient alignment and usable controls |
 | Solid fallback | With the gradient disabled, side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |
