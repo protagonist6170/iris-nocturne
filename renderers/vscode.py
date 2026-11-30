@@ -9,6 +9,7 @@ import theme_source
 
 VERSION = "0.1.0"
 EXPORT_DIR = "vscode"
+NOTEBOOK_CELL_TINT = "#AAC6DB"
 
 # Direction D's application chrome is local to this adapter. Keep its native
 # theme and optional stylesheet in agreement without changing shared colors.
@@ -238,13 +239,6 @@ def _workbench_colors(
             "notebook.selectedCellBackground",
             "button.background",
         ),
-        "line": (
-            "editor.lineHighlightBackground",
-            "toolbar.hoverBackground",
-            "notebook.focusedCellBackground",
-            "notebook.cellHoverBackground",
-            "notebook.cellStatusBarItemHoverBackground",
-        ),
         "search": (
             "editor.findMatchBackground",
             "editor.findMatchHighlightBackground",
@@ -352,6 +346,9 @@ def _workbench_colors(
             "inputValidation.errorBackground": colors["diff_delete"],
             "inputValidation.warningBackground": colors["search"],
             "inputValidation.infoBackground": colors["diff_change"],
+            "notebook.cellHoverBackground": NOTEBOOK_CELL_TINT + "2E",
+            "notebook.focusedCellBackground": NOTEBOOK_CELL_TINT + "3D",
+            "notebook.cellStatusBarItemHoverBackground": NOTEBOOK_CELL_TINT + "4D",
             "notebook.outputContainerBackgroundColor": colors["background"],
             "editorBracketMatch.background": colors["selection"] + "80",
             "editorBracketMatch.border": colors["accent"] + "80",
