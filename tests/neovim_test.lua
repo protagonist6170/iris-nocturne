@@ -34,6 +34,7 @@ local expected = {
   namespace = { "namespace_reference", "namespace_reference" },
   class = { "type_reference", "type_declaration" },
   type = { "type_reference", "type_declaration" },
+  enumMember = { "member_reference", "member_declaration" },
 }
 for kind, roles in pairs(expected) do
   for _, modifiers in ipairs({
@@ -64,6 +65,8 @@ for _, name in ipairs(callable_groups) do
   assert(vim.api.nvim_get_hl(0, { name = name, link = false }).fg == 0x8F9FFF, name)
 end
 for name, color in pairs({
+  IrisNocturneMemberDeclaration = 0x299ED9,
+  IrisNocturneMemberReference = 0x299ED9,
   BlinkCmpKindEvent = 0xB3A9FF,
   BlinkCmpKindConstructor = 0x9CBFFF,
   ["@constructor"] = 0x4DC5FD,
@@ -88,7 +91,7 @@ local fixtures = {
       "import numpy as np",
     },
     checks = {
-      { 1, "Model", 0x85BAFE },
+      { 1, "Model", 0x4DC5FD },
       { 2, "data_fingerprints", 0x8F9FFF },
       { 2, "cora", 0xEBA0AC },
       { 3, "c", 0xF4F2F9 },
@@ -114,7 +117,7 @@ local fixtures = {
       "bool check(int value) { if (value > 1 && value != 0) return true; else throw value; }",
     },
     checks = {
-      { 1, "Model", 0x85BAFE },
+      { 1, "Model", 0x4DC5FD },
       { 1, "scale", 0x8F9FFF },
       { 1, "value", 0xEBA0AC, 1 },
       { 1, "value", 0xF4F2F9, 2 },
@@ -136,7 +139,7 @@ local fixtures = {
       "fn check() -> bool { for value in [1, 2] { if value > 1 { return true; } } false }",
     },
     checks = {
-      { 1, "Model", 0x85BAFE },
+      { 1, "Model", 0x4DC5FD },
       { 1, "i32", 0xC9A1FE },
       { 2, "build", 0x8F9FFF },
       { 2, "item", 0xEBA0AC, 1 },
@@ -155,7 +158,7 @@ fixtures.python = {
   lines = vim.fn.readfile(fixture_root .. "syntax.py"),
   checks = {
     { 2, "import", 0xC9A1FE }, { 2, "re", 0xFFD18A },
-    { 3, "from", 0xC9A1FE }, { 6, "GraphFilter", 0x85BAFE },
+    { 3, "from", 0xC9A1FE }, { 6, "GraphFilter", 0x4DC5FD },
     { 7, "Filter", 0x7EDBD0 }, { 9, "@", 0xFF8F7D },
     { 9, "lru_cache", 0xFF8F7D }, { 9, "maxsize", 0xEBA0AC },
     { 10, "collect", 0x8F9FFF }, { 10, "self", 0xFF7C96 },
@@ -195,6 +198,7 @@ fixtures.json = {
   checks = {
     { 2, "enabled", 0x8ACFF5 }, { 2, "true", 0xD2B5FF },
     { 3, "16", 0x7DD300 }, { 4, "graph", 0xFF981F },
+    { 5, "null", 0xD2B5FF }, { 6, "null", 0xFF981F },
   },
 }
 fixtures.yaml = {
@@ -203,6 +207,7 @@ fixtures.yaml = {
     { 1, "defaults", 0x8ACFF5 }, { 1, "base", 0xFFD18A },
     { 2, "true", 0xD2B5FF }, { 3, "16", 0x7DD300 },
     { 4, "base", 0xFFD18A },
+    { 5, "null", 0xD2B5FF }, { 6, "null", 0xFF981F },
   },
 }
 fixtures.toml = {

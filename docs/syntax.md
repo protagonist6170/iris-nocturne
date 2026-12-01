@@ -22,8 +22,8 @@ in your configuration.
 | `parameter_reference` | `#EBA0AC` | Identified parameters and named call arguments; Mocha maroon |
 | `namespace_reference` | `#FFD18A` | Identified modules and namespaces |
 | `type_reference` | `#4DC5FD` | Ordinary and library type references |
-| `type_declaration` | `#85BAFE` | Type declaration and definition names |
-| `member_reference` / `member_declaration` | `#299ED9` / `#5297E0` | Named constants and enum members, retaining reference/declaration shades |
+| `type_declaration` | `#4DC5FD` | Type declaration and definition names |
+| `member_reference` / `member_declaration` | `#299ED9` | Named constant and enum member references and declarations |
 | `builtin_type` | `#C9A1FE` | Types explicitly classified as built-in by syntax or semantic services |
 | `builtin_variable` | `#FF7C96` | Identified language built-ins such as `self`, `cls`, and `this` |
 | `operator` | `#7EDBD0` | Identified symbolic operators |
@@ -33,7 +33,8 @@ in your configuration.
 | `regexp` | `#EBA0AC` | Regex body; recognized classes, escapes, and operators can use finer rules |
 
 Variables, fields, parameters, and modules use the same category color for
-declarations and references. Types and named constants have declaration shades.
+declarations and references. Types, named constants, and enum members retain
+separate declaration and reference roles for independent customization.
 Macros, preprocessors, boolean/null literals, and escapes have dedicated roles.
 
 The shorter `type`, `function`, `member`, and `constant` roles support interface,
@@ -49,10 +50,11 @@ Conditional keywords are italic when the parser exposes a separate category.
 
 The VSIX reuses the ordered TextMate rules and enables semantic highlighting.
 Functions and methods share iris blue; parameters are pink, properties light
-blue, and namespaces pale gold. Types and enum members use distinct shades for
-declarations and definitions. The `readonly`, `static`, `async`, and library-origin
-modifiers preserve the symbol's category color. Deprecated symbols retain
-strikethrough, and explicit `selfParameter` tokens use the built-in variable role.
+blue, and namespaces pale gold. User-defined types use cyan at both definitions and
+references. Enum members use blue at both positions. The
+`readonly`, `static`, `async`, and library-origin modifiers preserve the symbol's
+category color. Deprecated symbols retain strikethrough, and explicit
+`selfParameter` tokens use the built-in variable role.
 
 Installed language extensions determine the semantic detail available for Python,
 C++, and TS/TSX. Standard token classifications do not always distinguish built-in
@@ -75,15 +77,15 @@ reference's category or origin from its name or an import statement.
 
 The following describes the [local mappings](examples.md#semantic-roles-and-queries)
 expected by `tests/neovim_test.lua`. Your configuration must implement them using
-Tree-sitter captures and LSP tokens. Only types and enum members use
-`declaration`/`definition` to select declaration shades.
+Tree-sitter captures and LSP tokens. For types and enum members, the
+`declaration` and `definition` modifiers select the declaration role.
 
 `defaultLibrary`, `readonly`, `static`, and `async` do not change foreground
 colors. Explicit `builtin` classifications distinguish built-in types from
 built-in variables; deprecated symbols retain strikethrough. Theme-specific
 captures take precedence over ordinary syntax captures, with semantic tokens
-providing further classification. Python `None` and C++ `nullptr` keep their
-literal colors.
+providing further classification. JSON and YAML `null`, Python `None`, and C++
+`nullptr` use the literal color (`#D2B5FF`).
 
 ### Examples across languages
 

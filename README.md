@@ -140,8 +140,9 @@ rounded to 8-bit sRGB. Backgrounds, interface colors, diagnostics, and terminal
 ANSI colors are adaptations.
 
 Identifier categories draw on Catppuccin Mocha. Functions and Zsh commands share
-soft iris blue (`#8F9FFF`); other symbols use distinct category colors, with
-declaration shades for types and named constants. See the
+soft iris blue (`#8F9FFF`). Type declarations and references share cyan
+(`#4DC5FD`). Named constants and enum members use blue (`#299ED9`) at both
+declarations and references. See the
 [syntax guide](docs/syntax.md) for mappings and parser limitations, and
 [`palette.json`](palette.json) for source notes.
 

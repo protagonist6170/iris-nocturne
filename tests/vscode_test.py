@@ -116,9 +116,7 @@ class VscodeTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_semantic_rules_preserve_categories_and_only_type_constant_shades(
-        self,
-    ):
+    def test_semantic_rules_preserve_categories_and_declaration_roles(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )

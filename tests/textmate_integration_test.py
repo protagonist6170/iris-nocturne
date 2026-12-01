@@ -78,12 +78,14 @@ class TextMateIntegrationTest(unittest.TestCase):
             ("json", (FIXTURES / "syntax.json").read_text(), [
                 (2, "enabled", "field_reference"), (2, "true", "constant"),
                 (3, "16", "number"), (4, "graph", "string"),
+                (5, "null", "constant"), (6, "null", "string"),
             ]),
             ("yaml", (FIXTURES / "syntax.yaml").read_text(), [
                 (1, "defaults", "field_reference"),
                 (1, "base", "namespace_reference"),
                 (2, "true", "constant"), (3, "16", "number"),
                 (4, "base", "namespace_reference"),
+                (5, "null", "constant"), (6, "null", "string"),
             ]),
             ("toml", (FIXTURES / "syntax.toml").read_text(), [
                 (1, "filter", "namespace_reference"), (2, "enabled", "field_reference"),

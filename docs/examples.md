@@ -108,8 +108,9 @@ This is a local helper convention, not a native Blink option. Keep other kinds
 and completion text styles in your existing mappings. Constructors use the type
 color, macros the preprocessor color, and decorators the decorator color.
 
-Queries for Python, C++, Rust, TOML, Markdown, and Markdown inline can extend the
-installed runtime under `after/queries/`. Use `; extends` and gate theme-specific
+Queries under `after/queries/` extend the installed runtime. Capture JSON
+`(null)` and YAML `(null_scalar)` as `@iris_nocturne.literal`, the same capture
+used for Python `None` and C++ `nullptr`. Use `; extends` and gate theme-specific
 captures with `#iris-nocturne?`. Register the predicate even when starting with a
 fallback theme. On a theme switch, refresh semantic overrides and invalidate
 theme-specific captures. The predicate and lifecycle handling are local code

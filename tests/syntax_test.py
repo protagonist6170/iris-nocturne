@@ -31,6 +31,8 @@ class SyntaxTest(unittest.TestCase):
             "Namespaces and modules": "namespace_reference",
             "Value declarations": "variable_reference",
             "Library values": "variable_reference",
+            "Named constants": "member_reference",
+            "Constant declarations": "member_declaration",
             "Type references": "type_reference",
             "Library types": "type_reference",
             "Primitive types": "builtin_type",
