@@ -214,6 +214,12 @@
   border-color: #11142bd9 !important;
 }
 
+/* VS Code draws the Welcome focus ring on the page or its rounded overlay. */
+.monaco-workbench .gettingStartedContainer:focus-visible,
+.monaco-workbench .gettingStartedContainer.focus-outline-rounded:focus-visible::after {
+  outline: none !important;
+}
+
 /* Translucent cells retain focus/selection borders and solid output content. */
 .monaco-workbench .notebookOverlay,
 .monaco-workbench .notebookOverlay .monaco-list-rows,
