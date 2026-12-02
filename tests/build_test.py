@@ -1,5 +1,7 @@
 """Checks for preserving managed application configuration."""
 
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -44,19 +46,73 @@ class BuildTest(unittest.TestCase):
             source = Path(directory)
             config = source / ".config/starship.toml"
             config.parent.mkdir()
-            original = (
-                'palette = "previous"\n'
-                f"{build.BEGIN}\n{build.END}\n"
-                '[character]\nsuccess_symbol = "keep"\n'
-            )
-            config.write_text(original, encoding="utf-8")
+            prefix = f'palette = "previous"\n{build.BEGIN}\r\n'.encode()
+            suffix = (
+                f"{build.END}\r\n# my prompt\n"
+                '[character]\r\nsuccess_symbol = "keep"'
+            ).encode()
+            original = prefix + suffix
+            config.write_bytes(original)
             outputs = build.generate(source)
-            self.assertEqual(config.read_text(encoding="utf-8"), original)
-        starship = outputs[".config/starship.toml"].decode("utf-8")
-        self.assertTrue(starship.startswith('palette = "previous"\n'))
-        self.assertTrue(
-            starship.endswith('[character]\nsuccess_symbol = "keep"\n')
-        )
+            self.assertEqual(config.read_bytes(), original)
+            starship = outputs[".config/starship.toml"]
+            self.assertTrue(starship.startswith(prefix))
+            self.assertTrue(starship.endswith(suffix))
+            body = starship[len(prefix) : -len(suffix)]
+            self.assertNotIn(b"\n", body.replace(b"\r\n", b""))
+            config.write_bytes(starship)
+            self.assertEqual(
+                build.generate(source)[".config/starship.toml"], starship
+            )
+
+    def test_export_rejects_markers_that_move_a_following_setting(self):
+        for relative, before, after in (
+            (".config/starship.toml", "", 'palette = "iris-nocturne"'),
+            (".config/herdr/config.toml", "[theme]\n", 'name = "catppuccin"'),
+        ):
+            with (
+                self.subTest(relative=relative),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                root = Path(directory)
+                config = root / "source" / relative
+                config.parent.mkdir(parents=True)
+                original = (
+                    f"{before}{build.BEGIN}\n{build.END}\n\n# keep\n{after}\n"
+                )
+                config.write_text(original, encoding="utf-8")
+                output = root / "output"
+                command = [
+                    sys.executable, "-B",
+                    str(theme_source.THEME_DIR / "build.py"),
+                    "--source-root", str(root / "source"),
+                    "--output-root", str(output),
+                ]
+                for options in ([], ["--check"]):
+                    result = subprocess.run(
+                        command + options, capture_output=True, text=True
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(relative, result.stderr)
+                    self.assertIn("Move the markers", result.stderr)
+                    self.assertFalse(output.exists())
+                self.assertEqual(config.read_text(encoding="utf-8"), original)
+
+    def test_keys_can_follow_a_block_if_their_table_is_preserved(self):
+        for header, table in (
+            ('[theme."custom"]', "custom"),
+            ("# [theme.custom]", None),
+        ):
+            with self.subTest(header=header):
+                config = (
+                    f"[theme]\n{build.BEGIN}\n{header}\n{build.END}\nextra = 1\n"
+                )
+                result = build.replace_block(
+                    config, '[theme.custom]\naccent = "blue"\n',
+                    preserve_disabled=True,
+                )
+                theme = tomllib.loads(result)["theme"]
+                self.assertEqual((theme[table] if table else theme)["extra"], 1)
 
     def test_exports_share_syntax_and_have_valid_formats(self):
         outputs = build.generate()

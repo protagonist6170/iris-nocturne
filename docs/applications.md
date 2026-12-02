@@ -423,7 +423,11 @@ region. Put exactly one ordered pair of markers in each existing file:
 ```
 
 By default, the generator reads these files from the output directory and
-replaces the marked content, keeping settings outside the block. Missing,
+replaces the marked content, keeping settings and line endings outside the
+block. Place new markers after the last setting of a table, immediately before
+the next table header or at the end of the file. The generator reports the
+marker line if the new color table would take ownership of a following setting.
+It uses the BEGIN line ending for the generated colors. Missing,
 repeated, or misordered markers are rejected, and the merged result must be
 valid TOML. If a file does not exist, the generator emits a standalone marked
 color block for you to merge into the application config.

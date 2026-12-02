@@ -12,27 +12,27 @@
   --vscode-sideBarSectionHeader-background: transparent !important;
   --vscode-panel-background: transparent !important;
   --vscode-editorGroup-emptyBackground: transparent !important;
-  --vscode-editorGroupHeader-tabsBackground: {{TABS}} !important;
-  --vscode-editorGroupHeader-noTabsBackground: {{TABS}} !important;
-  --vscode-tab-activeBackground: {{ACTIVE_TAB}} !important;
-  --vscode-tab-inactiveBackground: {{TABS}} !important;
-  --vscode-tab-unfocusedActiveBackground: {{UNFOCUSED_TAB}} !important;
-  --vscode-tab-unfocusedInactiveBackground: {{TABS}} !important;
-  --vscode-scrollbarSlider-background: {{SCROLLBAR}} !important;
-  --vscode-scrollbarSlider-hoverBackground: {{SCROLLBAR_HOVER}} !important;
-  --vscode-scrollbarSlider-activeBackground: {{SCROLLBAR_ACTIVE}} !important;
+  --vscode-editorGroupHeader-tabsBackground: {{editorGroupHeader.tabsBackground}} !important;
+  --vscode-editorGroupHeader-noTabsBackground: {{editorGroupHeader.noTabsBackground}} !important;
+  --vscode-tab-activeBackground: {{tab.activeBackground}} !important;
+  --vscode-tab-inactiveBackground: {{tab.inactiveBackground}} !important;
+  --vscode-tab-unfocusedActiveBackground: {{tab.unfocusedActiveBackground}} !important;
+  --vscode-tab-unfocusedInactiveBackground: {{tab.unfocusedInactiveBackground}} !important;
+  --vscode-scrollbarSlider-background: {{scrollbarSlider.background}} !important;
+  --vscode-scrollbarSlider-hoverBackground: {{scrollbarSlider.hoverBackground}} !important;
+  --vscode-scrollbarSlider-activeBackground: {{scrollbarSlider.activeBackground}} !important;
   --vscode-breadcrumb-background: transparent !important;
   --vscode-notebook-editorBackground: transparent !important;
   --vscode-notebook-cellEditorBackground: transparent !important;
-  --vscode-editorWidget-background: {{FLOATING_SURFACE}} !important;
-  --vscode-editorSuggestWidget-background: {{FLOATING_SURFACE}} !important;
-  --vscode-editorHoverWidget-background: {{FLOATING_SURFACE}} !important;
-  --vscode-quickInput-background: {{FLOATING_SURFACE}} !important;
-  --vscode-menu-background: {{FLOATING_SURFACE}} !important;
-  --vscode-notifications-background: {{FLOATING_SURFACE}} !important;
-  --vscode-editorWidget-border: {{FLOATING_BORDER}} !important;
-  --vscode-editorSuggestWidget-border: {{FLOATING_BORDER}} !important;
-  --vscode-editorHoverWidget-border: {{FLOATING_BORDER}} !important;
+  --vscode-editorWidget-background: {{editorWidget.background}} !important;
+  --vscode-editorSuggestWidget-background: {{editorSuggestWidget.background}} !important;
+  --vscode-editorHoverWidget-background: {{editorHoverWidget.background}} !important;
+  --vscode-quickInput-background: {{quickInput.background}} !important;
+  --vscode-menu-background: {{menu.background}} !important;
+  --vscode-notifications-background: {{notifications.background}} !important;
+  --vscode-editorWidget-border: {{editorWidget.border}} !important;
+  --vscode-editorSuggestWidget-border: {{editorSuggestWidget.border}} !important;
+  --vscode-editorHoverWidget-border: {{editorHoverWidget.border}} !important;
   background: var(--iris-background) center / 100% 100% no-repeat !important;
 }
 
@@ -66,7 +66,7 @@
 }
 
 .monaco-workbench .part.titlebar {
-  background-color: {{TITLEBAR}} !important;
+  background-color: {{titleBar.activeBackground}} !important;
 }
 
 /* Ordinary section headers reveal the region; pinned tree rows must cover it. */
@@ -168,19 +168,19 @@
 /* Match the approved purple chrome while preserving native tab states/layout. */
 .monaco-workbench .part.editor .editor-group-container > .title,
 .monaco-workbench .part.editor .tabs-container {
-  background-color: {{TABS}} !important;
+  background-color: {{editorGroupHeader.tabsBackground}} !important;
 }
 
 .monaco-workbench .part.editor .tab {
-  background-color: {{TABS}} !important;
+  background-color: {{tab.inactiveBackground}} !important;
 }
 
 .monaco-workbench .part.editor .editor-group-container.active .tab.active {
-  background-color: {{ACTIVE_TAB}} !important;
+  background-color: {{tab.activeBackground}} !important;
 }
 
 .monaco-workbench .part.editor .editor-group-container:not(.active) .tab.active {
-  background-color: {{UNFOCUSED_TAB}} !important;
+  background-color: {{tab.unfocusedActiveBackground}} !important;
 }
 
 /* Modern connected tabs paint their surface in a separate inner layer. */
@@ -231,8 +231,8 @@
 /* Floating editors must cover underlying code; main editor gradients stay. */
 .monaco-workbench .part.editor.modal-editor-part,
 .monaco-workbench .part.editor .editor-instance:has(.settings-editor) {
-  --vscode-editor-background: {{FLOATING_SURFACE}} !important;
-  background-color: {{FLOATING_SURFACE}} !important;
+  --vscode-editor-background: {{editorWidget.background}} !important;
+  background-color: {{editorWidget.background}} !important;
 }
 
 /* Embedded Peek editors otherwise inherit the main editor's transparency. */
@@ -245,14 +245,14 @@
  */
 .monaco-workbench .notebookOverlay .notebook-sticky-scroll-container,
 .monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .sticky-widget {
-  background-color: {{SIDEBAR_TITLE}} !important;
+  background-color: {{editorStickyScroll.background}} !important;
 }
 
 /* Onboarding reuses the editor canvas color for its card and nested controls.
  * Restore that role at the card boundary; the outer blurred veil stays native.
  */
 .monaco-workbench .onboarding-a-card {
-  --vscode-editor-background: {{FLOATING_SURFACE}} !important;
+  --vscode-editor-background: {{welcomePage.tileBackground}} !important;
 }
 
 /* Newer multi-diff header modes also use the transparent sidebar/editor roles.
@@ -260,11 +260,11 @@
  */
 .monaco-workbench .part.editor .multiDiffEditor .multiDiffEntry > .header,
 .monaco-workbench .part.editor .multiDiffEditor .multiDiffEntry > .header > .header-content {
-  background: {{SIDEBAR_TITLE}} !important;
+  background: {{multiDiffEditor.headerBackground}} !important;
 }
 
 .monaco-workbench .part.editor .multiDiffEditor .multiDiffEntry > .header > .header-content {
-  border-color: {{FLOATING_BORDER}} !important;
+  border-color: {{multiDiffEditor.border}} !important;
 }
 
 /* Canvas-role consumers and native glass popups need the same solid backing

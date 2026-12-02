@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import re
 import zipfile
 
 import theme_source
@@ -41,6 +42,110 @@ D_CHROME = {
     "FLOATING_BORDER": "#6E6A92",
 }
 
+# Native workbench keys grouped by their Direction D color role.
+_NATIVE_CHROME_ROLES = {
+    "TITLEBAR": (
+        "titleBar.activeBackground",
+        "titleBar.inactiveBackground",
+    ),
+    "TABS": (
+        "editorGroupHeader.tabsBackground",
+        "editorGroupHeader.noTabsBackground",
+        "tab.inactiveBackground",
+        "tab.unfocusedInactiveBackground",
+    ),
+    "ACTIVE_TAB": ("tab.activeBackground",),
+    "UNFOCUSED_TAB": ("tab.unfocusedActiveBackground",),
+    "SCROLLBAR": (
+        "scrollbarSlider.background",
+        "minimapSlider.background",
+    ),
+    "SCROLLBAR_HOVER": (
+        "scrollbarSlider.hoverBackground",
+        "minimapSlider.hoverBackground",
+    ),
+    "SCROLLBAR_ACTIVE": (
+        "scrollbarSlider.activeBackground",
+        "minimapSlider.activeBackground",
+    ),
+    "SIDEBAR_TITLE": (
+        "sideBarTitle.background",
+        "multiDiffEditor.headerBackground",
+        "editorStickyScroll.background",
+        "editorStickyScrollGutter.background",
+    ),
+    "SIDEBAR_HOVER": (
+        "toolbar.hoverBackground",
+        "modernActivityBarItem.hoverBackground",
+        "editorStickyScrollHover.background",
+    ),
+    "TREE_GUIDE": ("tree.indentGuidesStroke",),
+    "TREE_INACTIVE_GUIDE": ("tree.inactiveIndentGuidesStroke",),
+    "TREE_STICKY_BORDER": (
+        "sideBarStickyScroll.border",
+        "panelStickyScroll.border",
+    ),
+    "CURRENT_LINE": ("editor.lineHighlightBackground",),
+    "FLOATING_SURFACE": (
+        "welcomePage.tileBackground",
+        "editorWidget.background",
+        "editorSuggestWidget.background",
+        "editorHoverWidget.background",
+        "editorHoverWidget.statusBarBackground",
+        "quickInput.background",
+        "quickInputTitle.background",
+        "dropdown.listBackground",
+        "menu.background",
+        "notifications.background",
+        "notificationCenterHeader.background",
+        "peekViewEditor.background",
+        "peekViewResult.background",
+        "peekViewTitle.background",
+        "button.secondaryBackground",
+        "terminalStickyScroll.background",
+        "editorActionList.background",
+        "editorMarkerNavigation.background",
+        "listFilterWidget.background",
+        "debugToolBar.background",
+        "statusBarItem.prominentBackground",
+    ),
+    "FLOATING_INPUT": (
+        "input.background",
+        "dropdown.background",
+        "settings.textInputBackground",
+        "settings.dropdownBackground",
+    ),
+    "FLOATING_HOVER": (
+        "list.hoverBackground",
+        "button.secondaryHoverBackground",
+        "statusBarItem.prominentHoverBackground",
+        "terminalStickyScrollHover.background",
+    ),
+    "FLOATING_SELECTION": (
+        "menu.selectionBackground",
+        "quickInputList.focusBackground",
+        "editorSuggestWidget.selectedBackground",
+    ),
+    "FLOATING_INPUT_BORDER": (
+        "input.border",
+        "dropdown.border",
+        "settings.textInputBorder",
+        "settings.dropdownBorder",
+    ),
+    "FLOATING_BORDER": (
+        "menu.border",
+        "editorWidget.border",
+        "editorSuggestWidget.border",
+        "editorHoverWidget.border",
+        "notifications.border",
+        "notificationToast.border",
+        "widget.border",
+        "pickerGroup.border",
+        "debugToolBar.border",
+        "multiDiffEditor.border",
+    ),
+}
+
 
 def _json(data: object) -> bytes:
     return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode()
@@ -56,8 +161,6 @@ def _workbench_colors(
             "editorGroup.emptyBackground",
             "editorGutter.background",
             "terminal.background",
-            "tab.activeBackground",
-            "tab.unfocusedActiveBackground",
             "notebook.editorBackground",
             "minimap.background",
         ),
@@ -88,12 +191,6 @@ def _workbench_colors(
             "statusBar.background",
             "statusBar.noFolderBackground",
             "statusBar.debuggingBackground",
-            "titleBar.activeBackground",
-            "titleBar.inactiveBackground",
-            "editorGroupHeader.tabsBackground",
-            "editorGroupHeader.noTabsBackground",
-            "tab.inactiveBackground",
-            "tab.unfocusedInactiveBackground",
             "notebook.cellEditorBackground",
             "breadcrumb.background",
             "sideBarStickyScroll.background",
@@ -102,41 +199,6 @@ def _workbench_colors(
         "raised": (
             "sideBarSectionHeader.background",
             "panelSectionHeader.background",
-        ),
-        "floating_surface": (
-            "welcomePage.tileBackground",
-            "editorWidget.background",
-            "editorSuggestWidget.background",
-            "editorHoverWidget.background",
-            "editorHoverWidget.statusBarBackground",
-            "quickInput.background",
-            "quickInputTitle.background",
-            "dropdown.listBackground",
-            "menu.background",
-            "notifications.background",
-            "notificationCenterHeader.background",
-            "peekViewEditor.background",
-            "peekViewResult.background",
-            "peekViewTitle.background",
-            "button.secondaryBackground",
-            "terminalStickyScroll.background",
-            "editorActionList.background",
-            "editorMarkerNavigation.background",
-            "listFilterWidget.background",
-            "debugToolBar.background",
-            "statusBarItem.prominentBackground",
-        ),
-        "floating_input": (
-            "input.background",
-            "dropdown.background",
-            "settings.textInputBackground",
-            "settings.dropdownBackground",
-        ),
-        "floating_hover": (
-            "list.hoverBackground",
-            "button.secondaryHoverBackground",
-            "statusBarItem.prominentHoverBackground",
-            "terminalStickyScrollHover.background",
         ),
         "border": (
             "sideBar.border",
@@ -150,23 +212,6 @@ def _workbench_colors(
             "notebook.inactiveFocusedCellBorder",
             "notebook.inactiveSelectedCellBorder",
             "notebook.outputContainerBorderColor",
-        ),
-        "floating_border": (
-            "menu.border",
-            "editorWidget.border",
-            "editorSuggestWidget.border",
-            "editorHoverWidget.border",
-            "notifications.border",
-            "notificationToast.border",
-            "widget.border",
-            "pickerGroup.border",
-            "debugToolBar.border",
-        ),
-        "floating_input_border": (
-            "input.border",
-            "dropdown.border",
-            "settings.textInputBorder",
-            "settings.dropdownBorder",
         ),
         "muted": (
             "sideBar.foreground",
@@ -233,9 +278,6 @@ def _workbench_colors(
             "list.activeSelectionBackground",
             "list.inactiveSelectionBackground",
             "list.focusBackground",
-            "editorSuggestWidget.selectedBackground",
-            "quickInputList.focusBackground",
-            "menu.selectionBackground",
             "notebook.selectedCellBackground",
             "button.background",
         ),
@@ -275,89 +317,43 @@ def _workbench_colors(
             "terminalCommandDecoration.successBackground",
         ),
     }
-    workbench_colors = colors | {
-        "floating_surface": D_CHROME["FLOATING_SURFACE"],
-        "floating_input": D_CHROME["FLOATING_INPUT"],
-        "floating_hover": D_CHROME["FLOATING_HOVER"],
-        "floating_border": D_CHROME["FLOATING_BORDER"],
-        "floating_input_border": D_CHROME["FLOATING_INPUT_BORDER"],
-    }
     result = {
-        name: workbench_colors[role]
-        for role, names in roles.items()
-        for name in names
+        "activityBarBadge.foreground": colors["background"],
+        "badge.foreground": colors["background"],
+        "editorCursor.background": colors["background"],
+        "terminalCursor.background": colors["background"],
+        "editor.selectionHighlightBackground": colors["selection"] + "66",
+        "editor.wordHighlightBackground": colors["selection"] + "66",
+        "editor.wordHighlightStrongBackground": colors["selection"] + "99",
+        "editor.findMatchBorder": colors["warning"] + "80",
+        "editorOverviewRuler.errorForeground": colors["error"] + "B0",
+        "editorOverviewRuler.warningForeground": colors["warning"] + "B0",
+        "editorOverviewRuler.infoForeground": colors["info"] + "B0",
+        "sideBarStickyScroll.shadow": "#00000000",
+        "panelStickyScroll.shadow": "#00000000",
+        "commandCenter.background": "#B0A6DC16",
+        "commandCenter.border": "#A7A1CF3B",
+        "scrollbar.shadow": "#00000000",
+        "editorOverviewRuler.background": "#00000000",
+        "diffEditor.insertedLineBackground": colors["diff_add"] + "99",
+        "diffEditor.removedLineBackground": colors["diff_delete"] + "99",
+        "diffEditor.insertedTextBackground": colors["diff_add_emphasis"] + "B0",
+        "diffEditor.removedTextBackground": colors["diff_delete_emphasis"] + "B0",
+        "diffEditor.diagonalFill": colors["border"] + "66",
+        "inputValidation.errorBackground": colors["diff_delete"],
+        "inputValidation.warningBackground": colors["search"],
+        "inputValidation.infoBackground": colors["diff_change"],
+        "notebook.cellHoverBackground": NOTEBOOK_CELL_TINT + "2E",
+        "notebook.focusedCellBackground": NOTEBOOK_CELL_TINT + "3D",
+        "notebook.cellStatusBarItemHoverBackground": NOTEBOOK_CELL_TINT + "4D",
+        "notebook.outputContainerBackgroundColor": colors["background"],
+        "editorBracketMatch.background": colors["selection"] + "80",
+        "editorBracketMatch.border": colors["accent"] + "80",
+        "editorIndentGuide.activeBackground1": colors["border"],
+        "button.hoverBackground": colors["border"],
+        "widget.shadow": "#00000050",
     }
-    result.update(
-        {
-            "activityBarBadge.foreground": colors["background"],
-            "badge.foreground": colors["background"],
-            "editorCursor.background": colors["background"],
-            "terminalCursor.background": colors["background"],
-            "editor.selectionHighlightBackground": colors["selection"] + "66",
-            "editor.wordHighlightBackground": colors["selection"] + "66",
-            "editor.wordHighlightStrongBackground": colors["selection"] + "99",
-            "editor.findMatchBorder": colors["warning"] + "80",
-            "editorOverviewRuler.errorForeground": colors["error"] + "B0",
-            "editorOverviewRuler.warningForeground": colors["warning"] + "B0",
-            "editorOverviewRuler.infoForeground": colors["info"] + "B0",
-            "titleBar.activeBackground": D_CHROME["TITLEBAR"],
-            "titleBar.inactiveBackground": D_CHROME["TITLEBAR"],
-            "sideBarTitle.background": D_CHROME["SIDEBAR_TITLE"],
-            "sideBarStickyScroll.border": D_CHROME["TREE_STICKY_BORDER"],
-            "panelStickyScroll.border": D_CHROME["TREE_STICKY_BORDER"],
-            "sideBarStickyScroll.shadow": "#00000000",
-            "panelStickyScroll.shadow": "#00000000",
-            "tree.indentGuidesStroke": D_CHROME["TREE_GUIDE"],
-            "tree.inactiveIndentGuidesStroke": D_CHROME["TREE_INACTIVE_GUIDE"],
-            "multiDiffEditor.headerBackground": D_CHROME["SIDEBAR_TITLE"],
-            "multiDiffEditor.border": D_CHROME["FLOATING_BORDER"],
-            "menu.selectionBackground": D_CHROME["FLOATING_SELECTION"],
-            "quickInputList.focusBackground": D_CHROME["FLOATING_SELECTION"],
-            "editorSuggestWidget.selectedBackground": D_CHROME["FLOATING_SELECTION"],
-            "toolbar.hoverBackground": D_CHROME["SIDEBAR_HOVER"],
-            "modernActivityBarItem.hoverBackground": D_CHROME["SIDEBAR_HOVER"],
-            "editor.lineHighlightBackground": D_CHROME["CURRENT_LINE"],
-            "editorStickyScroll.background": D_CHROME["SIDEBAR_TITLE"],
-            "editorStickyScrollGutter.background": D_CHROME["SIDEBAR_TITLE"],
-            "editorStickyScrollHover.background": D_CHROME["SIDEBAR_HOVER"],
-            "editorGroupHeader.tabsBackground": D_CHROME["TABS"],
-            "editorGroupHeader.noTabsBackground": D_CHROME["TABS"],
-            "tab.activeBackground": D_CHROME["ACTIVE_TAB"],
-            "tab.inactiveBackground": D_CHROME["TABS"],
-            "tab.unfocusedActiveBackground": D_CHROME["UNFOCUSED_TAB"],
-            "tab.unfocusedInactiveBackground": D_CHROME["TABS"],
-            "commandCenter.background": "#B0A6DC16",
-            "commandCenter.border": "#A7A1CF3B",
-            "scrollbar.shadow": "#00000000",
-            "editorOverviewRuler.background": "#00000000",
-            "scrollbarSlider.background": D_CHROME["SCROLLBAR"],
-            "scrollbarSlider.hoverBackground": D_CHROME["SCROLLBAR_HOVER"],
-            "scrollbarSlider.activeBackground": D_CHROME["SCROLLBAR_ACTIVE"],
-            "minimapSlider.background": D_CHROME["SCROLLBAR"],
-            "minimapSlider.hoverBackground": D_CHROME["SCROLLBAR_HOVER"],
-            "minimapSlider.activeBackground": D_CHROME["SCROLLBAR_ACTIVE"],
-            "diffEditor.insertedLineBackground": colors["diff_add"] + "99",
-            "diffEditor.removedLineBackground": colors["diff_delete"] + "99",
-            "diffEditor.insertedTextBackground": colors["diff_add_emphasis"]
-            + "B0",
-            "diffEditor.removedTextBackground": colors["diff_delete_emphasis"]
-            + "B0",
-            "diffEditor.diagonalFill": colors["border"] + "66",
-            "inputValidation.errorBackground": colors["diff_delete"],
-            "inputValidation.warningBackground": colors["search"],
-            "inputValidation.infoBackground": colors["diff_change"],
-            "notebook.cellHoverBackground": NOTEBOOK_CELL_TINT + "2E",
-            "notebook.focusedCellBackground": NOTEBOOK_CELL_TINT + "3D",
-            "notebook.cellStatusBarItemHoverBackground": NOTEBOOK_CELL_TINT + "4D",
-            "notebook.outputContainerBackgroundColor": colors["background"],
-            "editorBracketMatch.background": colors["selection"] + "80",
-            "editorBracketMatch.border": colors["accent"] + "80",
-            "editorIndentGuide.activeBackground1": colors["border"],
-            "button.hoverBackground": colors["border"],
-            "widget.shadow": "#00000050",
-        }
-    )
-    names = (
+    ansi_names = (
         "Black",
         "Red",
         "Green",
@@ -377,17 +373,32 @@ def _workbench_colors(
     )
     result.update(
         ("terminal.ansi" + name, color)
-        for name, color in zip(names, ansi, strict=True)
+        for name, color in zip(ansi_names, ansi, strict=True)
     )
     result.update(
         (f"editorBracketHighlight.foreground{index}", colors["muted"])
         for index in range(1, 7)
     )
+    role_colors = colors | D_CHROME
+    for role, names in (roles | _NATIVE_CHROME_ROLES).items():
+        for name in names:
+            if name in result:
+                raise ValueError(f"duplicate workbench color: {name}")
+            result[name] = role_colors[role]
     return result
 
 
 def color_theme(
     colors: dict[str, str], ansi: list[str], rules: list[theme_source.TokenRule]
+) -> bytes:
+    """Render the standalone native theme."""
+    return _native_theme(colors, _workbench_colors(colors, ansi), rules)
+
+
+def _native_theme(
+    colors: dict[str, str],
+    workbench: dict[str, str],
+    rules: list[theme_source.TokenRule],
 ) -> bytes:
     """Keep TextMate rules intact and give semantic symbols the same roles."""
     semantic_roles = {
@@ -448,7 +459,7 @@ def color_theme(
             "name": "Iris Nocturne",
             "type": "dark",
             "semanticHighlighting": True,
-            "colors": _workbench_colors(colors, ansi),
+            "colors": workbench,
             "tokenColors": rules,
             "semanticTokenColors": semantic,
         }
@@ -543,7 +554,8 @@ def _vsix(theme: bytes, stylesheet: bytes, settings: bytes) -> bytes:
                 theme_source.THEME_DIR / "assets/vscode" / name
             ).read_bytes()
             for name in (
-                "extension.js", "background.js", "managed-appearance.json"
+                "extension.js", "background.js", "settings-text.js",
+                "managed-appearance.json",
             )
         },
         "extension/background/settings.example.json": settings,
@@ -571,17 +583,19 @@ def resources(
     colors: dict[str, str], ansi: list[str], rules: list[theme_source.TokenRule]
 ) -> dict[str, bytes]:
     """Bundle optional CSS in the VSIX and also export inspectable resources."""
-    theme = color_theme(colors, ansi, rules)
+    workbench = _workbench_colors(colors, ansi)
+    theme = _native_theme(colors, workbench, rules)
     image = theme_source.THEME_DIR / "assets/ghostty/iris-nocturne-dark.png"
     template = theme_source.THEME_DIR / "assets/vscode/iris-nocturne.css"
     image_url = "data:image/png;base64," + base64.b64encode(
         image.read_bytes()
     ).decode("ascii")
-    css = template.read_text(encoding="utf-8").replace(
-        "{{BACKGROUND_IMAGE}}", image_url
+    tokens = D_CHROME | workbench | {"BACKGROUND_IMAGE": image_url}
+    css = re.sub(
+        r"\{\{([\w.]+)\}\}",
+        lambda match: tokens[match[1]],
+        template.read_text(encoding="utf-8"),
     )
-    for name, value in D_CHROME.items():
-        css = css.replace("{{" + name + "}}", value)
     appearance = json.loads(
         (theme_source.THEME_DIR / "assets/vscode/managed-appearance.json").read_text(
             encoding="utf-8"

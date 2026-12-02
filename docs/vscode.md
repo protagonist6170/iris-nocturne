@@ -135,6 +135,9 @@ Restore Previous Appearance opens the native theme picker only after its
 background transaction completes. If a review is already pending, another
 command cannot finish it: run the original command after saving, or undo the
 reviewed settings edits and save before choosing a different command.
+Older versions recorded both Disable and Restore reviews as `disable`. After an
+upgrade, finish such a saved review with **Disable Gradient**. To choose a theme
+afterward, open **Preferences: Color Theme**.
 
 Your latest native theme choice is preserved. Cancelled pickers, delayed theme
 commits, settings saves and startup Recover never resume an earlier Enable.

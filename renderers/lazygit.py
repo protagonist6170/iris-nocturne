@@ -14,8 +14,7 @@ def lazygit_theme(
     """Build the selected A palette without changing Git or editor settings.
 
     Native filename matches precede extensions and are case-sensitive. Cover
-    known spellings explicitly; directory purpose icons win shared-name ties,
-    as in lsd. Unmatched names retain lazygit's native fallback.
+    known spellings explicitly. Unmatched names retain lazygit's native fallback.
     """
     c = colors
     theme = {
@@ -34,11 +33,7 @@ def lazygit_theme(
         "unstagedChangesColor": [c["deleted"]],
         "defaultFgColor": [c["foreground"]],
     }
-    filenames = {
-        icon["name"]: icon
-        for category in ("files", "dirs")
-        for icon in file_icons[category]
-    }
+    filenames = theme_source.icons_by_basename(file_icons)
     extensions = {"." + icon["name"]: icon for icon in file_icons["exts"]}
     for spelling in filename_spellings:
         icon = filenames.get(spelling.lower()) or extensions.get(

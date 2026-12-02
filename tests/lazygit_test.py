@@ -71,6 +71,7 @@ class LazygitThemeTest(unittest.TestCase):
         for name, glyph, role in (
             ("README.md", "\ueaa4", "warning"),
             ("Cargo.toml", "\ueb29", "preprocessor"),
+            ("node_modules", "\ueb29", "muted"),
         ):
             with self.subTest(name=name):
                 self.assertEqual(
@@ -80,8 +81,6 @@ class LazygitThemeTest(unittest.TestCase):
         self.assertEqual(extensions[".cs"]["icon"], "\U000f031b")
         self.assertTrue(all(name.startswith(".") for name in extensions))
         self.assertNotIn("**/", output)
-        # A regular file named build uses the directory purpose, as in lsd.
-        self.assertEqual(names["build"]["icon"], "\ueb6d")
 
     def test_shared_changes_reach_icons_and_unknown_names_stay_native(self):
         colors = theme_source.load_dark_theme()[0]["colors"]

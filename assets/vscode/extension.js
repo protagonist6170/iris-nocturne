@@ -5,48 +5,12 @@ const {isDeepStrictEqual: equal} = require('node:util');
 const vscode = require('vscode');
 const {Background, value: record} = require('./background');
 const appearance = require('./managed-appearance.json');
-
-// Index object properties for local text edits. JSON.parse validates JSONC
-// after comments/trailing commas are masked; offsets still refer to the source.
-function settingsText(text) {
-  const code = text.replace(/^\uFEFF/, ' ').replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
-      (token) => token.startsWith('/') ? token.replace(/[^\r\n]/g, ' ') : token);
-  const data = JSON.parse(code.replace(/"(?:\\.|[^"\\])*"|,(?=\s*[}\]])/g,
-      (token) => token === ',' ? ' ' : token));
-  if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('User settings must be a JSON object.');
-  const tokens = [...code.matchAll(/"(?:\\.|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:]+/g)];
-  const properties = [];
-  for (let i = 1; i < tokens.length - 1;) {
-    const start = tokens[i].index;
-    const key = JSON.parse(tokens[i][0]);
-    const from = tokens[i + 2].index;
-    let depth = 0;
-    let j = i + 2;
-    for (; j < tokens.length; j++) {
-      const token = tokens[j][0];
-      if (!depth && (token === ',' || token === '}')) break;
-      if (token === '{' || token === '[') depth++;
-      if (token === '}' || token === ']') depth--;
-    }
-    const last = tokens[j - 1];
-    properties.push({key, start, from, to: last.index + last[0].length,
-      comma: tokens[j][0] === ',' ? tokens[j].index : undefined});
-    i = j + 1;
-  }
-  if (new Set(properties.map((property) => property.key)).size !== properties.length) {
-    throw new Error('Resolve duplicate keys in User settings before managing the background.');
-  }
-  return {data, properties, opening: tokens[0].index};
-}
+const {parseSettings, rootSetting} = require('./settings-text');
 
 // Settings are bound by an explicit file choice, never by editor focus. The
 // resource identity travels with each saved field and survives scope changes.
 function settings() {
   const bindings = new Map();
-  const rootKey = (key) => key.startsWith('color:') ? 'workbench.colorCustomizations' : key;
-  const decode = (text) => settingsText(text.replace(/^\uFEFF/, '')).data;
-  const read = (data, key) => key.startsWith('color:') ?
-    data['workbench.colorCustomizations']?.['[Iris Nocturne]']?.[key.slice(6)] : data[key];
   async function bind(scope, expected) {
     let source = bindings.get(scope);
     if (source && expected && (source.uri !== expected.uri || source.file !== expected.file || source.scope !== expected.scope)) throw new Error('Settings resource changed. Original recovery records were preserved.');
@@ -73,9 +37,10 @@ function settings() {
   }
   async function scopeFor(key) {
     const application = await bind('application');
-    const data = decode(await fs.readFile(application.file, 'utf8'));
-    const shared = data['workbench.settings.applyToAllProfiles'];
-    return rootKey(key) === 'window.titleBarStyle' || (Array.isArray(shared) && shared.includes(rootKey(key))) ? 'application' : 'profile';
+    const settings = parseSettings(await fs.readFile(application.file, 'utf8'));
+    const shared = settings.get('workbench.settings.applyToAllProfiles');
+    const root = rootSetting(key);
+    return root === 'window.titleBarStyle' || (Array.isArray(shared) && shared.includes(root)) ? 'application' : 'profile';
   }
   async function sourceFor(key, expected) {
     const scope = await scopeFor(key);
@@ -85,52 +50,6 @@ function settings() {
   async function documentFor(source) {
     await bind(source.scope, source);
     return vscode.workspace.openTextDocument(vscode.Uri.parse(source.uri));
-  }
-  function patch(text, key, value) {
-    const keys = key.startsWith('color:') ? ['workbench.colorCustomizations', '[Iris Nocturne]', key.slice(6)] : [key];
-    return patchObject(text, keys, value, '  ', text.includes('\r\n') ? '\r\n' : '\n');
-  }
-  function patchObject(text, keys, value, fallbackIndent, newline) {
-    const {data, properties, opening} = settingsText(text);
-    const [key, ...rest] = keys;
-    const index = properties.findIndex((property) => property.key === key);
-    const property = properties[index];
-    if (rest.length) {
-      if (!property && value === undefined) return text;
-      if (property && (!data[key] || Array.isArray(data[key]) || typeof data[key] !== 'object')) {
-        throw new Error(`User setting ${key} must be a JSON object.`);
-      }
-      if (!property) {
-        let nested = value;
-        for (const name of rest.slice().reverse()) nested = {[name]: nested};
-        return patchObject(text, [key], nested, fallbackIndent, newline);
-      }
-      const original = text.slice(property.from, property.to);
-      const indent = text.slice(0, property.start).split('\n').at(-1).match(/^\s*/)[0];
-      const updated = patchObject(original, rest, value, indent + '  ', newline);
-      const parsed = settingsText(updated);
-      // Keep empty containers when they contain comments, including comments
-      // orphaned by removal of a managed property.
-      if (!parsed.properties.length && !/\/\*|\/\//.test(updated)) return patchObject(text, [key], undefined, fallbackIndent, newline);
-      return text.slice(0, property.from) + updated + text.slice(property.to);
-    }
-    if (property && value === undefined) {
-      const comma = property.comma ?? properties[index - 1]?.comma;
-      const removed = text.slice(property.start, property.to);
-      const comments = removed.replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|[^\s]/g,
-          (token) => token.startsWith('/') ? token : '');
-      const edits = [{from: property.start, to: property.to, replacement: comments}];
-      if (comma !== undefined) edits.push({from: comma, to: comma + 1});
-      for (const {from, to, replacement = ''} of edits.sort((a, b) => b.from - a.from)) text = text.slice(0, from) + replacement + text.slice(to);
-    } else if (property) {
-      const indent = text.slice(0, property.start).split('\n').at(-1).match(/^\s*/)[0];
-      text = text.slice(0, property.from) + JSON.stringify(value, null, 2).replace(/\n/g, newline + indent) + text.slice(property.to);
-    } else if (value !== undefined) {
-      const indent = properties.length ? text.slice(0, properties[0].start).split('\n').at(-1).match(/^\s*/)[0] : fallbackIndent;
-      text = text.slice(0, opening + 1) +
-        `${newline}${indent}${JSON.stringify(key)}: ${JSON.stringify(value, null, 2).replace(/\n/g, newline + indent)}${properties.length ? ',' : ''}${newline}` + text.slice(opening + 1);
-    }
-    return text;
   }
   return {
     async validate(changes, sources = []) {
@@ -158,8 +77,13 @@ function settings() {
       const snapshot = {documents: [...documents.values()], fields};
       await this.plan([], fields, snapshot);
       // Every decision, including skipping restoration, reads these same texts.
-      snapshot.fields = fields.map(({key, source}) => ({key, source,
-        before: record(read(decode(documents.get(source.uri).before), key))}));
+      const settingsByUri = new Map();
+      snapshot.fields = fields.map(({key, source}) => {
+        if (!settingsByUri.has(source.uri)) {
+          settingsByUri.set(source.uri, parseSettings(documents.get(source.uri).before));
+        }
+        return {key, source, before: record(settingsByUri.get(source.uri).get(key))};
+      });
       return snapshot;
     },
     async plan(changes, inputs, snapshot) {
@@ -181,7 +105,7 @@ function settings() {
       }
       for (const change of changes) {
         const entry = documents.get(change.source.uri);
-        entry.after = patch(entry.after, change.key, change.after.exists ? change.after.value : undefined);
+        entry.after = parseSettings(entry.after).edit(change.key, change.after.exists ? change.after.value : undefined);
       }
       return [...documents.values()];
     },
@@ -216,14 +140,14 @@ function settings() {
         const text = document.getText();
         const disk = (await fs.readFile(entry.source.file, 'utf8')).replace(/^\uFEFF/, '');
         opened.push({document, version, text, disk});
-        contents.set(entry.source.uri, decode(disk));
+        contents.set(entry.source.uri, parseSettings(disk));
       }
       // A later resource's IO must not invalidate an earlier saved observation.
       for (const {document, version, text, disk} of opened) {
         if (document.isClosed || document.isDirty || document.version !== version || document.getText() !== text || text !== disk) return false;
       }
       for (const change of changes) {
-        if (!equal(record(read(contents.get(change.source.uri), change.key)), change[side])) {
+        if (!equal(record(contents.get(change.source.uri).get(change.key)), change[side])) {
           if (side === 'before') return false;
           throw new Error(`Setting changed after review: ${change.key}. Original records were preserved. Undo the reviewed edits and save before starting another command.`);
         }
@@ -275,7 +199,8 @@ async function activate(context) {
       const document = await vscode.workspace.openTextDocument(vscode.Uri.parse(resource));
       await vscode.window.showTextDocument(document, {preview: false});
     }
-    const command = {enable: 'Enable Gradient', reapply: 'Reapply Background', disable: 'Disable Gradient'}[result.intent];
+    const command = {enable: 'Enable Gradient', reapply: 'Reapply Background',
+      disable: 'Disable Gradient', restore: 'Restore Previous Appearance'}[result.intent];
     void vscode.window.showInformationMessage(`Review and manually save the settings files, then run Iris Nocturne: ${command} again. This review has not committed the background.`);
   }
   // The native theme is authoritative; background operations never write it.
@@ -327,7 +252,7 @@ async function activate(context) {
           if (enabling) {
             checkOverrides();
             changed = await background.apply({reapply: mode === 'reapply', unsavedResources});
-          } else changed = await background.disable({unsavedResources});
+          } else changed = await background.disable({restore: mode === 'restore', unsavedResources});
         } catch (error) {
           operationError = error;
         }
@@ -353,7 +278,7 @@ async function activate(context) {
         await reviewMessage(result);
         return result;
       }
-      if (mode === 'restore') await vscode.commands.executeCommand('workbench.action.selectTheme');
+      if (result.intent === 'restore') await vscode.commands.executeCommand('workbench.action.selectTheme');
       // Tests call this same command with no UI shortcuts: the command result is
       // available before a user chooses whether to reload the window.
       void reloadMessage(result.gradient ? 'Iris gradient enabled. Original CSP retained.' :

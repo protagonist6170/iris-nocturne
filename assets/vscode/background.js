@@ -218,7 +218,7 @@ class Background {
         await fs.rm(backup).catch(() => {});
       }
     }
-    return {gradient: journal.afterState.gradient, migrated: journal.afterState.migration.completed};
+    return {intent: journal.intent, gradient: journal.afterState.gradient, migrated: journal.afterState.migration.completed};
   }
   async #review(journal, intent, unsavedResources) {
     if (journal.identity !== this.identity || journal.profile !== this.profile) {
@@ -369,10 +369,11 @@ class Background {
       return this.transaction(state, html, changes, hash(current), reapply ? 'reapply' : 'enable', snapshot);
     }, reapply ? 'reapply' : 'enable', unsavedResources);
   }
-  async disable({unsavedResources = []} = {}) {
+  async disable({restore = false, unsavedResources = []} = {}) {
+    const intent = restore ? 'restore' : 'disable';
     return this.locked(async () => {
       const state = await this.state();
-      if (!state) return {gradient: false};
+      if (!state) return {intent, gradient: false};
       const snapshot = await this.settings.snapshot(state.saved.filter((entry) => entry.key !== 'workbench.colorTheme'), unsavedResources);
       if (state.identity !== this.identity || state.profile !== this.profile) throw new Error('Use Reapply Background in the original profile before restoring this application version.');
       const current = await fs.readFile(this.workbench, 'utf8');
@@ -389,8 +390,8 @@ class Background {
       state.gradient = false;
       state.expected = hash(html);
       state.saved = [];
-      return this.transaction(state, html, changes, hash(current), 'disable', snapshot);
-    }, 'disable', unsavedResources);
+      return this.transaction(state, html, changes, hash(current), intent, snapshot);
+    }, intent, unsavedResources);
   }
 }
 module.exports = {Background, hash, loadImports, render, value};

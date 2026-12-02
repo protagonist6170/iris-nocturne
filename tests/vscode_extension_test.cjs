@@ -410,6 +410,34 @@ test('Restore and later theme events cannot wake an Enable waiting for manual sa
   assert.equal(await fs.readFile(f.workbench, 'utf8'), BASE);
 });
 
+for (const [command, intent, label, other] of [
+  ['restoreAppearance', 'restore', 'Restore Previous Appearance', 'disableGradient'],
+  ['disableGradient', 'disable', 'Disable Gradient', 'restoreAppearance'],
+]) {
+  test(`${label} resumes only its own saved review after restart`, async (t) => {
+    const f = await fixture(t);
+    await f.activate();
+    await f.complete('enableGradient');
+    const enabled = await fs.readFile(f.workbench, 'utf8');
+    const review = await f.command(command);
+    assert.equal(review.pendingSave, true);
+    assert.equal(review.intent, intent);
+    assert.ok(f.messages.at(-1).includes(`run Iris Nocturne: ${label} again`));
+    const journal = await fs.readFile(f.background.journalFile, 'utf8');
+    assert.equal(JSON.parse(journal).intent, intent);
+    f.saveSettings();
+    await f.activate();
+    await assert.rejects(f.command(other), /No earlier command was resumed/);
+    assert.equal(await fs.readFile(f.background.journalFile, 'utf8'), journal);
+    assert.equal(await fs.readFile(f.workbench, 'utf8'), enabled);
+    assert.equal(f.pickerCount, 0);
+    const result = await f.command(command);
+    assert.equal(result.gradient, false);
+    assert.equal(f.pickerCount, intent === 'restore' ? 1 : 0);
+    await assert.rejects(fs.stat(f.background.journalFile), /ENOENT/);
+  });
+}
+
 test('undoing and saving a reviewed draft lets a different command safely discard the old plan', async (t) => {
   const f = await fixture(t);
   await f.activate();
@@ -508,18 +536,6 @@ for (const edit of [undefined, '#abcdef']) {
     assert.deepEqual(f.config.get('workbench.colorCustomizations'), {'[Iris Nocturne]': {'terminal.background': edit ?? '#123456'}});
   });
 }
-
-test('JSONC local edits preserve unrelated text, comments, escaped keys and trailing commas', async (t) => {
-  const f = await fixture(t);
-  const untouched = '"personal": {"url":"https://example.test/x,//y", "array":[1,{"quoted":"} ] ,"},],},';
-  f.editDocument(f.document, `// profile\n{\n /* comment */ ${untouched}\n "workbench.colorTheme":"Iris Nocturne",\n "window.\\u0074itleBarStyle" /* title */ : "native",\n "workbench.colorCustomizations":{"[Other Theme]":{"editor.background":"#112233"},},\n}`);
-  f.saveSettings();
-  await f.activate(); await f.complete('enableGradient'); await f.complete('disableGradient');
-  assert.ok(f.document.text.includes(untouched));
-  assert.ok(f.document.text.includes('"window.\\u0074itleBarStyle" /* title */ : "native"'));
-  assert.ok(f.document.text.startsWith('// profile'));
-  assert.deepEqual(f.config.get('workbench.colorCustomizations'), {'[Other Theme]': {'editor.background': '#112233'}});
-});
 
 test('background reviews preserve comments and unmanaged colors inside JSONC customizations', async (t) => {
   const f = await fixture(t);

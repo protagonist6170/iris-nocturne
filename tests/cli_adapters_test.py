@@ -100,6 +100,8 @@ class FileThemeTest(unittest.TestCase):
             (files / "picture.png").touch()
             (files / "archive.tar").touch()
             (files / "script.csx").touch()
+            # Even a regular file takes the directory glyph in lsd's name table.
+            (files / "node_modules").touch()
             (files / "link.png").symlink_to("picture.png")
             (files / "broken.png").symlink_to("absent")
             env = os.environ | {
@@ -146,6 +148,7 @@ class FileThemeTest(unittest.TestCase):
             self.assertIn("\ueaea", lines["picture.png"])
             self.assertIn("\ueaef", lines["archive.tar"])
             self.assertIn("\U000f031b", lines["script.csx"])
+            self.assertIn("\ueb29", lines["node_modules"])
             if shutil.which("fd"):
                 result = subprocess.run(
                     [

@@ -133,8 +133,10 @@ alone is insufficient. The daily application, installed Iris, and settings must
 not be changed by validation.
 
 The Python suite also runs
-`node --test tests/vscode_background_test.cjs tests/vscode_extension_test.cjs`
-when Node.js is available. Background checks cover idempotence, conditional
+`node --test tests/vscode_background_test.cjs tests/vscode_extension_test.cjs tests/vscode_settings_text_test.cjs`
+when Node.js is available. The settings text tests exercise escaped keys,
+comments, CRLF and nested theme colors directly on JSONC strings.
+Background checks cover idempotence, conditional
 restoration, CSS migration/order, resource failures, application locks, version
 reapplication and read-only inspection. Fault injection exercises progress
 checkpoints, uncertain edits, partial file rollback and retries that must preserve
@@ -287,12 +289,12 @@ with it disabled:
 | Tree drag and drop | Target feedback uses one `#9DA9FF40` layer, including selected targets and list/container targets, with iris insertion lines. Pinned targets retain their opaque gradient; active/inactive indentation guides use `#B1B6D040`/`#B1B6D01F` |
 | Editor Sticky Scroll | Pinned code and line numbers retain the coordinated opaque background; editor hover behavior is unchanged |
 | Other hover states | Common toolbars and unselected activity-bar icons retain `#37365F`; menus, quick input, suggestions, embedded Peek trees, Notebook, and extension webviews do not inherit the tree overrides |
-| Multi-file Diff | Headers use opaque `#302B57` and `#6E6A92` borders; inserted/deleted lines retain their semantic colors |
+| Multi-file Diff | Headers match the opaque editor Sticky Scroll background and editor widget border. Inserted and deleted lines retain their semantic colors |
 | Floating content | Settings JSON, Settings UI, modal editors, Peek, suggestions, hovers, find, command input, action lists, menus, notifications, inline-chat affordances, editor/terminal voice widgets, and the browser pause message cover underlying content |
-| Welcome page | Walkthrough tiles use `#3D4063` and brighten on hover. The onboarding card and its nested editor backgrounds use the same opaque color over the native `#0006` overlay and 8px blur |
+| Welcome page | Walkthrough tiles match the opaque editor widget background and brighten on hover. The onboarding card and its nested editor backgrounds use the same color over the native `#0006` overlay and 8px blur |
 | Code | Python, C++, TS/TSX, Markdown, and configuration files preserve shared syntax categories and readable diagnostics and diffs |
-| Terminal | ANSI colors, background-colored output, selection, and the panel gradient remain legible. Terminal Sticky Scroll uses opaque `#3D4063` with `#403C5D` hover |
-| Notebook and Output Sticky Scroll | Notebook heading and Output pinned headers use opaque `#302B57`, matching editor Sticky Scroll. Other Notebook cells, focus/selection boundaries, Markdown, and existing output remain readable |
+| Terminal | ANSI colors, background-colored output, selection, and the panel gradient remain legible. Terminal Sticky Scroll uses the opaque editor widget background and the list hover color |
+| Notebook and Output Sticky Scroll | Notebook heading and Output pinned headers match the opaque editor Sticky Scroll background. Other Notebook cells, focus/selection boundaries, Markdown, and existing output remain readable |
 | Window changes | Resizing, changing panel height/visibility, scrolling, and relocating views preserve gradient alignment and usable controls |
 | Solid fallback | With the gradient disabled, side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |
 

@@ -33,20 +33,28 @@ async function main() {
       const host = document.createElement('div');
       host.dataset.irisSurfaceProbe = '';
       host.style.cssText = 'position:fixed;left:-10000px;top:0;width:500px;pointer-events:none';
-      workbench.appendChild(host);
       // These inert fixtures exercise VS Code's installed CSS in the real
       // workbench cascade without signing in or starting microphone capture.
-      const floatingSurface = '#3D4063';
+      // Both references come from the native theme, outside the probe fixtures.
+      const native = getComputedStyle(workbench);
+      const nativeColor = (variable) => {
+        const style = document.createElement('span').style;
+        style.color = native.getPropertyValue(variable).trim();
+        if (!style.color.startsWith('rgb(')) throw new Error(`Expected an opaque native color for ${variable}`);
+        return style.color;
+      };
+      const floatingSurface = nativeColor('--vscode-welcomePage-tileBackground');
+      const stickyBackground = nativeColor('--vscode-editorStickyScroll-background');
       const fixtures = [
         ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], floatingSurface],
         ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], floatingSurface],
         ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], floatingSurface],
         ['action-list', ['action-widget'], floatingSurface],
         ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], floatingSurface],
-        ['notebook-sticky', ['part editor', 'notebookOverlay', 'notebook-sticky-scroll-container'], '#302B57'],
-        ['output-sticky', ['part panel', 'content', 'pane-body output-view', 'monaco-editor', 'sticky-widget'], '#302B57'],
+        ['notebook-sticky', ['part editor', 'notebookOverlay', 'notebook-sticky-scroll-container'], stickyBackground],
+        ['output-sticky', ['part panel', 'content', 'pane-body output-view', 'monaco-editor', 'sticky-widget'], stickyBackground],
         ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], floatingSurface],
-        ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], 'transparent'],
+        ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], 'rgba(0, 0, 0, 0)'],
       ];
       const color = (element) => {
         const style = getComputedStyle(element);
@@ -54,6 +62,7 @@ async function main() {
       };
       const samples = [];
       try {
+        workbench.appendChild(host);
         for (const [name, classes, expected] of fixtures) {
           host.replaceChildren();
           let element = host;
@@ -76,11 +85,7 @@ async function main() {
     await page.screenshot({path: path.join(values.output, 'workbench.png')});
     if (values['require-onboarding']) await page.locator('.onboarding-a-card').screenshot({path: path.join(values.output, 'onboarding.png')});
     console.table(result.samples.map(({name, background, expected}) => ({name, background, expected})));
-    const failures = result.samples.filter(({background, expected}) => {
-      if (expected === 'transparent') return background !== 'rgba(0, 0, 0, 0)';
-      const rgb = expected.slice(1).match(/../g).map((component) => Number.parseInt(component, 16));
-      return background !== `rgb(${rgb.join(', ')})`;
-    });
+    const failures = result.samples.filter(({background, expected}) => background !== expected);
     assert.deepEqual(failures, [], 'Floating surfaces must cover content; editor canvases must stay transparent');
     if (values['require-onboarding']) {
       assert.equal(result.backdrop.background, 'rgba(0, 0, 0, 0.4)');

@@ -112,14 +112,21 @@ def load_file_icons(colors: dict[str, str]) -> dict[str, list[FileIcon]]:
     }
 
 
+def icons_by_basename(
+    file_icons: dict[str, list[FileIcon]],
+) -> dict[str, FileIcon]:
+    """Merge exact names for single-table consumers. Directories win ties."""
+    return {
+        icon["name"]: icon
+        for category in ("files", "dirs")
+        for icon in file_icons[category]
+    }
+
+
 def load_lsd_icons(
     file_icons: dict[str, list[FileIcon]],
 ) -> dict[str, dict[str, str]]:
-    """Overlay shared glyphs on pinned lsd keys; directory names win ties.
-
-    lsd uses one name table for files and directories, unlike Yazi. A known
-    directory name must retain its purpose glyph even if a file shares it.
-    """
+    """Overlay shared basename and extension glyphs on pinned lsd keys."""
     icons = tomllib.loads(
         (THEME_DIR / "assets/lsd-icons.toml").read_text(encoding="utf-8")
     )
@@ -140,12 +147,12 @@ def load_lsd_icons(
                 raise ValueError(
                     "lsd icons require string keys and single glyphs"
                 )
-    for source, target in (
-        ("files", "name"), ("exts", "extension"), ("dirs", "name")
-    ):
-        icons[target].update(
-            (icon["name"], icon["text"]) for icon in file_icons[source]
-        )
+    icons["name"].update(
+        (name, icon["text"]) for name, icon in icons_by_basename(file_icons).items()
+    )
+    icons["extension"].update(
+        (icon["name"], icon["text"]) for icon in file_icons["exts"]
+    )
     icons["filetype"] = {
         "dir": "\uea83",
         "file": "\uea7b",
