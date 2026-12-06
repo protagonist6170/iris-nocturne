@@ -65,10 +65,6 @@
   background-color: transparent !important;
 }
 
-.monaco-workbench .part.titlebar {
-  background-color: {{titleBar.activeBackground}} !important;
-}
-
 /* Ordinary section headers reveal the region; pinned tree rows must cover it. */
 .monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .monaco-pane-view .pane > .pane-header {
   background-color: transparent !important;
@@ -192,10 +188,6 @@
 .monaco-workbench .monaco-scrollable-element > .scrollbar,
 .monaco-workbench .part.editor :is(.minimap, .decorationsOverviewRuler) {
   background-color: transparent !important;
-}
-
-.monaco-workbench .part.statusbar {
-  background-color: #38719d2e !important;
 }
 
 /* Same gradient in every editor group; only the unfocused group is veiled.
