@@ -1,11 +1,11 @@
 # Iris Nocturne for Visual Studio Code
 
-A dark theme with iris-blue symbols, violet surfaces, and an optional
-purple-to-blue workbench gradient. Iris covers the editor, sidebars, integrated
-terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
+A dark theme with iris-blue symbols, a solid blue-violet canvas (`#192B58`),
+and an optional purple-to-blue workbench gradient. Iris covers the editor,
+sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.0** includes the theme, iris icon, embedded background, background
+**Version 0.1.1** includes the theme, iris icon, embedded background, background
 manager, settings example, this guide, and the MIT license. Share only
 `iris-nocturne.vsix`: no source checkout, build tools, image download, or separate
 CSS loader is needed.
@@ -38,11 +38,10 @@ The solid theme is ready. Installing the extension and selecting its theme do
 not patch the application. To read this guide later, select Iris in Extensions
 and open **Details**. It is also installed as the extension's `README.md`.
 
-This package retains the version number 0.1.0 from the earlier theme-only build.
-If VS Code refuses to replace that build, uninstall the old Iris extension and
-install this VSIX, then reload. The existing injected background stays in place
-until you run the migration command below; do not uninstall the old CSS loader
-yet. Record your previous theme if you wish to return to it later.
+To upgrade from 0.1.0, install the new VSIX over the existing extension. If
+you used the legacy CSS Loader to inject a background, keep it installed
+until you complete the migration below. Record your previous theme if you
+wish to return to it later.
 
 ## Enable the gradient
 
@@ -180,8 +179,8 @@ Iris detects a changed VS Code version or workbench and offers **Reapply
 Background**. It does not patch a new installation automatically. Reapply checks
 and backs up the current version; it never restores an older workbench over a
 newer application. Internal UI selectors can change, so recheck the visual
-result after updates. Run Reapply Background after installing new Iris assets
-as well, even when the package version remains 0.1.0.
+result after updates. If the gradient is enabled, run Reapply Background after
+installing a VSIX with updated Iris assets.
 
 Original workbench bytes, application identity, expected hashes, settings, and
 recovery records live in Iris’s machine-local extension storage, outside the

@@ -4,8 +4,9 @@ A dark theme inspired by Xcode 27's Neon Noir, built for a consistent workspace
 across editors, terminals, and command-line tools.
 
 A shared palette and syntax rules produce native theme files for each application.
-The VS Code package is **v0.1.0**; its optional background is validated on macOS
-with official VS Code Stable **1.143.1**.
+The solid background is **`#192B58`**, sampled from the center of the terminal
+gradient. The VS Code package is **v0.1.1**. Its optional gradient integration
+was validated on macOS with official VS Code Stable **1.143.1**.
 
 ## Build the theme
 

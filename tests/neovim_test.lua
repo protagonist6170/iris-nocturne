@@ -12,15 +12,15 @@ for _, transparent in ipairs({ true, false }) do
   local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
   local split = vim.api.nvim_get_hl(0, { name = "NoiceSplit", link = false })
   assert(split.bg == normal.bg, "NoiceSplit must follow Normal's background")
-  assert(transparent and normal.bg == nil or not transparent and normal.bg == 0x10112B)
+  assert(transparent and normal.bg == nil or not transparent and normal.bg == 0x192B58)
   for _, name in ipairs({
     "NormalFloat", "LazyNormal", "MasonNormal", "FzfLuaNormal",
     "FzfLuaPreviewNormal", "FzfLuaFzfNormal", "BlinkCmpDoc", "WhichKey",
   }) do
-    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x2D2B60, name)
+    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x28365F, name)
   end
   for _, name in ipairs({ "LspReferenceText", "LspReferenceRead", "LspReferenceWrite" }) do
-    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x443E7E, name)
+    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x44517D, name)
   end
 end
 

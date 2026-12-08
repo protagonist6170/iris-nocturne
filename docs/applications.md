@@ -31,8 +31,8 @@ background overrides that remain in effect when changing themes.
 The export is a palette: `.config/nvim/lua/iris_nocturne/palette.lua`. Install it
 in your Neovim configuration and load it with `require("iris_nocturne.palette")`.
 It supplies shared semantic colors, ANSI colors, and terminal surface colors:
-`terminal_surface` (`#2D2B60`), `terminal_raised` (`#37336E`),
-`terminal_selection` (`#443E7E`), and `terminal_border` (`#584F8B`).
+`terminal_surface` (`#28365F`), `terminal_raised` (`#34426C`),
+`terminal_selection` (`#44517D`), and `terminal_border` (`#69779F`).
 
 Supply highlight groups, plugin mappings, semantic tokens, queries, loading, and
 transparency in your configuration. The palette is not a complete colorscheme.
@@ -93,7 +93,7 @@ and execute permissions use `warning`, `error`, and `added`; images, media,
 archives, and documents use `preprocessor`, `warning`, `constant`, and `added`.
 Tabs and table cells have explicit backgrounds, and selections use reversed
 styles. Confirmation bodies, shortcut-hint masks, and unselected menu entries
-leave the background unset. Inactive tabs use `terminal_surface` (`#2D2B60`).
+leave the background unset. Inactive tabs use `terminal_surface` (`#28365F`).
 
 Custom statusline code on Yazi 26.9 can read the generated
 `[iris-nocturne-status]` section as `th.iris_nocturne_status` at render time:
@@ -122,8 +122,8 @@ Lua code supplies the layout and fallback styles for other flavors.
 Install `.config/btop/themes/iris-nocturne.theme` under `themes/` in the btop
 configuration directory and select `color_theme = "iris-nocturne"`. Keep panel
 layout, transparency, and save-on-exit settings in your btop config. Meters
-use `terminal_surface` (`#2D2B60`), and selected or followed process rows use
-`terminal_raised` (`#37336E`). Set `theme_background = false` in btop's config
+use `terminal_surface` (`#28365F`), and selected or followed process rows use
+`terminal_raised` (`#34426C`). Set `theme_background = false` in btop's config
 to let its main area inherit the terminal background.
 
 ## delta
@@ -136,7 +136,7 @@ actual Git configuration layout.
 Context lines and hunk headers have no explicit background; headers include line
 numbers and syntax highlighting. Added/deleted lines use shared diff backgrounds,
 with bold word emphasis. When blame output is sent through delta, it keeps delta's
-default whole-line grouping using `#2D2B60`, `#343A62`, and `#3B325B`. The
+default whole-line grouping using `#28365F`, `#303E65`, and `#403654`. The
 colors repeat when more than three commits are displayed. Keep paging and
 feature selection in your Git config.
 
@@ -161,8 +161,8 @@ Files in `themes/` are not discovered automatically.
 ### Colors and icons
 
 The selected A design uses bold `accent` (`#9DA9FF`) for active borders,
-`terminal_border` (`#584F8B`) for inactive borders, `terminal_raised` (`#37336E`)
-for active selected rows, and `terminal_surface` (`#2D2B60`) for inactive
+`terminal_border` (`#69779F`) for inactive borders, `terminal_raised` (`#34426C`)
+for active selected rows, and `terminal_surface` (`#28365F`) for inactive
 selections. Selection adds bold without replacing status foregrounds. Search
 borders use `warning`. Copied commit hashes use a `member` background with dark
 text. Main surfaces inherit the terminal.
@@ -324,12 +324,12 @@ additional colors for its blame groups.
 
 | Herdr token | Role and use |
 |---|---|
-| `panel_bg` | `terminal_surface` (`#2D2B60`): menus and popups |
-| `active_row_bg` | `terminal_raised` (`#37336E`): active row |
-| `surface_dim` | `terminal_surface` (`#2D2B60`): matches Claude Code message surfaces |
-| `surface0` | `terminal_raised` (`#37336E`): local control emphasis |
-| `selection_bg` | `terminal_selection` (`#443E7E`): keyboard navigation selection |
-| `surface1` | `terminal_border` (`#584F8B`): stronger surface layer |
+| `panel_bg` | `terminal_surface` (`#28365F`): menus and popups |
+| `active_row_bg` | `terminal_raised` (`#34426C`): active row |
+| `surface_dim` | `terminal_surface` (`#28365F`): matches Claude Code message surfaces |
+| `surface0` | `terminal_raised` (`#34426C`): local control emphasis |
+| `selection_bg` | `terminal_selection` (`#44517D`): keyboard navigation selection |
+| `surface1` | `terminal_border` (`#69779F`): stronger surface layer |
 | `overlay0` | `comment` (`#ADB4CE`): secondary labels and separators |
 
 Field definitions follow the [Herdr v0.9.5 source](https://github.com/herdrdev/herdr/blob/v0.9.5/src/app/state.rs).
@@ -388,20 +388,20 @@ The JSON inherits `base: "dark"` and overrides 41 official tokens:
 | `claude`, `permission`, `briefLabelClaude`, `rate_limit_fill` | `accent` |
 | `text`, `inactiveShimmer` | `foreground` |
 | `inverseText` | `background`: text on colored badges |
-| `diffAddedDimmed`, `diffRemovedDimmed` | `terminal_surface` (`#2D2B60`) |
+| `diffAddedDimmed`, `diffRemovedDimmed` | `terminal_surface` (`#28365F`) |
 | `inactive`, `subtle` | `muted`, `comment` (`#ADB4CE`), respectively |
 | `suggestion`, `ide`, `briefLabelYou` | `member` |
 | `remember`, `merged`, `effortUltra` | `keyword` |
 | `success`, `autoAccept` | `added` |
 | `error` | `error` |
 | `warning`, `bashBorder` | `warning` |
-| `promptBorder` | `terminal_border` (`#584F8B`) |
+| `promptBorder` | `terminal_border` (`#69779F`) |
 | `rate_limit_empty` | `border` |
 | `planMode`, `fastMode` | `preprocessor`, `string`, respectively |
 | `diffAdded`, `diffRemoved` | `diff_add`, `diff_delete`, respectively |
 | `diffAddedWord`, `diffRemovedWord` | `diff_add_emphasis`, `diff_delete_emphasis`, respectively |
-| `userMessageBackground`, `bashMessageBackgroundColor`, `memoryBackgroundColor`, `composerSidebarBackground` | `terminal_surface` (`#2D2B60`) |
-| `userMessageBackgroundHover`, `selectionBg` | `terminal_raised` (`#37336E`), `terminal_selection` (`#443E7E`), respectively |
+| `userMessageBackground`, `bashMessageBackgroundColor`, `memoryBackgroundColor`, `composerSidebarBackground` | `terminal_surface` (`#28365F`) |
+| `userMessageBackgroundHover`, `selectionBg` | `terminal_raised` (`#34426C`), `terminal_selection` (`#44517D`), respectively |
 | `claudeShimmer`, `permissionShimmer`, `promptBorderShimmer`, `fastModeShimmer` | `keyword` |
 | `warningShimmer` | ANSI bright yellow (`ansi[11]`) |
 

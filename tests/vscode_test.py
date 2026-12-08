@@ -308,7 +308,17 @@ class VscodeTest(unittest.TestCase):
             for name in related:
                 with self.subTest(reference=reference, name=name):
                     self.assertEqual(theme[name], theme[reference])
-        self.assertEqual(theme["titleBar.activeBackground"], "#343054")
+        for name, color in {
+            "editor.background": "#192B58",
+            "titleBar.activeBackground": "#30365E",
+            "editorGroupHeader.tabsBackground": "#28355D",
+            "tab.inactiveBackground": "#28355D",
+            "tab.activeBackground": "#46517B",
+            "sideBarTitle.background": "#303C63",
+            "editor.lineHighlightBackground": "#273861",
+        }.items():
+            with self.subTest(surface=name):
+                self.assertEqual(theme[name], color)
         self.assertEqual(
             theme["editor.selectionBackground"], self.palette["colors"]["selection"]
         )
@@ -337,7 +347,7 @@ class VscodeTest(unittest.TestCase):
         for name, color in {
             "tree.indentGuidesStroke": "#B1B6D040",
             "tree.inactiveIndentGuidesStroke": "#B1B6D01F",
-            "editorStickyScroll.background": "#302B57",
+            "editorStickyScroll.background": "#303C63",
         }.items():
             with self.subTest(color=name):
                 self.assertEqual(theme[name], color)

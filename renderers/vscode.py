@@ -8,21 +8,21 @@ import zipfile
 
 import theme_source
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 EXPORT_DIR = "vscode"
 NOTEBOOK_CELL_TINT = "#AAC6DB"
 
 # Direction D's application chrome is local to this adapter. Keep its native
 # theme and optional stylesheet in agreement without changing shared colors.
 D_CHROME = {
-    "TITLEBAR": "#343054",
-    "TABS": "#2D2855",
-    "ACTIVE_TAB": "#47416F",
+    "TITLEBAR": "#30365E",
+    "TABS": "#28355D",
+    "ACTIVE_TAB": "#46517B",
     "UNFOCUSED_TAB": "#3A355F",
     "SCROLLBAR": "#A6B6E042",
     "SCROLLBAR_HOVER": "#A6B6E066",
     "SCROLLBAR_ACTIVE": "#B5C5EE8C",
-    "SIDEBAR_TITLE": "#302B57",
+    "SIDEBAR_TITLE": "#303C63",
     "SIDEBAR_HOVER": "#37365F",
     "TREE_HOVER": "#A8A2EC1C",
     "TREE_SELECTION": "#9DA9FF30",
@@ -33,7 +33,7 @@ D_CHROME = {
     "TREE_GUIDE": "#B1B6D040",
     "TREE_INACTIVE_GUIDE": "#B1B6D01F",
     "TREE_STICKY_BORDER": "#A7A1CF3B",
-    "CURRENT_LINE": "#2E3457",
+    "CURRENT_LINE": "#273861",
     "FLOATING_SURFACE": "#3D4063",
     "FLOATING_INPUT": "#22263E",
     "FLOATING_HOVER": "#403C5D",

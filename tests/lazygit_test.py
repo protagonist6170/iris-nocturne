@@ -194,6 +194,9 @@ class LazygitIntegrationTest(unittest.TestCase):
                          "bat and delta required for native diff rendering")
     def test_native_theme_icons_search_and_renderer_switch(self):
         colors = theme_source.load_dark_theme()[0]["colors"]
+        background_rgb16 = "/".join(
+            f"{channel:02x}" * 2 for channel in bytes.fromhex(colors["background"][1:])
+        )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             repo = root / "repo"
@@ -291,7 +294,7 @@ class LazygitIntegrationTest(unittest.TestCase):
                         output.extend(chunk)
                         if b"\x1b]11;?" in chunk:
                             os.write(
-                                master, b"\x1b]11;rgb:1010/1111/2b2b\x1b\\"
+                                master, f"\x1b]11;rgb:{background_rgb16}\x1b\\".encode()
                             )
                         if expected in output:
                             return
