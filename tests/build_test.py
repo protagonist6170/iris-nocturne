@@ -1,5 +1,7 @@
 """Checks for preserving managed application configuration."""
 
+import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,17 +16,22 @@ import theme_source
 
 class BuildTest(unittest.TestCase):
     def test_terminal_ui_roles_affect_only_consuming_exports(self):
-        original = build.generate()
-        palette, rules = theme_source.load_dark_theme()
-        palette["colors"].update(
-            (role, "#123456")
-            for role in palette["colors"]
-            if role.startswith("terminal_")
-        )
-        with mock.patch.object(
-            theme_source, "load_dark_theme", return_value=(palette, rules)
-        ):
-            updated = build.generate()
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            for name in ("palette.json", "textmate.json", "LICENSE"):
+                shutil.copyfile(theme_source.THEME_DIR / name, source / name)
+            for name in ("assets", "docs"):
+                shutil.copytree(theme_source.THEME_DIR / name, source / name)
+
+            with mock.patch.object(theme_source, "THEME_DIR", source):
+                original = build.generate()
+                palette_path = source / "palette.json"
+                palette = json.loads(palette_path.read_text(encoding="utf-8"))
+                for role in palette["colors"]:
+                    if role.startswith("terminal_"):
+                        palette["colors"][role] = "#123456"
+                palette_path.write_text(json.dumps(palette), encoding="utf-8")
+                updated = build.generate()
         for name in (
             ".config/fzf/iris-nocturne.sh",
             ".config/nvim/lua/iris_nocturne/palette.lua",
