@@ -15,6 +15,36 @@ import theme_source
 
 
 class BuildTest(unittest.TestCase):
+    def test_dotfiles_target_checks_only_home_exports_without_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            command = [
+                sys.executable, "-B", str(theme_source.THEME_DIR / "build.py"),
+                "--output-root", directory, "--target", "dotfiles",
+            ]
+            subprocess.run(command, check=True, capture_output=True)
+            self.assertFalse((root / "vscode").exists())
+            subprocess.run(command + ["--check"], check=True, capture_output=True)
+
+            relative = ".config/lsd/colors.yaml"
+            changed = root / relative
+            changed.write_bytes(b"local: edit\n")
+            missing = ".claude/themes/iris-nocturne.json"
+            (root / missing).unlink()
+            result = subprocess.run(command + ["--check"], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn(f"--- home/{relative}", result.stdout)
+            self.assertIn(f"+++ generated/{relative}", result.stdout)
+            self.assertIn("-local: edit", result.stdout)
+            self.assertIn(f"Missing: home/{missing}", result.stdout)
+            self.assertEqual(changed.read_bytes(), b"local: edit\n")
+            self.assertFalse((root / missing).exists())
+
+            (root / ".config/starship.toml").write_text("# missing markers\n")
+            result = subprocess.run(command + ["--check"], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(".config/starship.toml", result.stderr)
+
     def test_terminal_ui_roles_affect_only_consuming_exports(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)

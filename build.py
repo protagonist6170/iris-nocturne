@@ -2,8 +2,10 @@
 
 import argparse
 import io
+import os
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 import uuid
@@ -110,7 +112,9 @@ def replace_block(
     return result
 
 
-def generate(source_home: pathlib.Path | None = None) -> dict[str, bytes]:
+def generate(
+    source_home: pathlib.Path | None = None, *, include_vscode: bool = True
+) -> dict[str, bytes]:
     """Render resources, preserving marked blocks in supplied configurations.
 
     Without an existing configuration, export a standalone marked theme block.
@@ -193,8 +197,27 @@ def generate(source_home: pathlib.Path | None = None) -> dict[str, bytes]:
     outputs[".config/bat/themes/iris-nocturne.tmTheme"] = xml
     outputs[".config/yazi/flavors/iris-nocturne.yazi/tmtheme.xml"] = xml
     outputs[".codex/themes/iris-nocturne.tmTheme"] = xml
-    outputs.update(vscode.resources(colors, ansi, rules))
+    if include_vscode:
+        outputs.update(vscode.resources(colors, ansi, rules))
     return outputs
+
+
+def show_dotfiles_diff(path: pathlib.Path, relative: str, expected: bytes) -> None:
+    """Compare the current file with the rendered bytes on standard input."""
+    exists = path.exists()
+    if exists and not path.is_file():
+        raise ValueError(f"expected a regular file: {path}")
+    if not exists:
+        print(f"Missing: home/{relative}", flush=True)
+    result = subprocess.run(
+        [
+            "diff", "-u", "-L", f"home/{relative}", "-L", f"generated/{relative}",
+            path if exists else os.devnull, "-",
+        ],
+        input=expected,
+    )
+    if result.returncode not in (0, 1):
+        raise OSError(f"diff failed for {relative}")
 
 
 def main() -> int:
@@ -214,13 +237,20 @@ def main() -> int:
     parser.add_argument(
         "--check", action="store_true", help="compare without writing"
     )
+    parser.add_argument(
+        "--target", choices=("all", "dotfiles"), default="all",
+        help="resources to export or check (default: all)",
+    )
     args = parser.parse_args()
+    dotfiles = args.target == "dotfiles"
     output_root = args.output_root.resolve()
     try:
         source_root = (args.source_root or output_root).resolve()
-        if args.source_root is not None and not source_root.is_dir():
+        if not source_root.is_dir() and (
+            args.source_root is not None or (dotfiles and args.check)
+        ):
             raise ValueError(f"source root is not a directory: {source_root}")
-        outputs = generate(source_root)
+        outputs = generate(source_root, include_vscode=not dotfiles)
         different = []
         for relative, data in outputs.items():
             target = output_root / relative
@@ -228,6 +258,11 @@ def main() -> int:
                 continue
             different.append(relative)
         if args.check:
+            if dotfiles:
+                for relative in sorted(different):
+                    show_dotfiles_diff(output_root / relative, relative, outputs[relative])
+                print(f"{len(different)} of {len(outputs)} dotfiles theme exports differ.")
+                return int(bool(different))
             if different:
                 print(
                     "Theme output differs:\n  " + "\n  ".join(different),
@@ -244,7 +279,7 @@ def main() -> int:
         return 0
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Theme build failed: {error}", file=sys.stderr)
-        return 1
+        return 2 if dotfiles and args.check else 1
 
 
 if __name__ == "__main__":

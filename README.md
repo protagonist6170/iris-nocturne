@@ -24,10 +24,20 @@ The export contains **21 files**: 17 home-relative configuration resources under
 install the VSIX through VS Code. Generate `dist/` as needed and keep it out of
 version control.
 
-`--output-root` is required. The generator renders all resources and validates
+`--output-root` is required. The generator renders the selected resources and validates
 inputs and merged TOML before writing; `--check` compares the expected files
 without writing. Install the exports, rebuild any application caches, and select
 the themes through your usual configuration workflow.
+
+Use `--target dotfiles` to export or check the home-relative resources. To
+compare an existing configuration mirror, pass its home directory explicitly:
+
+```sh
+python3 build.py --target dotfiles --output-root ~/dotfiles/home --check
+```
+
+This check uses the system `diff` command to show unified diffs. It exits with
+0 for a match, 1 for differences, and 2 if the check cannot complete.
 
 Starship and Herdr use [managed configuration blocks](docs/applications.md#merging-configuration-blocks)
 to preserve surrounding settings. Add the block markers to existing files before
