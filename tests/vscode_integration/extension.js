@@ -3,7 +3,10 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {isDeepStrictEqual: equal} = require('node:util');
 const vscode = require('vscode');
+const {parseSettings} = require('../../assets/vscode/settings-text');
+const appearance = require('../../assets/vscode/managed-appearance.json');
 
 const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -34,21 +37,31 @@ async function activate(context) {
   const writeReport = (name, data) => fs.writeFile(
       path.join(results, name + '.json'), JSON.stringify(data, null, 2) + '\n');
 
-  // In these controlled scenarios, explicitly simulate the user's save step.
-  // Abort if a new draft is already present or a resource is outside the sandbox.
-  async function reviewedCommand(id) {
+  // prepare.py gives these scenarios one default profile with no managed overrides.
+  async function reviewedCommand(id, importEdits = []) {
+    const file = path.join(canonicalRoot, 'user-data/User/settings.json');
+    assert.equal(await fs.realpath(file), file);
+    let expected = (await fs.readFile(file, 'utf8')).replace(/^\uFEFF/, '');
+    const enabling = id === 'irisNocturne.enableGradient' || id === 'irisNocturne.reapplyBackground';
+    const edits = [
+      ...importEdits,
+      ['window.titleBarStyle', enabling ? appearance['window.titleBarStyle'] : undefined],
+      ...Object.entries(appearance['workbench.colorCustomizations']['[Iris Nocturne]'])
+          .map(([color, value]) => ['color:' + color, enabling ? value : undefined]),
+    ];
+    for (const [key, value] of edits) {
+      const settings = parseSettings(expected);
+      if (!equal(settings.get(key), value)) expected = settings.edit(key, value);
+    }
     let result = await vscode.commands.executeCommand(id);
     if (result.queuedReview) result = await vscode.commands.executeCommand(id);
     if (!result.pendingSave) return result;
-    const storage = path.join(path.dirname(context.globalStorageUri.fsPath), 'protagonist.iris-nocturne');
-    const journal = JSON.parse(await fs.readFile(path.join(storage, 'background-transaction.json'), 'utf8'));
-    for (const entry of journal.review) {
-      const document = await vscode.workspace.openTextDocument(vscode.Uri.parse(entry.source.uri));
-      assert.ok(document.uri.fsPath.startsWith(path.join(canonicalRoot, 'user-data') + path.sep));
-      assert.ok((await fs.realpath(document.uri.fsPath)).startsWith(path.join(canonicalRoot, 'user-data') + path.sep));
-      assert.equal(document.getText(), entry.after, 'A new user draft must not be saved by validation');
-      if (document.isDirty) assert.equal(await document.save(), true);
-    }
+    const uri = vscode.Uri.file(file).with({scheme: 'vscode-userdata'});
+    assert.deepEqual(result.resources, [uri.toString()], 'Only the prepared settings file may be saved');
+    const document = await vscode.workspace.openTextDocument(uri);
+    assert.equal(await fs.realpath(document.uri.fsPath), file);
+    assert.ok(!document.isClosed && document.getText() === expected, 'Unexpected settings draft; validation stopped before saving');
+    if (document.isDirty) assert.equal(await document.save(), true);
     return vscode.commands.executeCommand(id);
   }
 
@@ -156,13 +169,20 @@ async function activate(context) {
       await config.update('vscode_custom_css.statusbar', false, vscode.ConfigurationTarget.Global);
       await vscode.commands.executeCommand('extension.installCustomCSS');
       assert.ok((await fs.readFile(workbench, 'utf8')).includes('VSCODE-CUSTOM-CSS-START'));
-      const result = await reviewedCommand('irisNocturne.enableGradient');
+      const result = await reviewedCommand('irisNocturne.enableGradient', [
+        ['vscode_custom_css.imports', []], ['irisNocturne.customCssImports', [imports[0], imports[2]]],
+      ]);
       assert.equal(result.migrated, true);
       const migrated = await fs.readFile(workbench, 'utf8');
       assert.ok(migrated.includes('Content-Security-Policy'));
       assert.ok(!migrated.includes('VSCODE-CUSTOM-CSS-START'));
       assert.ok(migrated.indexOf('--iris-validation-first') < migrated.indexOf('--iris-background'));
       assert.ok(migrated.indexOf('--iris-background') < migrated.indexOf('--iris-validation-last'));
+      // The saved settings file can reach disk before the host delivers its effective configuration.
+      for (let attempt = 0; attempt < 30; attempt++) {
+        if (equal(vscode.workspace.getConfiguration().get('vscode_custom_css.imports'), [])) break;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
       assert.deepEqual(vscode.workspace.getConfiguration().get('vscode_custom_css.imports'), []);
       await config.update('editor.fontSize', 15, vscode.ConfigurationTarget.Global);
       await config.update('workbench.colorTheme', 'Light Modern', vscode.ConfigurationTarget.Global);

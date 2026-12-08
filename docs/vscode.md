@@ -193,8 +193,11 @@ Never delete an active lock or recovery journal to bypass an error.
 If a requested recovery cannot proceed, Iris displays the reason, including when
 manual reconciliation is required.
 
-The journal keeps the original workbench/state, the intended result, resource
-identities and the settings review. Its existing per-field progress records
+The journal keeps the original workbench/state, the intended result, each
+participating settings file’s identity, and the original and intended values
+of changed settings. Full settings text and editor versions are used in memory
+when preparing the draft. Existing journals with full settings snapshots can
+still be recovered. Per-field progress records
 whether an edit started and whether the host confirmed its application. A
 confirmed model edit is not a confirmed disk save. Only re-running the same
 command can finish a review after a manual save. Recover cannot complete an old

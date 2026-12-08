@@ -262,7 +262,7 @@ class Background {
       rollback: {html: false, state: false}};
     // Validation is unconditional; only producing a draft depends on the delta.
     const documents = await this.settings.plan(changes, this.#settingsInputs(journal), snapshot);
-    const review = changes.length ? documents : undefined;
+    const review = changes.length ? documents.map(({source}) => ({source})) : undefined;
     journal.review = review;
     if (hash(journal.beforeHtml) !== expectedBefore) throw new Error('The workbench changed while preparing the operation. Retry after resolving the other modification.');
     await atomic(this.journalFile, json(journal));

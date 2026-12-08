@@ -109,15 +109,15 @@ function settings() {
       }
       return [...documents.values()];
     },
-    async stage(review) {
+    async stage(plan) {
       // VS Code reports an entirely empty WorkspaceEdit as unapplied.
-      if (!review.length) return true;
-      const documents = await Promise.all(review.map((entry) => documentFor(entry.source)));
+      if (!plan.length) return true;
+      const documents = await Promise.all(plan.map((entry) => documentFor(entry.source)));
       const edit = new vscode.WorkspaceEdit();
-      for (let i = 0; i < review.length; i++) {
-        const {before, after} = review[i];
+      for (let i = 0; i < plan.length; i++) {
+        const {before, after, version} = plan[i];
         const document = documents[i];
-        if (document.isClosed || document.isDirty || document.version !== review[i].version || document.getText() !== before) return false;
+        if (document.isClosed || document.isDirty || document.version !== version || document.getText() !== before) return false;
         let from = 0;
         while (from < before.length && from < after.length && before[from] === after[from]) from++;
         let tail = 0;

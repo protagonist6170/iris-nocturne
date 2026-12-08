@@ -186,8 +186,9 @@ they verify that old closed references cannot approve an operation or overwrite
 the new model's draft. Already restored settings after restart need no empty RPC.
 
 The optional GUI validation fixture has an explicit user-save simulation for
-its isolated scenario commands: it checks that every document is under the
-validation user-data root and exactly matches the prepared review before saving.
+its isolated scenario commands. It computes the expected draft from the prepared
+default profile on disk and the scenario’s edits before issuing the command.
+It verifies the returned resource, its real path and its entire draft before saving.
 This helper is excluded from the distributed extension; runtime commands never
 save a settings document.
 

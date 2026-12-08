@@ -575,16 +575,43 @@ test('background reviews preserve comments and unmanaged colors inside JSONC cus
 for (const titleBar of [undefined, 'custom']) {
 test(`restarting binds recorded resources when application settings ${titleBar ? 'needed no edit' : 'were edited'}`, async (t) => {
   const f = await fixture(t);
-  if (titleBar) f.setSavedSetting('window.titleBarStyle', titleBar);
-  await f.activate(); await f.command('enableGradient');
+  const app = await f.separateApplicationSettings(JSON.stringify({
+    'window.titleBarStyle': titleBar, personal: 'application-only-marker',
+  }));
+  f.setSavedSetting('personal', 'profile-only-marker');
+  await f.activate();
+  const result = await f.command('enableGradient');
+  assert.deepEqual(new Set(result.resources), new Set([app.uri.toString(), f.document.uri.toString()]));
+  const journal = await fs.readFile(f.background.journalFile, 'utf8');
+  assert.doesNotMatch(journal, /application-only-marker|profile-only-marker/);
   f.saveSettings();
+  f.setSavedSetting('personal', 'changed after save');
   const selections = f.selectionCount;
   await f.activate();
   await f.command('enableGradient');
   assert.equal(f.selectionCount, selections);
   assert.deepEqual(await f.background.inspect(), {status: 'ready', gradient: true});
+  assert.equal(parse(app.disk).personal, 'application-only-marker');
+  assert.equal(parse(f.document.disk).personal, 'changed after save');
 });
 }
+
+test('a pending review from the full-document journal format completes after restart', async (t) => {
+  const f = await fixture(t);
+  await f.activate();
+  const before = f.document.getText();
+  const version = f.document.version;
+  await f.command('enableGradient');
+  const journal = JSON.parse(await fs.readFile(f.background.journalFile, 'utf8'));
+  for (const entry of journal.review) Object.assign(entry, {before, after: f.document.getText(), version});
+  await fs.writeFile(f.background.journalFile, JSON.stringify(journal));
+  f.saveSettings();
+  f.setSavedSetting('personal', 'updated since the old review');
+  await f.activate();
+  assert.equal((await f.command('enableGradient')).gradient, true);
+  assert.equal(f.config.get('personal'), 'updated since the old review');
+  await assert.rejects(fs.stat(f.background.journalFile), /ENOENT/);
+});
 
 test('a retargeted settings file fails identity validation without touching its new target', async (t) => {
   const f = await fixture(t); await f.activate(); await f.complete('enableGradient');
