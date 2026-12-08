@@ -5,8 +5,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {isDeepStrictEqual: equal} = require('node:util');
 const vscode = require('vscode');
-const {parseSettings} = require('../../assets/vscode/settings-text');
-const appearance = require('../../assets/vscode/managed-appearance.json');
+const {parseSettings} = require('../../renderers/vscode/extension/settings-text');
+const appearance = require('../../renderers/vscode/extension/managed-appearance.json');
 
 const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 

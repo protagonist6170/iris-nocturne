@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+from pathlib import Path
 import re
 import zipfile
 
@@ -10,6 +11,7 @@ import theme_source
 
 VERSION = "0.1.1"
 EXPORT_DIR = "vscode"
+_EXTENSION_DIR = Path(__file__).resolve().parent / "extension"
 NOTEBOOK_CELL_TINT = "#AAC6DB"
 
 # Direction D's application chrome is local to this adapter. Keep its native
@@ -550,18 +552,14 @@ def _vsix(theme: bytes, stylesheet: bytes, settings: bytes) -> bytes:
         "extension/themes/iris-nocturne-color-theme.json": theme,
         "extension/background/iris-nocturne.css": stylesheet,
         **{
-            "extension/background/" + name: (
-                theme_source.THEME_DIR / "assets/vscode" / name
-            ).read_bytes()
+            "extension/background/" + name: (_EXTENSION_DIR / name).read_bytes()
             for name in (
                 "extension.js", "background.js", "settings-text.js",
                 "managed-appearance.json",
             )
         },
         "extension/background/settings.example.json": settings,
-        "extension/images/icon.png": (
-            theme_source.THEME_DIR / "assets/vscode/icon.png"
-        ).read_bytes(),
+        "extension/images/icon.png": (_EXTENSION_DIR / "icon.png").read_bytes(),
         "extension/README.md": (
             theme_source.THEME_DIR / "docs/vscode.md"
         ).read_bytes(),
@@ -585,8 +583,8 @@ def resources(
     """Bundle optional CSS in the VSIX and also export inspectable resources."""
     workbench = _workbench_colors(colors, ansi)
     theme = _native_theme(colors, workbench, rules)
-    image = theme_source.THEME_DIR / "assets/ghostty/iris-nocturne-dark.png"
-    template = theme_source.THEME_DIR / "assets/vscode/iris-nocturne.css"
+    image = theme_source.THEME_DIR / "assets/backgrounds/iris-nocturne-dark.png"
+    template = _EXTENSION_DIR / "iris-nocturne.css"
     image_url = "data:image/png;base64," + base64.b64encode(
         image.read_bytes()
     ).decode("ascii")
@@ -597,9 +595,7 @@ def resources(
         template.read_text(encoding="utf-8"),
     )
     appearance = json.loads(
-        (theme_source.THEME_DIR / "assets/vscode/managed-appearance.json").read_text(
-            encoding="utf-8"
-        )
+        (_EXTENSION_DIR / "managed-appearance.json").read_text(encoding="utf-8")
     )
     settings = {"workbench.colorTheme": "Iris Nocturne", **appearance}
     stylesheet = css.encode()

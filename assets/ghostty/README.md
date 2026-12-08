@@ -1,8 +1,8 @@
 # Neon Noir gradient background
 
-`iris-nocturne-dark.png` is a static rendering of Xcode 27's Neon Noir dark
-background. It requires no Xcode installation and is separate from generated
-theme files.
+[iris-nocturne-dark.png](../backgrounds/iris-nocturne-dark.png) is a static
+rendering of Xcode 27's Neon Noir dark background. Ghostty loads the PNG from
+disk, and the VS Code build embeds the same image in its stylesheet.
 
 ## Use in Ghostty
 

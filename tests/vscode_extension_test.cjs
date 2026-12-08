@@ -7,12 +7,12 @@ const path = require('node:path');
 const os = require('node:os');
 const vm = require('node:vm');
 const {createRequire} = require('node:module');
-const {Background, hash} = require('../assets/vscode/background');
+const {Background, hash} = require('../renderers/vscode/extension/background');
 const {failRenames} = require('./helpers/filesystem.cjs');
-const appearance = require('../assets/vscode/managed-appearance.json');
+const appearance = require('../renderers/vscode/extension/managed-appearance.json');
 
 const BASE = '<html><head><meta http-equiv="Content-Security-Policy" content="style-src self unsafe-inline"/></head><body>original</body></html>';
-const ENTRY = path.resolve(__dirname, '../assets/vscode/extension.js');
+const ENTRY = path.resolve(__dirname, '../renderers/vscode/extension/extension.js');
 function deferred() {
   let resolve;
   const promise = new Promise((done) => { resolve = done; });

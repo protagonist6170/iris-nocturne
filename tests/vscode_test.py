@@ -13,6 +13,8 @@ import zipfile
 import theme_source
 from renderers import vscode
 
+EXTENSION_DIR = theme_source.THEME_DIR / "renderers/vscode/extension"
+
 
 class VscodeTest(unittest.TestCase):
     def setUp(self):
@@ -56,7 +58,7 @@ class VscodeTest(unittest.TestCase):
             ):
                 self.assertEqual(
                     archive.read("extension/background/" + filename),
-                    (theme_source.THEME_DIR / "assets/vscode" / filename).read_bytes(),
+                    (EXTENSION_DIR / filename).read_bytes(),
                 )
             self.assertNotIn("browser", manifest)
             self.assertEqual(manifest["activationEvents"], ["onStartupFinished"])
@@ -66,7 +68,7 @@ class VscodeTest(unittest.TestCase):
             icon = archive.read(icon_path)
             self.assertEqual(
                 icon,
-                (theme_source.THEME_DIR / "assets/vscode/icon.png").read_bytes(),
+                (EXTENSION_DIR / "icon.png").read_bytes(),
             )
             self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(struct.unpack(">II", icon[16:24]), (256, 256))
@@ -207,7 +209,7 @@ class VscodeTest(unittest.TestCase):
             "[Iris Nocturne]",
         })
         appearance = json.loads(
-            (theme_source.THEME_DIR / "assets/vscode/managed-appearance.json").read_text(
+            (EXTENSION_DIR / "managed-appearance.json").read_text(
                 encoding="utf-8"
             )
         )

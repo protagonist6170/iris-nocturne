@@ -122,6 +122,10 @@ syntax rules. Renderers return text or bytes, using shared colors and static
 assets as needed. `build.py` coordinates rendering, configuration merging, and
 output file access.
 
+The VS Code renderer and VSIX packager live in `renderers/vscode/`.
+Its `extension/` directory contains the extension runtime, CSS template,
+appearance settings, and icons.
+
 Run the test suite from the project root:
 
 ```sh

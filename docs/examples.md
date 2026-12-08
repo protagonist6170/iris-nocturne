@@ -179,7 +179,7 @@ home/.config/ghostty/
 └── backgrounds/iris-nocturne-dark.png
 ```
 
-Copy `assets/ghostty/iris-nocturne-dark.png` into `backgrounds/` and reference it
+Copy `assets/backgrounds/iris-nocturne-dark.png` into `backgrounds/` and reference it
 relative to your Ghostty config. Adjust `config.ghostty` to your configuration
 filename. See the [background guide](../assets/ghostty/README.md) for settings,
 provenance, and restoration; the PNG is separate from the generated export.

@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
-const {parseSettings} = require('../assets/vscode/settings-text');
+const {parseSettings} = require('../renderers/vscode/extension/settings-text');
 
 test('replacing an escaped setting changes only its value', () => {
   const source = [
