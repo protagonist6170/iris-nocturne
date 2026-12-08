@@ -13,7 +13,73 @@ const {values} = parseArgs({options: {
   endpoint: {type: 'string', default: 'http://127.0.0.1:9333'},
   'require-onboarding': {type: 'boolean', default: false},
   'check-sidebar-border': {type: 'boolean', default: false},
+  'check-tree-rows': {type: 'boolean', default: false},
 }});
+
+async function explorerRowColors(page) {
+  const tree = page.locator('.explorer-folders-view [role="tree"]');
+  const row = tree.getByRole('treeitem', {name: 'README.md', exact: true});
+  const samples = [];
+  async function sample(name, target, expected, property = 'backgroundColor') {
+    const observation = await target.evaluate((element, {property, expected}) => {
+      const reference = document.createElement('span').style;
+      reference[property] = expected;
+      return {actual: getComputedStyle(element)[property], expected: reference[property]};
+    }, {property, expected});
+    samples.push({name, ...observation});
+  }
+
+  await tree.waitFor();
+  // Select a different file so the probe also works on a second run.
+  await tree.getByRole('treeitem', {name: 'pipeline.py', exact: true}).click();
+  await page.mouse.move(0, 0);
+  await sample('ordinary row', row, 'rgba(0, 0, 0, 0)');
+  await row.hover();
+  await sample('hover', row, '#A8A2EC1C');
+  await row.click();
+  await tree.focus();
+  await page.mouse.move(0, 0);
+  await sample('active selection', row, '#9DA9FF30');
+  await row.hover();
+  await sample('hover on active selection', row, '#9DA9FF30');
+  await tree.evaluate(element => element.blur());
+  assert.equal(await row.getAttribute('aria-selected'), 'true', 'The row must stay selected after blur');
+  await sample('hover on inactive selection', row, '#9DA9FF18');
+  await page.mouse.move(0, 0);
+  await sample('inactive selection', row, '#9DA9FF18');
+
+  await tree.press('ArrowDown');
+  const focused = tree.locator('[role="treeitem"].focused');
+  assert.equal(await focused.getAttribute('aria-selected'), 'false', 'ArrowDown must focus an unselected row');
+  await sample('keyboard focus', focused, '#9DA9FF24');
+  await sample('keyboard focus outline color', focused, '#9DA9FF', 'outlineColor');
+  await sample('keyboard focus outline style', focused, 'solid', 'outlineStyle');
+  await sample('keyboard focus outline width', focused, '1px', 'outlineWidth');
+
+  // Apply VS Code's drop markers to the selected row without moving a file.
+  const drops = await row.evaluate(element => {
+    const rows = element.closest('.monaco-list-rows');
+    const list = element.closest('[role="tree"]');
+    const layers = () => [list, rows, element].map(node => getComputedStyle(node).backgroundColor)
+      .filter(color => color !== 'rgba(0, 0, 0, 0)');
+    const reference = document.createElement('span').style;
+    reference.color = '#9DA9FF40';
+    const observations = [];
+    for (const [name, targets] of [
+      ['selected row', [element]], ['rows container', [rows]],
+      ['tree', [list]], ['tree and rows container', [list, rows]],
+    ]) {
+      try {
+        for (const target of targets) target.classList.add('drop-target');
+        observations.push({name: 'drop on ' + name, actual: layers().join(' + '), expected: reference.color});
+      } finally {
+        for (const target of targets) target.classList.remove('drop-target');
+      }
+    }
+    return observations;
+  });
+  return [...samples, ...drops];
+}
 
 // Sample the rendered stroke: computed border colors cannot expose a clipped corner.
 async function sidebarBorderVariation(screenshot) {
@@ -126,6 +192,11 @@ async function main() {
     if (values['require-onboarding']) {
       assert.equal(result.backdrop.background, 'rgba(0, 0, 0, 0.4)');
       assert.equal(result.backdrop.blur, 'blur(8px)');
+    }
+    if (values['check-tree-rows']) {
+      const rows = await explorerRowColors(page);
+      await fs.writeFile(path.join(values.output, 'tree-rows.json'), JSON.stringify(rows, null, 2) + '\n');
+      assert.deepEqual(rows.filter(({actual, expected}) => actual !== expected), [], 'Explorer tree row styles');
     }
   } finally { await browser.close(); }
 }

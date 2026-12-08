@@ -323,11 +323,10 @@ class VscodeTest(unittest.TestCase):
             theme["editor.selectionBackground"], self.palette["colors"]["selection"]
         )
 
-    def test_tree_surfaces_have_solid_fallbacks_and_distinct_gradient_states(self):
+    def test_tree_surfaces_have_solid_fallbacks(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
-        css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
         for region in ("sideBar", "panel"):
             with self.subTest(region=region):
                 self.assertEqual(
@@ -351,14 +350,6 @@ class VscodeTest(unittest.TestCase):
         }.items():
             with self.subTest(color=name):
                 self.assertEqual(theme[name], color)
-        # Inspect the exported stylesheet, including expansion of every state.
-        states = set(re.findall(
-            r"--iris-row-state:\s*(#[0-9A-Fa-f]+)", css
-        ))
-        self.assertEqual(states, {
-            "#A8A2EC1C", "#9DA9FF30", "#9DA9FF18", "#9DA9FF24",
-            "#9DA9FF40",
-        })
         self.assertEqual(
             theme["multiDiffEditor.headerBackground"],
             theme["editorStickyScroll.background"],

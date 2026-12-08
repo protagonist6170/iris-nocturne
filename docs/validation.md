@@ -313,7 +313,7 @@ layer while the popup element itself is transparent. Inspect that backing layer
 and the theme color separately in solid mode. Gradient mode keeps its existing
 opaque popup surfaces.
 
-#### Floating-surface regression check
+#### Workbench surface regression checks
 
 Launch the isolated application with `--remote-debugging-port=9333`, install the
 generated Iris package, and enable its gradient. A fresh profile shows the native
@@ -332,6 +332,13 @@ after the welcome card has been dismissed.
 With the welcome card dismissed and the vertical Activity Bar beside Explorer
 in the floating layout, pass `--check-sidebar-border` to check the screenshot
 for a notch where the two top borders meet.
+
+With the welcome card dismissed and the prepared workspace open in Explorer,
+pass `--check-tree-rows` to exercise hover, active and inactive selection,
+and keyboard focus on real file rows. The check also applies temporary drop
+markers to the row and its containers to verify that the drop color is painted
+once. It records expected and computed styles in `tree-rows.json` under
+`--output`. Drag gestures and pinned rows are covered by visual acceptance.
 
 The script checks the real welcome card and its backdrop. It also constructs
 inert native-class fixtures inside the running workbench, so VS Code's installed

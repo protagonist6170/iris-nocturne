@@ -122,7 +122,7 @@
     --iris-row-state: transparent;
     background: var(--iris-row-state) !important;
 
-    &:hover:not(.force-no-hover) {
+    &:hover:not(.force-no-hover, .selected) {
       --iris-row-state: {{TREE_HOVER}};
     }
 
