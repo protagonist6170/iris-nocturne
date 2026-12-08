@@ -10,7 +10,7 @@ from typing import TypedDict
 THEME_DIR = pathlib.Path(__file__).resolve().parent
 
 
-def _is_icon_glyph(value: object) -> bool:
+def is_icon_glyph(value: object) -> bool:
     """Accept one printable character, including Nerd Font private-use icons."""
     return (
         isinstance(value, str)
@@ -34,7 +34,7 @@ def _file_icon(name: object, text: object, color: object) -> FileIcon:
         or not name
         or not name.isprintable()
         or not isinstance(text, str)
-        or not _is_icon_glyph(text)
+        or not is_icon_glyph(text)
         or not isinstance(color, str)
         or not re.fullmatch(r"#[0-9a-fA-F]{6}", color)
     ):
@@ -85,7 +85,7 @@ def load_file_icons(colors: dict[str, str]) -> dict[str, list[FileIcon]]:
         if (
             not isinstance(rule, dict)
             or set(rule) - {"text", "role", *icons}
-            or not _is_icon_glyph(rule.get("text"))
+            or not is_icon_glyph(rule.get("text"))
             or not isinstance(rule.get("role"), str)
             or rule["role"] not in colors
         ):
@@ -121,76 +121,6 @@ def icons_by_basename(
         for category in ("files", "dirs")
         for icon in file_icons[category]
     }
-
-
-def load_lsd_icons(
-    file_icons: dict[str, list[FileIcon]],
-) -> dict[str, dict[str, str]]:
-    """Overlay shared basename and extension glyphs on pinned lsd keys."""
-    icons = tomllib.loads(
-        (THEME_DIR / "assets/lsd-icons.toml").read_text(encoding="utf-8")
-    )
-    if set(icons) != {"name", "extension"}:
-        raise ValueError(
-            "lsd icon input requires only name and extension tables"
-        )
-    for category in ("name", "extension"):
-        if not isinstance(icons.get(category), dict):
-            raise ValueError(f"lsd icons require a {category} table")
-        for key, glyph in icons[category].items():
-            if (
-                not isinstance(key, str)
-                or not key
-                or not key.isprintable()
-                or not _is_icon_glyph(glyph)
-            ):
-                raise ValueError(
-                    "lsd icons require string keys and single glyphs"
-                )
-    icons["name"].update(
-        (name, icon["text"]) for name, icon in icons_by_basename(file_icons).items()
-    )
-    icons["extension"].update(
-        (icon["name"], icon["text"]) for icon in file_icons["exts"]
-    )
-    icons["filetype"] = {
-        "dir": "\uea83",
-        "file": "\uea7b",
-        "pipe": "\uea85",
-        "socket": "\ueb2d",
-        "executable": "\uea85",
-        "device-char": "\uea85",
-        "device-block": "\ueae8",
-        "special": "\uea87",
-        "symlink-dir": "\ueaee",
-        "symlink-file": "\ueaee",
-    }
-    return icons
-
-
-def load_lazygit_filenames() -> list[str]:
-    """Load explicit native and common filename spellings for lazygit."""
-    source = tomllib.loads(
-        (THEME_DIR / "assets/lazygit-filenames.toml").read_text(
-            encoding="utf-8"
-        )
-    )
-    names = source.get("filenames")
-    if (
-        set(source) != {"filenames"}
-        or not isinstance(names, list)
-        or not all(
-            isinstance(name, str)
-            and name not in ("", ".", "..")
-            and name.isprintable()
-            and "/" not in name
-            and "\\" not in name
-            for name in names
-        )
-        or len(set(names)) != len(names)
-    ):
-        raise ValueError("lazygit filenames require unique plain basenames")
-    return names
 
 
 class TokenSettings(TypedDict):

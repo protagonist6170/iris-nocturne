@@ -31,24 +31,13 @@ SNACKS_PATH = Path(os.environ.get(
 ))
 
 
-def icon_entries(output: str, category: str) -> dict[str, dict[str, str]]:
-    """Read the renderer's JSON inline maps, without parsing general YAML."""
-    section = output.split(f"    {category}:\n", 1)[1]
-    entries = {}
-    for line in section.splitlines():
-        if not line.startswith("      "):
-            break
-        entries.update(json.loads("{" + line.strip() + "}"))
-    return entries
-
-
 def terminal_rgb(color: str) -> bytes:
     """Format a palette RGB color as terminal escape parameters."""
     return ";".join(str(channel) for channel in bytes.fromhex(color[1:])).encode()
 
 
 class LazygitThemeTest(unittest.TestCase):
-    def test_selected_palette_and_shared_icon_precedence(self):
+    def test_selected_palette(self):
         output = build.generate()[THEME_PATH].decode()
         colors = theme_source.load_dark_theme()[0]["colors"]
         self.assertIn(
@@ -66,8 +55,13 @@ class LazygitThemeTest(unittest.TestCase):
             output,
         )
         self.assertIn('nerdFontsVersion: "3"', output)
-        names = icon_entries(output, "filenames")
-        extensions = icon_entries(output, "extensions")
+        self.assertNotIn("**/", output)
+
+    def test_shared_glyphs_and_colors_reach_lazygit(self):
+        colors = theme_source.load_dark_theme()[0]["colors"]
+        icons = lazygit.custom_icons(
+            theme_source.load_file_icons(colors), ["README.md", "Cargo.toml"]
+        )
         for name, glyph, role in (
             ("README.md", "\ueaa4", "warning"),
             ("Cargo.toml", "\ueb29", "preprocessor"),
@@ -75,60 +69,49 @@ class LazygitThemeTest(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertEqual(
-                    names[name], {"icon": glyph, "color": colors[role]}
+                    icons["filenames"][name], {"icon": glyph, "color": colors[role]}
                 )
-        self.assertEqual(extensions[".py"]["icon"], "\ue606")
-        self.assertEqual(extensions[".cs"]["icon"], "\U000f031b")
-        self.assertTrue(all(name.startswith(".") for name in extensions))
-        self.assertNotIn("**/", output)
+        self.assertEqual(icons["extensions"][".py"]["icon"], "\ue606")
+        self.assertEqual(icons["extensions"][".cs"]["icon"], "\U000f031b")
+        self.assertTrue(all(name.startswith(".") for name in icons["extensions"]))
 
-    def test_shared_changes_reach_icons_and_unknown_names_stay_native(self):
-        colors = theme_source.load_dark_theme()[0]["colors"]
-        icons = theme_source.load_file_icons(colors)
-        for icon in icons["files"]:
-            if icon["name"] == "readme.md":
-                icon.update(text="X", fg="#123456")
-        output = lazygit.lazygit_theme(
-            colors, icons, ["README.md", "native.unknown"]
-        )
-        names = icon_entries(output, "filenames")
-        self.assertEqual(names["README.md"], {"icon": "X", "color": "#123456"})
+    def test_exact_names_precede_extensions_and_directories_win_name_conflicts(self):
+        shared = {
+            "files": [{"name": "special.py", "text": "F", "fg": "#123456"}],
+            "dirs": [{"name": "special.py", "text": "D", "fg": "#234567"}],
+            "exts": [{"name": "py", "text": "P", "fg": "#345678"}],
+            "globs": [],
+        }
+        names = lazygit.custom_icons(
+            shared, ["Special.PY", "Native.PY", "native.unknown"]
+        )["filenames"]
+        self.assertEqual(names["Special.PY"], {"icon": "D", "color": "#234567"})
+        self.assertEqual(names["Native.PY"], {"icon": "P", "color": "#345678"})
         self.assertNotIn("native.unknown", names)
-        # Native named icons otherwise take precedence over shared extensions.
-        output = lazygit.lazygit_theme(colors, icons, ["Native.PY"])
-        self.assertEqual(
-            icon_entries(output, "filenames")["Native.PY"]["icon"], "\ue606"
-        )
 
     def test_invalid_spellings_fail_before_writing(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "assets").mkdir()
             spellings = root / "assets/lazygit-filenames.toml"
-            for value in (["same", "same"], ["nested/name"], [".."], [1]):
-                spellings.write_text("filenames = " + json.dumps(value))
-                with self.subTest(value=value):
-                    with mock.patch.object(theme_source, "THEME_DIR", root):
-                        with self.assertRaisesRegex(ValueError, "basenames"):
-                            theme_source.load_lazygit_filenames()
-            spellings.write_text('filenames = ["bad/name"]')
             output_root = root / "output"
             for name in (
                 "palette.json", "textmate.json", "assets/yazi-icons.toml",
                 "assets/purpose-icons.toml", "assets/lsd-icons.toml",
             ):
                 shutil.copy2(theme_source.THEME_DIR / name, root / name)
-            errors = io.StringIO()
-            with (
-                mock.patch.object(theme_source, "THEME_DIR", root),
-                mock.patch("sys.argv", [
-                    "build.py", "--output-root", str(output_root)
-                ]),
-                redirect_stderr(errors),
-            ):
-                self.assertEqual(build.main(), 1)
-            self.assertIn("basenames", errors.getvalue())
-            self.assertFalse(output_root.exists())
+            for value in (["same", "same"], ["nested/name"], [".."], [1]):
+                spellings.write_text("filenames = " + json.dumps(value))
+                errors = io.StringIO()
+                with (
+                    self.subTest(value=value),
+                    mock.patch.object(theme_source, "THEME_DIR", root),
+                    mock.patch("sys.argv", ["build.py", "--output-root", str(output_root)]),
+                    redirect_stderr(errors),
+                ):
+                    self.assertEqual(build.main(), 1)
+                    self.assertIn("basenames", errors.getvalue())
+                    self.assertFalse(output_root.exists())
 
 
 @unittest.skipUnless(

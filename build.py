@@ -124,16 +124,15 @@ def generate(source_home: pathlib.Path | None = None) -> dict[str, bytes]:
         if not role.startswith("terminal_")
     }
     file_icons = theme_source.load_file_icons(colors)
-    icons = theme_source.load_lsd_icons(file_icons)
     ansi = palette["ansi"]
     xml = textmate.textmate_theme(colors, rules)
     text_outputs = {
         ".config/zsh/themes/iris-nocturne.zsh": zsh.shell_styles(colors),
         ".config/fzf/iris-nocturne.sh": fzf.shell_colors(palette["colors"]),
         ".config/lsd/colors.yaml": lsd.color_theme(colors),
-        ".config/lsd/icons.yaml": lsd.icon_theme(icons),
+        ".config/lsd/icons.yaml": lsd.icon_theme(file_icons),
         ".config/lazygit/themes/iris-nocturne.yml": lazygit.lazygit_theme(
-            palette["colors"], file_icons, theme_source.load_lazygit_filenames()
+            palette["colors"], file_icons
         ),
         ".config/ls-colors/iris-nocturne.sh": ls_colors.shell_colors(colors),
         ".claude/themes/iris-nocturne.json": claude.claude_theme(
