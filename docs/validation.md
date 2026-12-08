@@ -329,6 +329,10 @@ If Playwright is bundled outside the checkout, set `NODE_PATH` to that environme
 packaged with Iris. Omit `--require-onboarding` to check only the inert fixtures
 after the welcome card has been dismissed.
 
+With the welcome card dismissed and the vertical Activity Bar beside Explorer
+in the floating layout, pass `--check-sidebar-border` to check the screenshot
+for a notch where the two top borders meet.
+
 The script checks the real welcome card and its backdrop. It also constructs
 inert native-class fixtures inside the running workbench, so VS Code's installed
 CSS and the generated Iris CSS determine their actual computed backgrounds.

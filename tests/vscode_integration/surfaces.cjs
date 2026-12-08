@@ -12,7 +12,39 @@ const {values} = parseArgs({options: {
   output: {type: 'string'},
   endpoint: {type: 'string', default: 'http://127.0.0.1:9333'},
   'require-onboarding': {type: 'boolean', default: false},
+  'check-sidebar-border': {type: 'boolean', default: false},
 }});
+
+// Sample the rendered stroke: computed border colors cannot expose a clipped corner.
+async function sidebarBorderVariation(screenshot) {
+  const rail = document.querySelector('.part.activitybar');
+  const sidebar = document.querySelector('.part.sidebar');
+  const a = rail.getBoundingClientRect();
+  const b = sidebar.getBoundingClientRect();
+  const left = rail.classList.contains('left');
+  const join = left ? a.right : a.left;
+  const stroke = parseFloat(getComputedStyle(rail).borderTopWidth);
+  if (!a.width || !b.width || !stroke || a.top !== b.top || join !== (left ? b.left : b.right)) {
+    throw new Error('Show the vertical activity bar beside the sidebar with aligned top borders.');
+  }
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + screenshot;
+  await image.decode();
+  const scale = image.naturalWidth / window.innerWidth;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(8 * scale);
+  canvas.height = Math.max(1, Math.round(stroke * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, -Math.round((join - 4) * scale), -Math.round(a.top * scale));
+  let maxDelta = 0;
+  for (let y = 0; y < canvas.height; y++) {
+    const {data} = ctx.getImageData(0, y, canvas.width, 1);
+    for (let i = 4; i < data.length; i++) {
+      maxDelta = Math.max(maxDelta, Math.abs(data[i] - data[i % 4]));
+    }
+  }
+  return maxDelta;
+}
 
 async function main() {
   assert.ok(values.root && values.output, 'Pass --root and --output for an isolated validation run');
@@ -82,7 +114,11 @@ async function main() {
       } finally { host.remove(); }
     });
     await fs.writeFile(path.join(values.output, 'surfaces.json'), JSON.stringify(result, null, 2) + '\n');
-    await page.screenshot({path: path.join(values.output, 'workbench.png')});
+    const screenshot = await page.screenshot({path: path.join(values.output, 'workbench.png')});
+    if (values['check-sidebar-border']) {
+      const delta = await page.evaluate(sidebarBorderVariation, screenshot.toString('base64'));
+      assert.ok(delta <= 2, `Top border changes by ${delta} channel levels at the sidebar join`);
+    }
     if (values['require-onboarding']) await page.locator('.onboarding-a-card').screenshot({path: path.join(values.output, 'onboarding.png')});
     console.table(result.samples.map(({name, background, expected}) => ({name, background, expected})));
     const failures = result.samples.filter(({background, expected}) => background !== expected);
