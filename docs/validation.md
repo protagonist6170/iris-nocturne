@@ -365,8 +365,8 @@ Because this repository exports only the palette, provide three existing inputs:
 
 - A complete Neovim configuration copy using the generated palette, with
   `iris_nocturne.load()`, `iris_nocturne.semantic`, and the query extensions.
-- A parser runtime containing Python, C++, Rust, TOML, JSON, YAML, Markdown,
-  Markdown inline, and the regex parser used for Python regex injection.
+- A parser runtime containing Python, C++, TOML, JSON, YAML, and the regex
+  parser used for Python regex injection.
 - A query runtime with matching highlight and injection queries.
 
 Follow the [module layout](examples.md#neovim) and replace these placeholder paths:

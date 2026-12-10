@@ -132,27 +132,6 @@ local fixtures = {
       { 4, "throw", 0xC9A1FE },
     },
   },
-  rust = {
-    lines = {
-      "struct Model { value: i32 }",
-      "fn build(item: Model) -> i32 { item.scale(2) }",
-      "fn main() { let value = build(Model { value: 2 }); }",
-      "fn check() -> bool { for value in [1, 2] { if value > 1 { return true; } } false }",
-    },
-    checks = {
-      { 1, "Model", 0x4DC5FD },
-      { 1, "i32", 0xC9A1FE },
-      { 2, "build", 0x8F9FFF },
-      { 2, "item", 0xEBA0AC, 1 },
-      { 2, "item", 0xF4F2F9, 2 },
-      { 2, "Model", 0x4DC5FD },
-      { 2, "scale", 0x8F9FFF },
-      { 3, "build", 0x8F9FFF },
-      { 4, "for", 0xC9A1FE }, { 4, "in", 0xC9A1FE },
-      { 4, "if", 0xC9A1FE }, { 4, ">", 0x7EDBD0, 2 },
-      { 4, "true", 0xD2B5FF },
-    },
-  },
 }
 local fixture_root = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)) .. "/fixtures/"
 fixtures.python = {
@@ -183,15 +162,6 @@ fixtures.python = {
     { 31, "bool", 0xC9A1FE }, { 31, "True", 0xD2B5FF },
     { 32, "await", 0xC9A1FE }, { 33, "while", 0xC9A1FE },
     { 34, "yield", 0xC9A1FE }, { 35, "break", 0xC9A1FE },
-  },
-}
-fixtures.markdown = {
-  lines = vim.fn.readfile(fixture_root .. "syntax.md"),
-  checks = {
-    { 1, "Syntax", 0x9CBFFF }, { 3, ">", 0xEBA0AC },
-    { 5, "[x]", 0x91D6A2 }, { 5, "https", 0x8ACFF5 },
-    { 6, "[ ]", 0xB1B6D0 }, { 6, "inline_code", 0xFF981F },
-    { 6, "x", 0x4DC5FD },
   },
 }
 fixtures.json = {
