@@ -97,6 +97,11 @@
   background-color: transparent !important;
 }
 
+/* The transparent canvas exposes the native text input's focus outline. */
+.monaco-workbench .part.editor .monaco-editor .native-edit-context:focus {
+  outline: none;
+}
+
 /* Ordinary section headers reveal the region; pinned tree rows must cover it. */
 .monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .monaco-pane-view .pane > .pane-header {
   background-color: transparent !important;
