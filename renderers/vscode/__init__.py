@@ -72,8 +72,6 @@ _NATIVE_CHROME_ROLES = {
     "SIDEBAR_TITLE": (
         "sideBarTitle.background",
         "multiDiffEditor.headerBackground",
-        "editorStickyScroll.background",
-        "editorStickyScrollGutter.background",
     ),
     "SIDEBAR_HOVER": (
         "toolbar.hoverBackground",
@@ -157,8 +155,11 @@ def _workbench_colors(
     """Map native workbench roles; the stylesheet adds gradients separately."""
     roles = {
         "editor_current_line": ("editor.lineHighlightBackground",),
+        "keyword": ("editorStickyScroll.border",),
         "background": (
             "editor.background",
+            "editorStickyScroll.background",
+            "editorStickyScrollGutter.background",
             "editorGroup.emptyBackground",
             "editorGutter.background",
             "terminal.background",
@@ -331,6 +332,7 @@ def _workbench_colors(
         "editorOverviewRuler.warningForeground": colors["warning"] + "B0",
         "editorOverviewRuler.infoForeground": colors["info"] + "B0",
         "sideBarStickyScroll.shadow": "#00000000",
+        "editorStickyScroll.shadow": "#00000000",
         "panelStickyScroll.shadow": "#00000000",
         "commandCenter.background": "#B0A6DC16",
         "commandCenter.border": "#A7A1CF3B",

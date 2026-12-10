@@ -324,6 +324,11 @@ class VscodeTest(unittest.TestCase):
         self.assertEqual(
             theme["editor.selectionBackground"], self.palette["colors"]["selection"]
         )
+        for name in ("editorStickyScroll.background", "editorStickyScrollGutter.background"):
+            with self.subTest(surface=name):
+                self.assertEqual(theme[name], theme["editor.background"])
+        self.assertEqual(theme["editorStickyScroll.border"], self.palette["colors"]["keyword"])
+        self.assertEqual(theme["editorStickyScroll.shadow"], "#00000000")
 
     def test_tree_surfaces_have_solid_fallbacks(self):
         theme = json.loads(
@@ -348,13 +353,12 @@ class VscodeTest(unittest.TestCase):
         for name, color in {
             "tree.indentGuidesStroke": "#B1B6D040",
             "tree.inactiveIndentGuidesStroke": "#B1B6D01F",
-            "editorStickyScroll.background": "#303C63",
         }.items():
             with self.subTest(color=name):
                 self.assertEqual(theme[name], color)
         self.assertEqual(
             theme["multiDiffEditor.headerBackground"],
-            theme["editorStickyScroll.background"],
+            theme["sideBarTitle.background"],
         )
 
 

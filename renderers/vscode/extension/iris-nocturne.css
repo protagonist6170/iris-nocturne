@@ -282,6 +282,21 @@
   background-color: var(--vscode-peekViewEditor-background) !important;
 }
 
+/* Pin the canvas image to the viewport so stacked scope rows cover code
+ * and each other while showing the same slice as the surrounding editor. */
+.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor .sticky-widget:not(.peek) {
+  --vscode-editorStickyScroll-background: transparent;
+  --vscode-editorStickyScrollGutter-background: transparent;
+
+  &, & .sticky-line-number, & .sticky-line-content {
+    background: var(--iris-background) center / 100vw 100vh fixed no-repeat;
+  }
+
+  & .sticky-line-content:hover {
+    background: var(--vscode-editorStickyScrollHover-background);
+  }
+}
+
 /* These pinned headers reuse canvas colors rather than editorStickyScroll's
  * opaque surface. Keep their scrolling content covered as well.
  */
