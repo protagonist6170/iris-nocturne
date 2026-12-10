@@ -121,12 +121,13 @@ def generate(
     All TOML is validated before any caller writes the returned resources.
     """
     palette, rules = theme_source.load_dark_theme()
-    # Keep terminal surfaces out of editor exports unless explicitly shared.
+    # Add application-specific colors only to the exports that consume them.
     colors = {
         role: color
         for role, color in palette["colors"].items()
-        if not role.startswith("terminal_")
+        if not role.startswith(("terminal_", "editor_"))
     }
+    editor_colors = colors | {"editor_current_line": palette["colors"]["editor_current_line"]}
     file_icons = theme_source.load_file_icons(colors)
     ansi = palette["ansi"]
     xml = textmate.textmate_theme(colors, rules)
@@ -146,7 +147,7 @@ def generate(
             colors, ansi
         ),
         ".config/nvim/lua/iris_nocturne/palette.lua": neovim.neovim_palette(
-            colors
+            editor_colors
             | {
                 role: palette["colors"][role]
                 for role in (
@@ -198,7 +199,7 @@ def generate(
     outputs[".config/yazi/flavors/iris-nocturne.yazi/tmtheme.xml"] = xml
     outputs[".codex/themes/iris-nocturne.tmTheme"] = xml
     if include_vscode:
-        outputs.update(vscode.resources(colors, ansi, rules))
+        outputs.update(vscode.resources(editor_colors, ansi, rules))
     return outputs
 
 

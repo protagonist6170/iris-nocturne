@@ -317,7 +317,7 @@ class VscodeTest(unittest.TestCase):
             "tab.inactiveBackground": "#28355D",
             "tab.activeBackground": "#46517B",
             "sideBarTitle.background": "#303C63",
-            "editor.lineHighlightBackground": "#273861",
+            "editor.lineHighlightBackground": "#3A3452",
         }.items():
             with self.subTest(surface=name):
                 self.assertEqual(theme[name], color)

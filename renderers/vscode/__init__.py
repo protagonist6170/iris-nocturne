@@ -35,7 +35,6 @@ D_CHROME = {
     "TREE_GUIDE": "#B1B6D040",
     "TREE_INACTIVE_GUIDE": "#B1B6D01F",
     "TREE_STICKY_BORDER": "#A7A1CF3B",
-    "CURRENT_LINE": "#273861",
     "FLOATING_SURFACE": "#3D4063",
     "FLOATING_INPUT": "#22263E",
     "FLOATING_HOVER": "#403C5D",
@@ -87,7 +86,6 @@ _NATIVE_CHROME_ROLES = {
         "sideBarStickyScroll.border",
         "panelStickyScroll.border",
     ),
-    "CURRENT_LINE": ("editor.lineHighlightBackground",),
     "FLOATING_SURFACE": (
         "welcomePage.tileBackground",
         "editorWidget.background",
@@ -158,6 +156,7 @@ def _workbench_colors(
 ) -> dict[str, str]:
     """Map native workbench roles; the stylesheet adds gradients separately."""
     roles = {
+        "editor_current_line": ("editor.lineHighlightBackground",),
         "background": (
             "editor.background",
             "editorGroup.emptyBackground",

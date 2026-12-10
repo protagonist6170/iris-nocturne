@@ -15,6 +15,7 @@
     "surface": "#23345F",
     "raised": "#2D3D68",
     "line": "#21325F",
+    "editor_current_line": "#3A3452",
     "border": "#42517B",
     "selection": "#404E7C",
     "terminal_surface": "#28365F",

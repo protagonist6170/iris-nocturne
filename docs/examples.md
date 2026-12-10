@@ -146,8 +146,8 @@ splits follow the normal window in both transparent and solid modes. Other
 Noice popup views can retain `NormalFloat` as an opaque surface. FzfLua and
 completion documentation can likewise use `NormalFloat` for their content and
 previews. Local mappings may also use `terminal_selection` for LSP references,
-`terminal_surface` for inactive buffer labels, and `terminal_raised` for the
-current line.
+`terminal_surface` for inactive buffer labels, and `editor_current_line` for
+`CursorLine` to match the VS Code current-line highlight.
 
 Shared UI mappings can keep layouts consistent with a fallback such as
 Catppuccin. Let each theme load its own highlights, and check both after
