@@ -1,6 +1,6 @@
 # Iris Nocturne for Visual Studio Code
 
-A dark theme with iris-blue symbols, a solid blue-violet canvas (`#192B58`),
+A dark theme with iris-blue symbols, a solid blue-violet canvas (`#2C255B`),
 and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.

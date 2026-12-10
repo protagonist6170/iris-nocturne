@@ -311,7 +311,7 @@ class VscodeTest(unittest.TestCase):
                 with self.subTest(reference=reference, name=name):
                     self.assertEqual(theme[name], theme[reference])
         for name, color in {
-            "editor.background": "#192B58",
+            "editor.background": "#2C255B",
             "titleBar.activeBackground": "#30365E",
             "editorGroupHeader.tabsBackground": "#28355D",
             "tab.inactiveBackground": "#28355D",
