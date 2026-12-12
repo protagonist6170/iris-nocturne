@@ -5,7 +5,7 @@ and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.1** includes the theme, iris icon, embedded background, background
+**Version 0.1.14** includes the theme, iris icon, embedded background, background
 manager, settings example, this guide, and the MIT license. Share only
 `iris-nocturne.vsix`: no source checkout, build tools, image download, or separate
 CSS loader is needed.
@@ -13,7 +13,7 @@ CSS loader is needed.
 ## Compatibility
 
 The native theme requires VS Code `^1.90.0`. Background management supports
-**official macOS VS Code Stable**, validated with **1.143.1**. It modifies the
+**official macOS VS Code Stable**, validated with **1.150.0**. It modifies the
 application's workbench file because VS Code does not offer an official API for
 workbench CSS. Application write access is required. Installation-integrity
 warnings remain enabled; the original Content Security Policy (CSP) is retained.
@@ -231,9 +231,50 @@ a newer application.
 Inspect single and split editors, switch focus, and open Python, C++, TSX, the
 terminal, and a Notebook with existing output. Sidebars and editor groups should
 progress from purple to blue, with a subtle veil over inactive editor groups.
-Hover, Sticky Scroll, notification, and status-bar colors remain coordinated.
-Settings, modal editors, Peek, suggestions, menus, and hovers cover underlying
-code. The gradient changes rendered surfaces, not desktop/window transparency.
+Lists, menus, toolbars, tabs, Notebook cells, and text selections share the
+Explorer tints. Hover uses `#A8A2EC1C`, selection uses `#9DA9FF30`, inactive
+selection uses `#9DA9FF18`, and keyboard focus uses `#9DA9FF24`. Buttons,
+tiles, and sliders blend the hover tint with their own base color.
+
+Find highlights the current match with a solid violet fill (`#6A6196`).
+Other matches share a translucent lavender tint with Search and the Search
+Editor. Peek uses a darker violet behind syntax-colored references and a
+lighter tint in the results list. Matches have no outline. The focused row
+keeps its keyboard focus indicator.
+
+Linked tags share the lavender match tint. In a diff, the active move uses a
+stronger violet for both outlines and the connecting arrow. Debug inline values
+use a blue tint, and the current execution line uses a separate teal tint.
+The Source Control graph uses sky blue, lavender, and teal for its first three
+lanes and iris blue for the base reference. Reference labels share these colors.
+
+In gradient mode, floating editors, Settings, Peek, and onboarding each have
+their own opaque violet-to-blue background. Quick Input, suggestions, custom
+menus and dialogs, and the notification center retain 72% of the gradient.
+Hovers, parameter hints, Find, Rename, and notification toasts retain 50%.
+Native macOS menus and dialogs keep their system appearance.
+
+Extension updates have an inset notice. In gradient mode, the Preview badge in
+extension details uses the current Find match fill, and hovered and selected
+extensions both use Explorer's hover tint. Input fields and dropdowns share
+the same muted blue-violet fill (`#303453`). In gradient mode, the Chat input
+in the secondary sidebar uses a softer blue (`#404B71`). Chat and filter
+placeholders stay at `#929FC1`. Inline code in hovers and Settings uses a lighter
+violet-gray background (`#464A6C`). Inlay hints use a lighter blue-gray (`#BBC0DA`).
+
+In gradient mode, both sidebar titles, the panel title and the single editor
+tab share one translucent vertical gradient. In the floating Modern UI layout,
+the default single tab matches the 32px sidebar titles. The remaining 3px
+below the title keep the first line of code in place, including in split
+editors. Compact and multiple tabs retain their native heights.
+
+With Modern UI connected tabs, the primary sidebar and single editor titles
+share the secondary sidebar's bottom rule. The vertical Activity Bar divider
+curves at the top of the floating frame and meets the sidebar title rule at
+a right angle on either side of the window.
+
+Warning icons in the status bar use amber, while
+offline and error icons use coral. Their labels keep the light foreground.
 
 ## Package and development
 

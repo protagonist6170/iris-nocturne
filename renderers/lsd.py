@@ -36,7 +36,7 @@ def color_theme(colors: dict[str, str]) -> str:
             "unmodified": "muted",
             "ignored": "subtle",
             "new-in-index": "added",
-            "new-in-workdir": "added",
+            "new-in-workdir": "warning",
             "typechange": "changed",
             "deleted": "deleted",
             "renamed": "changed",

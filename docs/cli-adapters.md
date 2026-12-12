@@ -145,8 +145,9 @@ argument there too. These snippets do not change `use-fzf-default-opts` or
 out of completion. Put personal color overrides after theme loading.
 
 Normal, preview, and gutter backgrounds inherit the terminal. The current row
-uses `terminal_raised`, matches use `accent`, the pointer uses `type`, and
-multi-select markers use `warning`.
+uses `terminal_raised` with `constant` for its matched characters. Other matches,
+the prompt and the pointer use `accent`. Multi-select markers use `keyword`
+and both borders use `terminal_border`.
 
 `--color` styles the interface. To display colored input, the consumer also needs
 `--ansi`, as in `fd --color always | fzf --ansi`; fzf-tab already enables it.

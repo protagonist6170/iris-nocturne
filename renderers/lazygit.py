@@ -61,7 +61,7 @@ def lazygit_theme(
     colors: dict[str, str],
     file_icons: dict[str, list[theme_source.FileIcon]],
 ) -> str:
-    """Build the selected A palette without changing Git or editor settings.
+    """Build the terminal palette without changing Git or editor settings.
 
     Native filename matches precede extensions and are case-sensitive. Cover
     known spellings explicitly. Unmatched names retain lazygit's native fallback.
@@ -70,16 +70,16 @@ def lazygit_theme(
     theme = {
         "activeBorderColor": [c["accent"], "bold"],
         "inactiveBorderColor": [c["terminal_border"]],
-        "searchingActiveBorderColor": [c["warning"], "bold"],
+        "searchingActiveBorderColor": [c["keyword"], "bold"],
         "optionsTextColor": [c["type"]],
         "selectedLineFgColor": ["bold"],
         "selectedLineBgColor": [c["terminal_raised"]],
-        "inactiveViewSelectedLineBgColor": [c["terminal_surface"]],
+        "inactiveViewSelectedLineBgColor": [c["terminal_inactive"]],
         "cherryPickedCommitFgColor": [c["background"]],
         "cherryPickedCommitBgColor": [c["member"]],
         # Native fields; 0.66.2's rebase annotation still uses ANSI yellow.
         "markedBaseCommitFgColor": [c["background"]],
-        "markedBaseCommitBgColor": [c["warning"]],
+        "markedBaseCommitBgColor": [c["accent"]],
         "unstagedChangesColor": [c["deleted"]],
         "defaultFgColor": [c["foreground"]],
     }

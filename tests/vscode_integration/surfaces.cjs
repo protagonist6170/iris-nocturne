@@ -102,11 +102,55 @@ async function sidebarBorderVariation(screenshot) {
   canvas.height = Math.max(1, Math.round(stroke * scale));
   const ctx = canvas.getContext('2d');
   ctx.drawImage(image, -Math.round((join - 4) * scale), -Math.round(a.top * scale));
+  const frame = ctx.getImageData(0, 0, 1, 1).data;
   let maxDelta = 0;
   for (let y = 0; y < canvas.height; y++) {
     const {data} = ctx.getImageData(0, y, canvas.width, 1);
     for (let i = 4; i < data.length; i++) {
       maxDelta = Math.max(maxDelta, Math.abs(data[i] - data[i % 4]));
+    }
+  }
+  if (sidebar.closest('.modern-ui.modern-ui-connected-editor-tabs:not(.modern-ui-compact, .agent-sessions-workbench)')) {
+    // Sample actual paint, including the seam shared by two independently clipped parts.
+    const sample = (x, y) => {
+      ctx.drawImage(image, -Math.floor(x * scale), -Math.floor(y * scale));
+      return ctx.getImageData(0, 0, 1, 1).data;
+    };
+    const checkPixel = (name, x, y, expected = frame) => {
+      const pixel = sample(x, y);
+      if (pixel.some((channel, i) => Math.abs(channel - expected[i]) > 2)) {
+        throw new Error(`${name} at (${x}, ${y}): ${pixel} vs ${expected}`);
+      }
+    };
+    const inward = left ? 1 : -1;
+    const x = join + inward * stroke / 2;
+    checkPixel('Activity Bar divider', x, b.top + b.height / 2);
+    const title = sidebar.querySelector(':scope > .title:not(.has-composite-bar)');
+    if (title?.clientHeight) {
+      const r = title.getBoundingClientRect();
+      checkPixel('Sidebar title join', x, r.bottom - stroke / 2);
+      checkPixel('Sidebar title rule', r.left + r.width / 2, r.bottom - stroke / 2);
+      // A square junction leaves the title gradient visible just inside the corner.
+      const y = r.bottom - 2.25;
+      checkPixel('Sidebar inner corner', join + inward * 2.25, y, sample(join + inward * 8, y));
+    }
+    const singles = document.querySelectorAll('.part.editor:not(.modal-editor-part) .editor-group-container > .title:has(.single-tab.title-label)');
+    for (const single of singles) {
+      if (!single.clientHeight) continue;
+      const r = single.getBoundingClientRect();
+      const group = single.parentElement;
+      if (!single.matches('.compact-height, .tabs')) {
+        if (r.height !== 32 || (title?.clientHeight && r.height !== title.clientHeight)) {
+          throw new Error(`Expected 32px sidebar and single editor titles, got ${title?.clientHeight} and ${r.height}`);
+        }
+        const editor = group.querySelector(':scope > .editor-container');
+        if (editor?.clientHeight && editor.getBoundingClientRect().top - r.top !== 35) {
+          throw new Error('The single editor title must preserve the 35px content offset');
+        }
+      }
+      if (group.classList.contains('active')) {
+        checkPixel('Single editor title rule', r.left + r.width / 2, r.bottom - stroke / 2);
+      }
     }
   }
   return maxDelta;
@@ -143,17 +187,55 @@ async function main() {
       };
       const floatingSurface = nativeColor('--vscode-welcomePage-tileBackground');
       const stickyBackground = nativeColor('--vscode-editorStickyScroll-background');
+      const clear = 'rgba(0, 0, 0, 0)';
+      const selected = 'rgba(157, 169, 255, 0.19)';
+      // Let Chromium normalize the alpha values in the same way as the theme.
+      const canvas = (veil) => {
+        const style = document.createElement('span').style;
+        const tint = 'linear-gradient(#C9A1FE2E, #9DA9FF2E)';
+        const overlay = veil ? `linear-gradient(${veil}, ${veil}), ` : '';
+        style.backgroundImage = overlay + tint + ', ' + native.backgroundImage;
+        return style.backgroundImage;
+      };
+      const images = {panel: canvas(), list: canvas('#3D406347'), hint: canvas('#3D406380')};
       const fixtures = [
-        ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], floatingSurface],
-        ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], floatingSurface],
-        ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], floatingSurface],
-        ['action-list', ['action-widget'], floatingSurface],
-        ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], floatingSurface],
+        ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], floatingSurface, 'hint'],
+        ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], floatingSurface, 'list'],
+        ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], floatingSurface, 'hint'],
+        ['action-list', ['action-widget'], floatingSurface, 'list'],
+        ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], floatingSurface, 'hint'],
         ['notebook-sticky', ['part editor', 'notebookOverlay', 'notebook-sticky-scroll-container'], stickyBackground],
         ['output-sticky', ['part panel', 'content', 'pane-body output-view', 'monaco-editor', 'sticky-widget'], stickyBackground],
-        ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], floatingSurface],
-        ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], 'rgba(0, 0, 0, 0)'],
+        ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], floatingSurface, 'panel'],
+        ['onboarding-card', ['onboarding-a-card'], floatingSurface, 'panel'],
+        ['peek', ['part editor', 'monaco-editor', 'peekview-widget'], floatingSurface, 'panel'],
+        ['peek-results', ['part editor', 'peekview-widget', 'body', 'ref-tree', 'monaco-list-rows'], clear],
+        ['quick-input', ['quick-input-widget'], floatingSurface, 'list'],
+        ['suggestions', ['part editor', 'monaco-editor', 'editor-widget suggest-widget'], floatingSurface, 'list'],
+        ['suggestion-details', ['part editor', 'monaco-editor', 'suggest-details'], floatingSurface, 'list'],
+        ['menu', ['monaco-menu-container'], floatingSurface, 'list'],
+        ['dropdown', ['monaco-select-box-dropdown-container'], floatingSurface, 'list'],
+        ['dialog', ['monaco-dialog-modal-block', 'dialog-shadow', 'monaco-dialog-box'], floatingSurface, 'list'],
+        ['notification-center', ['notifications-center'], floatingSurface, 'list'],
+        ['toast', ['notifications-toasts', 'notification-toast notification-fade-in-done'], floatingSurface, 'hint'],
+        ['toast-list', ['notification-toast', 'notifications-list-container'], clear],
+        ['hover', ['monaco-hover workbench-hover'], floatingSurface, 'hint'],
+        ['editor-hover', ['part editor', 'monaco-editor', 'monaco-resizable-hover'], floatingSurface, 'hint'],
+        ['hover-content', ['monaco-resizable-hover', 'monaco-hover'], clear],
+        ['rename', ['part editor', 'monaco-editor', 'monaco-editor rename-box'], floatingSurface, 'hint'],
+        ['find', ['part editor', 'monaco-editor', 'editor-widget find-widget'], floatingSurface, 'hint'],
+        ['parameters', ['part editor', 'monaco-editor', 'editor-widget parameter-hints-widget'], floatingSurface, 'hint'],
+        ['extension-notice', ['extensions-viewlet', 'header', 'notification-container view-notification'], 'rgb(54, 57, 96)'],
+        ['extension-selection', ['extensions-viewlet', 'extensions-list', 'monaco-list-row selected'], 'rgba(168, 162, 236, 0.11)'],
+        ['quick-fix-current', ['action-widget', 'monaco-list', 'monaco-list-row action focused'], selected],
+        ['notebook-markdown', ['notebookOverlay', 'monaco-list', 'monaco-list-row markdown-cell-row selected focused'], selected],
+        ['notebook-code', ['notebookOverlay', 'monaco-list', 'monaco-list-row code-cell-row selected focused', 'cell-focus-indicator cell-focus-indicator-left'], selected],
+        ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], clear],
       ];
+      if (workbench.classList.contains('modern-ui-tabs')) {
+        const tab = ['part editor', 'editor-group-container active', 'tab active selected', 'tab-fill'];
+        fixtures.push(['active-tab-fill', tab, selected]);
+      }
       const color = (element) => {
         const style = getComputedStyle(element);
         return {background: style.backgroundColor, editor: style.getPropertyValue('--vscode-editor-background'), panel: style.getPropertyValue('--vscode-panel-background')};
@@ -161,7 +243,7 @@ async function main() {
       const samples = [];
       try {
         workbench.appendChild(host);
-        for (const [name, classes, expected] of fixtures) {
+        const fixture = (...classes) => {
           host.replaceChildren();
           let element = host;
           for (const className of classes) {
@@ -170,7 +252,57 @@ async function main() {
             element.appendChild(child);
             element = child;
           }
-          samples.push({name, expected, ...color(element)});
+          return element;
+        };
+        const chrome = document.createElement('span').style;
+        chrome.backgroundImage = native.getPropertyValue('--iris-chrome-gradient');
+        const sidebar = document.createElement('span').style;
+        sidebar.backgroundImage = native.getPropertyValue('--iris-sidebar');
+        if (!chrome.backgroundImage) throw new Error('Missing Iris title gradient');
+        if (!sidebar.backgroundImage) throw new Error('Missing Iris sidebar gradient');
+        for (const region of ['sidebar', 'auxiliarybar', 'panel', 'editor']) {
+          const element = region === 'editor'
+            ? fixture('part editor', 'editor-group-container', 'title', 'single-tab title-label').parentElement
+            : fixture(`part ${region}`, 'title');
+          const title = getComputedStyle(element);
+          if (title.backgroundImage !== chrome.backgroundImage || title.backgroundColor !== clear) {
+            throw new Error(`${region} title must show the translucent Iris gradient`);
+          }
+          if (region === 'sidebar' || region === 'auxiliarybar') {
+            const base = getComputedStyle(element.parentElement);
+            if (!base.backgroundImage.startsWith(sidebar.backgroundImage)) {
+              throw new Error(`${region} title must sit over the sidebar gradient`);
+            }
+          }
+        }
+        for (const kind of ['offline', 'error', 'warning']) {
+          const icon = fixture('part statusbar', 'items-container', `statusbar-item ${kind}-kind`,
+              'statusbar-item-label', 'codicon');
+          const role = kind === 'warning' ? 'Warning' : 'Error';
+          const foreground = getComputedStyle(icon).color;
+          const text = getComputedStyle(icon.parentElement).color;
+          if (foreground !== nativeColor(`--vscode-editor${role}-foreground`) ||
+              text !== nativeColor('--vscode-foreground')) {
+            throw new Error(`${kind} expected a ${role} icon and light text, got ${foreground} and ${text}`);
+          }
+        }
+        for (const [name, classes, expected, variant] of fixtures) {
+          const element = fixture(...classes);
+          const sample = {name, expected, ...color(element)};
+          if (element.classList.contains('tab-fill')) {
+            samples.push({name: 'active-tab-backing', expected: clear, ...color(element.parentElement)});
+          }
+          if (variant) {
+            const style = getComputedStyle(element);
+            sample.variant = variant;
+            sample.hasCanvas = native.backgroundImage !== 'none' && style.backgroundImage === images[variant];
+            sample.size = style.backgroundSize;
+            const glass = getComputedStyle(element, '::before');
+            sample.covered = glass.content !== 'none' && (glass.backgroundColor !== clear || glass.backdropFilter !== 'none');
+          } else if (expected === clear) {
+            sample.hasImage = getComputedStyle(element).backgroundImage !== 'none';
+          }
+          samples.push(sample);
         }
         const onboarding = document.querySelector('.onboarding-a-card');
         if (onboarding) samples.push({name: 'onboarding', expected: floatingSurface, ...color(onboarding)});
@@ -189,6 +321,16 @@ async function main() {
     console.table(result.samples.map(({name, background, expected}) => ({name, background, expected})));
     const failures = result.samples.filter(({background, expected}) => background !== expected);
     assert.deepEqual(failures, [], 'Floating surfaces must cover content; editor canvases must stay transparent');
+    for (const sample of result.samples.filter((entry) => entry.hasImage !== undefined)) {
+      assert.equal(sample.hasImage, false, `${sample.name} must reveal its parent canvas`);
+    }
+    for (const sample of result.samples.filter((entry) => entry.variant)) {
+      assert.equal(sample.hasCanvas, true, `${sample.name} must use the ${sample.variant} gradient`);
+      assert.equal(sample.covered, false, `${sample.name} must not have a glass overlay`);
+      for (const layer of sample.size.split(', ')) {
+        assert.equal(layer, '100% 100%', `${sample.name} must span its own bounds`);
+      }
+    }
     if (values['require-onboarding']) {
       assert.equal(result.backdrop.background, 'rgba(0, 0, 0, 0.4)');
       assert.equal(result.backdrop.blur, 'blur(8px)');

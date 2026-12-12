@@ -20,8 +20,10 @@ configuration directory, then select:
 theme = iris-nocturne
 ```
 
-The generated theme defines background, foreground, cursor, selection, and 16 ANSI
-colors. Keep font, window, keybinding, and opacity settings in your Ghostty config.
+The theme defines background, foreground, cursor, selection, split dividers,
+search matches, and 16 ANSI colors. Current matches use `#6A6196` and other
+matches use `#4B3E7C`. Keep font, window, keybinding, and opacity settings in
+your Ghostty config.
 
 The optional [Neon Noir gradient](../assets/ghostty/README.md) uses explicit
 background overrides that remain in effect when changing themes.
@@ -30,9 +32,16 @@ background overrides that remain in effect when changing themes.
 
 The export is a palette: `.config/nvim/lua/iris_nocturne/palette.lua`. Install it
 in your Neovim configuration and load it with `require("iris_nocturne.palette")`.
-It supplies shared semantic colors, ANSI colors, and terminal surface colors:
-`terminal_surface` (`#28365F`), `terminal_raised` (`#34426C`),
-`terminal_selection` (`#44517D`), and `terminal_border` (`#69779F`).
+It supplies shared semantic and ANSI colors plus terminal UI roles. Use
+`terminal_raised` for selections on the main canvas, `terminal_selection` on
+message surfaces, and `terminal_float_selection` on floating menus. Each fill
+combines the VS Code selection tint with its own opaque base.
+
+| Base | Base color | Selected color |
+|---|---|---|
+| `background` | `#2C255B` | `#413E7A` |
+| `terminal_surface` | `#36325D` | `#49487B` |
+| `terminal_float` | `#3B3664` | `#4D4C81` |
 
 Supply highlight groups, plugin mappings, semantic tokens, queries, loading, and
 transparency in your configuration. The palette is not a complete colorscheme.
@@ -91,9 +100,10 @@ filename colors, and file-state rules are separate from icon selection.
 File-type matchers follow the retained Catppuccin rules and order. Read, write,
 and execute permissions use `warning`, `error`, and `added`; images, media,
 archives, and documents use `preprocessor`, `warning`, `constant`, and `added`.
-Tabs and table cells have explicit backgrounds, and selections use reversed
-styles. Confirmation bodies, shortcut-hint masks, and unselected menu entries
-leave the background unset. Inactive tabs use `terminal_surface` (`#28365F`).
+The current row and parent row set only their backgrounds, preserving filename
+colors. Current rows and active tabs use `terminal_raised`. Parent rows and
+inactive tabs use `terminal_inactive` (`#37316A`). The optional Git plugin reads
+`[git]` for file status colors, including blue modifications and yellow untracked files.
 
 Custom statusline code on Yazi 26.9 can read the generated
 `[iris-nocturne-status]` section as `th.iris_nocturne_status` at render time:
@@ -106,7 +116,7 @@ Custom statusline code on Yazi 26.9 can read the generated
 | `text` | `muted` |
 | `divider` | `subtle` |
 | `accent` | `member` |
-| `selected` | `warning` |
+| `selected` | `keyword` |
 | `copied` | `added` |
 | `cut` | `deleted` |
 
@@ -122,8 +132,8 @@ Lua code supplies the layout and fallback styles for other flavors.
 Install `.config/btop/themes/iris-nocturne.theme` under `themes/` in the btop
 configuration directory and select `color_theme = "iris-nocturne"`. Keep panel
 layout, transparency, and save-on-exit settings in your btop config. Meters
-use `terminal_surface` (`#28365F`), and selected or followed process rows use
-`terminal_raised` (`#34426C`). Set `theme_background = false` in btop's config
+use `terminal_surface` (`#36325D`), and selected or followed process rows use
+`terminal_raised` (`#413E7A`). Set `theme_background = false` in btop's config
 to let its main area inherit the terminal background.
 
 ## delta
@@ -133,12 +143,11 @@ Install bat's theme and rebuild its cache first. Then include
 `delta.features` to `iris-nocturne`. Resolve the include path relative to your
 actual Git configuration layout.
 
-Context lines and hunk headers have no explicit background; headers include line
-numbers and syntax highlighting. Added/deleted lines use shared diff backgrounds,
-with bold word emphasis. When blame output is sent through delta, it keeps delta's
-default whole-line grouping using `#28365F`, `#303E65`, and `#403654`. The
-colors repeat when more than three commits are displayed. Keep paging and
-feature selection in your Git config.
+Context lines and hunk headers inherit the background. Added and deleted lines
+use the terminal diff colors, with bold word emphasis. Grep uses a violet range
+fill and a separate match color. Blame groups whole lines by commit using
+`#36325D`, `#3C3C69`, and `#453865`. The colors repeat when more than three
+commits are displayed. Keep paging and feature selection in your Git config.
 
 ## lazygit
 
@@ -160,14 +169,14 @@ Files in `themes/` are not discovered automatically.
 
 ### Colors and icons
 
-The selected A design uses bold `accent` (`#9DA9FF`) for active borders,
-`terminal_border` (`#69779F`) for inactive borders, `terminal_raised` (`#34426C`)
-for active selected rows, and `terminal_surface` (`#28365F`) for inactive
+The overlay uses bold `accent` (`#9DA9FF`) for active borders,
+`terminal_border` (`#6E6A92`) for inactive borders, `terminal_raised` (`#413E7A`)
+for active selected rows, and `terminal_inactive` (`#37316A`) for inactive
 selections. Selection adds bold without replacing status foregrounds. Search
-borders use `warning`. Copied commit hashes use a `member` background with dark
+borders use `keyword`. Copied commit hashes use a `member` background with dark
 text. Main surfaces inherit the terminal.
 
-The overlay also supplies `markedBaseCommitBgColor`/`FgColor` as warning/dark,
+The overlay also supplies `markedBaseCommitBgColor`/`FgColor` as accent/dark,
 as exposed by the native theme interface. However, 0.66.2's commit list renders
 the rebase base marker with fixed ANSI yellow text instead of those fields.
 Copied-commit coloring applies to hashes, not entire rows; a cursor selection
@@ -305,7 +314,9 @@ palette = "iris-nocturne"
 ```
 
 The generator leaves the selector, prompt layout, modules, and other palettes
-unchanged. See the [managed-block workflow](#merging-configuration-blocks).
+unchanged. Set the Git status module's modified style to `changed` and its
+untracked style to `warning` to match the file tools. The `teal` alias uses
+`hint` in both Starship and Herdr. See the [managed-block workflow](#merging-configuration-blocks).
 
 ## Herdr
 
@@ -324,12 +335,12 @@ additional colors for its blame groups.
 
 | Herdr token | Role and use |
 |---|---|
-| `panel_bg` | `terminal_surface` (`#28365F`): menus and popups |
-| `active_row_bg` | `terminal_raised` (`#34426C`): active row |
-| `surface_dim` | `terminal_surface` (`#28365F`): matches Claude Code message surfaces |
-| `surface0` | `terminal_raised` (`#34426C`): local control emphasis |
-| `selection_bg` | `terminal_selection` (`#44517D`): keyboard navigation selection |
-| `surface1` | `terminal_border` (`#69779F`): stronger surface layer |
+| `panel_bg` | `terminal_float` (`#3B3664`) for menus and popups |
+| `active_row_bg` | `terminal_raised` (`#413E7A`): active row |
+| `surface_dim` | `terminal_surface` (`#36325D`): matches Claude Code message surfaces |
+| `surface0` | `terminal_raised` (`#413E7A`): local control emphasis |
+| `selection_bg` | `terminal_selection` (`#49487B`): keyboard navigation selection |
+| `surface1` | `terminal_border` (`#6E6A92`): stronger surface layer |
 | `overlay0` | `comment` (`#ADB4CE`): secondary labels and separators |
 
 Field definitions follow the [Herdr v0.9.5 source](https://github.com/herdrdev/herdr/blob/v0.9.5/src/app/state.rs).
@@ -388,20 +399,21 @@ The JSON inherits `base: "dark"` and overrides 41 official tokens:
 | `claude`, `permission`, `briefLabelClaude`, `rate_limit_fill` | `accent` |
 | `text`, `inactiveShimmer` | `foreground` |
 | `inverseText` | `background`: text on colored badges |
-| `diffAddedDimmed`, `diffRemovedDimmed` | `terminal_surface` (`#28365F`) |
+| `diffAddedDimmed`, `diffRemovedDimmed` | `terminal_surface` (`#36325D`) |
 | `inactive`, `subtle` | `muted`, `comment` (`#ADB4CE`), respectively |
 | `suggestion`, `ide`, `briefLabelYou` | `member` |
 | `remember`, `merged`, `effortUltra` | `keyword` |
 | `success`, `autoAccept` | `added` |
 | `error` | `error` |
-| `warning`, `bashBorder` | `warning` |
-| `promptBorder` | `terminal_border` (`#69779F`) |
-| `rate_limit_empty` | `border` |
+| `warning` | `warning` |
+| `bashBorder` | `keyword` |
+| `promptBorder` | `terminal_border` (`#6E6A92`) |
+| `rate_limit_empty` | `terminal_surface` |
 | `planMode`, `fastMode` | `preprocessor`, `string`, respectively |
-| `diffAdded`, `diffRemoved` | `diff_add`, `diff_delete`, respectively |
-| `diffAddedWord`, `diffRemovedWord` | `diff_add_emphasis`, `diff_delete_emphasis`, respectively |
-| `userMessageBackground`, `bashMessageBackgroundColor`, `memoryBackgroundColor`, `composerSidebarBackground` | `terminal_surface` (`#28365F`) |
-| `userMessageBackgroundHover`, `selectionBg` | `terminal_raised` (`#34426C`), `terminal_selection` (`#44517D`), respectively |
+| `diffAdded`, `diffRemoved` | `terminal_diff_add`, `terminal_diff_delete`, respectively |
+| `diffAddedWord`, `diffRemovedWord` | `terminal_diff_add_emphasis`, `terminal_diff_delete_emphasis`, respectively |
+| `userMessageBackground`, `bashMessageBackgroundColor`, `memoryBackgroundColor`, `composerSidebarBackground` | `terminal_surface` (`#36325D`) |
+| `userMessageBackgroundHover`, `selectionBg` | `terminal_surface_hover` (`#433E6D`), `terminal_selection` (`#49487B`), respectively |
 | `claudeShimmer`, `permissionShimmer`, `promptBorderShimmer`, `fastModeShimmer` | `keyword` |
 | `warningShimmer` | ANSI bright yellow (`ansi[11]`) |
 

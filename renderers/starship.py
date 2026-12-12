@@ -29,7 +29,7 @@ def starship_palette(colors: dict[str, str], ansi: list[str]) -> str:
         "rosewater": "string",
         "maroon": "number",
         "flamingo": "number",
-        "teal": "preprocessor",
+        "teal": "hint",
         "sky": "member",
         "sapphire": "type",
         "base": "background",

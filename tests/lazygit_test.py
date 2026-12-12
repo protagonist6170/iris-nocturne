@@ -46,12 +46,15 @@ class LazygitThemeTest(unittest.TestCase):
         self.assertIn(
             f'inactiveBorderColor: ["{colors["terminal_border"]}"]', output
         )
+        self.assertIn(
+            f'searchingActiveBorderColor: ["{colors["keyword"]}", "bold"]', output
+        )
         self.assertIn('selectedLineFgColor: ["bold"]', output)
         self.assertIn(
             f'selectedLineBgColor: ["{colors["terminal_raised"]}"]', output
         )
         self.assertIn(
-            f'inactiveViewSelectedLineBgColor: ["{colors["terminal_surface"]}"]',
+            f'inactiveViewSelectedLineBgColor: ["{colors["terminal_inactive"]}"]',
             output,
         )
         self.assertIn('nerdFontsVersion: "3"', output)
@@ -290,9 +293,9 @@ class LazygitIntegrationTest(unittest.TestCase):
                 self.assertIn(terminal_rgb(colors["terminal_raised"]), output)
                 os.write(master, b"/README\r")
                 wait_for(b"Filter: matches")
-                wait_for(terminal_rgb(colors["warning"]))
-                wait_for(b"48;2;" + terminal_rgb(colors["diff_add"]))
-                wait_for(b"48;2;" + terminal_rgb(colors["diff_add_emphasis"]))
+                wait_for(terminal_rgb(colors["keyword"]))
+                wait_for(b"48;2;" + terminal_rgb(colors["terminal_diff_add"]))
+                wait_for(b"48;2;" + terminal_rgb(colors["terminal_diff_add_emphasis"]))
                 os.write(master, b"|")
                 wait_for(b"{+updated+}")
                 self.assertIn(b"[-original-]", output)

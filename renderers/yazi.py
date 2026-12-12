@@ -12,8 +12,8 @@ def yazi_flavor(
     """Build a local flavor for Yazi 26.9 and its TextMate code preview."""
     c = colors
 
-    def style(fg: str, bg: str | None = None, **attributes: bool) -> str:
-        parts = [f'fg = "{c[fg]}"']
+    def style(fg: str | None = None, bg: str | None = None, **attributes: bool) -> str:
+        parts = [f'fg = "{c[fg]}"'] if fg else []
         if bg:
             background = "reset" if bg == "reset" else c[bg]
             parts.append(f'bg = "{background}"')
@@ -25,30 +25,40 @@ def yazi_flavor(
     sections = {
         "app": {"overall": '{ bg = "reset" }'},
         "mgr": {
-            "cwd": style("preprocessor"),
+            "cwd": style("accent"),
             "find_keyword": style(
-                "warning", bold=True, italic=True, underline=True
+                "constant", bold=True, italic=True, underline=True
             ),
             "find_position": style("constant", "reset", bold=True, italic=True),
             "symlink_target": style("comment", italic=True),
             "marker_copied": style("added", "added"),
             "marker_cut": style("deleted", "deleted"),
-            "marker_marked": style("preprocessor", "preprocessor"),
-            "marker_selected": style("warning", "warning"),
+            "marker_marked": style("accent", "accent"),
+            "marker_selected": style("keyword", "keyword"),
             "count_copied": style("background", "added"),
             "count_cut": style("background", "deleted"),
-            "count_selected": style("background", "warning"),
+            "count_selected": style("background", "keyword"),
             "border_symbol": '"│"',
-            "border_style": style("comment"),
+            "border_style": style("terminal_border"),
         },
         "indicator": {
-            "parent": "{ reversed = true }",
-            "current": "{ reversed = true }",
+            # Keep each filename's foreground instead of reversing it into the row.
+            "parent": style(bg="terminal_inactive"),
+            "current": style(bg="terminal_raised"),
             "preview": "{ underline = true }",
         },
         "tabs": {
-            "active": style("background", "type", bold=True),
-            "inactive": style("type", "terminal_surface"),
+            "active": style("foreground", "terminal_raised", bold=True),
+            "inactive": style("muted", "terminal_inactive"),
+        },
+        "git": {
+            "ignored": style("subtle"),
+            "untracked": style("warning"),
+            "unstaged": style("changed"),
+            "staged": style("added"),
+            "added": style("added"),
+            "deleted": style("deleted"),
+            "updated": style("error"),
         },
         "mode": {
             "normal_main": style("type", "reset", bold=True),
@@ -77,64 +87,64 @@ def yazi_flavor(
             "modified": style("string", "reset"),
             "divider": style("subtle", "reset"),
             "accent": style("member", "reset"),
-            "selected": style("warning", "reset"),
+            "selected": style("keyword", "reset"),
             "copied": style("added", "reset"),
             "cut": style("deleted", "reset"),
         },
         "which": {
-            "border": style("type"),
+            "border": style("terminal_border"),
             "mask": "{}",
-            "cand": style("preprocessor"),
+            "cand": style("keyword"),
             "rest": style("muted"),
             "desc": style("constant"),
             "separator": '"  "',
             "separator_style": style("subtle"),
         },
         "confirm": {
-            "border": style("type"),
+            "border": style("terminal_border"),
             "title": style("type"),
             "body": "{}",
             "list": "{}",
-            "btn_yes": "{ reversed = true }",
+            "btn_yes": style("foreground", "terminal_raised"),
             "btn_no": "{}",
         },
         "spot": {
-            "border": style("type"),
+            "border": style("terminal_border"),
             "title": style("type"),
-            "tbl_col": style("preprocessor"),
-            "tbl_cell": style("constant", "border"),
+            "tbl_col": style("keyword"),
+            "tbl_cell": style("terminal_match_text", "terminal_raised"),
         },
         "notify": {
-            "title_info": style("added"),
+            "title_info": style("info"),
             "title_warn": style("warning"),
             "title_error": style("error"),
         },
         "pick": {
-            "border": style("type"),
-            "active": style("constant", bold=True),
+            "border": style("terminal_border"),
+            "active": style("foreground", "terminal_raised", bold=True),
             "inactive": "{}",
         },
         "input": {
-            "border": style("type"),
+            "border": style("accent"),
             "title": "{}",
             "value": "{}",
-            "selected": "{ reversed = true }",
+            "selected": style("foreground", "terminal_raised"),
         },
         "cmp": {
-            "border": style("type"),
-            "active": "{ reversed = true }",
+            "border": style("terminal_border"),
+            "active": style("foreground", "terminal_raised"),
             "inactive": "{}",
         },
         "tasks": {
-            "border": style("type"),
+            "border": style("terminal_border"),
             "title": "{}",
-            "hovered": style("constant", bold=True),
+            "hovered": style("foreground", "terminal_raised", bold=True),
         },
         "help": {
-            "border": style("type"),
-            "chord": style("preprocessor"),
+            "border": style("terminal_border"),
+            "chord": style("keyword"),
             "action": style("constant"),
-            "hovered": "{ reversed = true, bold = true }",
+            "hovered": style("foreground", "terminal_raised", bold=True),
         },
     }
     lines = [

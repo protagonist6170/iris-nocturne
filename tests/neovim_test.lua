@@ -17,11 +17,17 @@ for _, transparent in ipairs({ true, false }) do
   for _, name in ipairs({
     "NormalFloat", "LazyNormal", "MasonNormal", "FzfLuaNormal",
     "FzfLuaPreviewNormal", "FzfLuaFzfNormal", "BlinkCmpDoc", "WhichKey",
+    "Pmenu", "BlinkCmpMenu", "DiagnosticFloatingError",
   }) do
-    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x28365F, name)
+    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x3B3664, name)
   end
-  for _, name in ipairs({ "LspReferenceText", "LspReferenceRead", "LspReferenceWrite" }) do
-    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x44517D, name)
+  for name, expected in pairs({
+    LspReferenceText = 0x343568, LspReferenceRead = 0x343568, LspReferenceWrite = 0x383E6F,
+    Visual = 0x413E7A, VisualNOS = 0x37316A, PmenuSel = 0x4D4C81,
+    CurSearch = 0x6A6196, IncSearch = 0x6A6196, Search = 0x4B3E7C,
+    NoiceCmdlinePopup = 0x303453, DiffAdd = 0x28334B, DiffDelete = 0x3A2C4E,
+  }) do
+    assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == expected, name)
   end
 end
 

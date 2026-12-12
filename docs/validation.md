@@ -288,8 +288,8 @@ with it disabled:
 | Native trees and section headers | Primary sidebar, secondary sidebar, and panel share transparent ordinary rows and section headers; hover uses `#A8A2EC1C`, active selection `#9DA9FF30`, inactive selection `#9DA9FF18`, and keyboard-only focus `#9DA9FF24` with the iris focus outline. Hover must not replace selection |
 | Tree Sticky Scroll | SCM Changes and Explorer folder headers, including multiple pinned ancestors, paint the same opaque viewport-aligned gradient as their region (`0 0 / 100% 100vh fixed no-repeat`). No deep solid stripe, scrolling text bleed, or dark shadow; a thin `#A7A1CF3B` separator remains. Repeat in the secondary sidebar and with the tree moved to the panel |
 | Tree drag and drop | Target feedback uses one `#9DA9FF40` layer, including selected targets and list/container targets, with iris insertion lines. Pinned targets retain their opaque gradient; active/inactive indentation guides use `#B1B6D040`/`#B1B6D01F` |
-| Editor Sticky Scroll | Pinned code and line numbers retain the coordinated opaque background; editor hover behavior is unchanged |
-| Other hover states | Common toolbars and unselected activity-bar icons retain `#37365F`; menus, quick input, suggestions, embedded Peek trees, Notebook, and extension webviews do not inherit the tree overrides |
+| Editor Sticky Scroll | Pinned code and line numbers keep their opaque backing when hovered |
+| Other interaction states | Check Explorer tints on toolbars, the activity bar, tabs, menu items, Quick Input, suggestions, Peek, Settings, Notebook, and editor and terminal selections. Check for a single fill on connected tabs. Hovered and selected extension rows both use Explorer hover in gradient mode |
 | Multi-file Diff | Headers match the opaque editor Sticky Scroll background and editor widget border. Inserted and deleted lines retain their semantic colors |
 | Floating content | Settings JSON, Settings UI, modal editors, Peek, suggestions, hovers, find, command input, action lists, menus, notifications, inline-chat affordances, editor/terminal voice widgets, and the browser pause message cover underlying content |
 | Welcome page | Walkthrough tiles match the opaque editor widget background and brighten on hover. The onboarding card and its nested editor backgrounds use the same color over the native `#0006` overlay and 8px blur |
@@ -332,7 +332,15 @@ after the welcome card has been dismissed.
 
 With the welcome card dismissed and the vertical Activity Bar beside Explorer
 in the floating layout, pass `--check-sidebar-border` to check the screenshot
-for a notch where the two top borders meet.
+for a notch where the two top borders meet. In Modern UI with connected tabs,
+this also checks the vertical divider and title rules. Use a single editor
+tab at default density and repeat with split editors. Both sidebars and
+the editor titles should share a vertical gradient and a 32px height.
+The editor content should still start 35px below each title's top edge.
+Check for a dark gap at the curved top of
+the divider and a square join at the title rule. Repeat with the primary
+sidebar on the right. Hide the Activity Bar and run without
+`--check-sidebar-border` to check the gradients alone.
 
 With the welcome card dismissed and the prepared workspace open in Explorer,
 pass `--check-tree-rows` to exercise hover, active and inactive selection,
@@ -400,14 +408,14 @@ changing integration settings, review the relevant applications:
 
 | Application | Inspect |
 |---|---|
-| Ghostty | Foreground, cursor, selection, ANSI colors, and optional static background |
+| Ghostty | Foreground, cursor, selection, search matches, split dividers, ANSI colors, and optional static background |
 | VS Code | D gradients, split focus, primary/secondary/panel tree states and Sticky Scroll, drag targets, editor Sticky Scroll, multi-file Diff, opaque settings/modal/Peek/widgets, terminal Sticky Scroll and Notebook; repeat with CSS disabled |
 | Neovim | Text and syntax; transparent message splits, opaque floating surfaces, reference highlights, statuslines, and switching to/from the fallback theme |
 | Yazi and lsd | Directory and language icons, file categories, symlinks, executable states, Yazi inactive tabs, and statusline mode colors |
 | fzf and fzf-tab | Matches, current row, multi-selection, previews, and colored completion filenames |
 | Zsh | Actual command-line highlighting and autosuggestions |
 | bat and delta | Rendered code and diffs; delta blame's whole-line commit colors |
-| lazygit | A borders/selected rows, preserved status foregrounds, shared icons and case aliases, search and commit markers, narrow/split diff views, delta/rawGit switching, and Snacks editor return |
+| lazygit | Active and inactive borders, selection, preserved status foregrounds, shared icons and case aliases, search and commit markers, narrow/split diff views, delta/rawGit switching, and Snacks editor return |
 | Starship | Prompt colors with the existing module layout |
 | btop and Herdr | Panel layers, btop meters and selected rows, active states, and transparency |
 | Codex CLI and Claude Code | Theme selection and the syntax/interface areas each format supports |

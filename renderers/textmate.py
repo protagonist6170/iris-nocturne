@@ -13,14 +13,14 @@ def textmate_theme(
         "background": colors["background"],
         "foreground": colors["foreground"],
         "caret": colors["accent"],
-        "selection": colors["selection"],
+        "selection": colors["terminal_raised"],
         "selectionForeground": colors["foreground"],
-        "lineHighlight": colors["line"],
+        "lineHighlight": colors["editor_current_line"],
         "invisibles": colors["subtle"],
         "gutter": colors["background"],
         "gutterForeground": colors["subtle"],
-        "findHighlight": colors["search"],
-        "findHighlightForeground": colors["foreground"],
+        "findHighlight": colors["terminal_find_current"],
+        "findHighlightForeground": colors["terminal_find_current_text"],
     }
     settings = [{"settings": defaults}, *rules]
     return plistlib.dumps(

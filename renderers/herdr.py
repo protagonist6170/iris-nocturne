@@ -4,7 +4,7 @@
 def herdr_colors(colors: dict[str, str]) -> str:
     """Override supported herdr tokens without changing non-theme settings."""
     roles = {
-        "panel_bg": "terminal_surface",
+        "panel_bg": "terminal_float",
         "sidebar_bg": "reset",
         "active_row_bg": "terminal_raised",
         "selection_bg": "terminal_selection",
@@ -21,7 +21,7 @@ def herdr_colors(colors: dict[str, str]) -> str:
         "yellow": "warning",
         "red": "error",
         "blue": "type",
-        "teal": "preprocessor",
+        "teal": "hint",
         "peach": "string",
     }
     lines = ["[theme.custom]"]

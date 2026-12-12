@@ -121,57 +121,53 @@ def generate(
     All TOML is validated before any caller writes the returned resources.
     """
     palette, rules = theme_source.load_dark_theme()
+    terminal_colors = palette["colors"]
     # Add application-specific colors only to the exports that consume them.
     colors = {
         role: color
-        for role, color in palette["colors"].items()
+        for role, color in terminal_colors.items()
         if not role.startswith(("terminal_", "editor_"))
     }
-    editor_colors = colors | {"editor_current_line": palette["colors"]["editor_current_line"]}
+    editor_colors = colors | {"editor_current_line": terminal_colors["editor_current_line"]}
     file_icons = theme_source.load_file_icons(colors)
     ansi = palette["ansi"]
-    xml = textmate.textmate_theme(colors, rules)
+    xml = textmate.textmate_theme(terminal_colors, rules)
     text_outputs = {
         ".config/zsh/themes/iris-nocturne.zsh": zsh.shell_styles(colors),
-        ".config/fzf/iris-nocturne.sh": fzf.shell_colors(palette["colors"]),
+        ".config/fzf/iris-nocturne.sh": fzf.shell_colors(terminal_colors),
         ".config/lsd/colors.yaml": lsd.color_theme(colors),
         ".config/lsd/icons.yaml": lsd.icon_theme(file_icons),
         ".config/lazygit/themes/iris-nocturne.yml": lazygit.lazygit_theme(
-            palette["colors"], file_icons
+            terminal_colors, file_icons
         ),
         ".config/ls-colors/iris-nocturne.sh": ls_colors.shell_colors(colors),
         ".claude/themes/iris-nocturne.json": claude.claude_theme(
-            palette["colors"], ansi
+            terminal_colors, ansi
         ),
         ".config/ghostty/themes/iris-nocturne": ghostty.ghostty_theme(
-            colors, ansi
+            terminal_colors, ansi
         ),
         ".config/nvim/lua/iris_nocturne/palette.lua": neovim.neovim_palette(
-            editor_colors
-            | {
-                role: palette["colors"][role]
-                for role in (
-                    "terminal_surface",
-                    "terminal_raised",
-                    "terminal_selection",
-                    "terminal_border",
-                )
+            {
+                role: color
+                for role, color in terminal_colors.items()
+                if not role.startswith("terminal_blame_")
             },
             ansi,
         ),
         ".config/yazi/flavors/iris-nocturne.yazi/flavor.toml": (
-            yazi.yazi_flavor(palette["colors"], file_icons)
+            yazi.yazi_flavor(terminal_colors, file_icons)
         ),
         ".config/btop/themes/iris-nocturne.theme": btop.btop_theme(
-            palette["colors"]
+            terminal_colors
         ),
         ".config/git/themes/iris-nocturne.gitconfig": delta.delta_feature(
-            palette["colors"]
+            terminal_colors
         ),
     }
     for relative, block in {
         ".config/starship.toml": starship.starship_palette(colors, ansi),
-        ".config/herdr/config.toml": herdr.herdr_colors(palette["colors"]),
+        ".config/herdr/config.toml": herdr.herdr_colors(terminal_colors),
     }.items():
         config_path = (
             source_home / relative if source_home is not None else None
