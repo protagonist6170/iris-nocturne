@@ -12,7 +12,7 @@ for _, transparent in ipairs({ true, false }) do
   local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
   local split = vim.api.nvim_get_hl(0, { name = "NoiceSplit", link = false })
   assert(split.bg == normal.bg, "NoiceSplit must follow Normal's background")
-  assert(vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }).bg == 0x3A3452, "CursorLine")
+  assert(vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }).bg == 0x3C3772, "CursorLine")
   assert(transparent and normal.bg == nil or not transparent and normal.bg == 0x2C255B)
   for _, name in ipairs({
     "NormalFloat", "LazyNormal", "MasonNormal", "FzfLuaNormal",
