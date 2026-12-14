@@ -226,23 +226,50 @@ are stored separately. Compare the saved settings records before changing them,
 and preserve unrelated edits. Never copy an older version's workbench HTML into
 a newer application.
 
+## VSCodeVim
+
+VSCodeVim reads the theme's search backgrounds. To also use its text colors
+and the lavender match tint for yanks and substitution previews, merge these
+entries into User settings. These are optional VSCodeVim preferences, separate
+from the gradient manager. They follow the active theme when you switch.
+
+```json
+{
+  "vim.searchHighlightTextColor": "var(--vscode-editor-findMatchHighlightForeground)",
+  "vim.searchMatchTextColor": "var(--vscode-editor-findMatchForeground)",
+  "vim.highlightedyank.enable": true,
+  "vim.highlightedyank.color": "var(--vscode-editor-findMatchHighlightBackground)",
+  "vim.highlightedyank.textColor": "var(--vscode-editor-findMatchHighlightForeground)",
+  "vim.substitutionColor": "var(--vscode-editor-findMatchHighlightBackground)",
+  "vim.substitutionTextColor": "var(--vscode-editor-findMatchHighlightForeground)"
+}
+```
+
+Type `/cache` in a file containing several occurrences. During incremental
+search only the current match should be gold. Try `2yy` and preview
+`:%s/cache/item/g` without confirming it. Both use lavender. VSCodeVim's
+`hlsearch` setting controls whether highlights persist after Enter.
+
 ## Check the result
 
 Inspect single and split editors, switch focus, and open Python, C++, TSX, the
 terminal, and a Notebook with existing output. Sidebars and editor groups should
 progress from purple to blue, with a subtle veil over inactive editor groups.
-Lists, menus, toolbars, tabs, Notebook cells, and text selections share the
+Lists, menus, toolbars, tabs, Notebook cells, and terminal selections share the
 Explorer tints. Hover uses `#A8A2EC1C`, selection uses `#9DA9FF30`, inactive
 selection uses `#9DA9FF18`, and keyboard focus uses `#9DA9FF24`. Buttons,
 tiles, and sliders blend the hover tint with their own base color.
 
-Find highlights the current match with a solid violet fill (`#6A6196`).
-Other matches share a translucent lavender tint with Search and the Search
-Editor. Peek uses a darker violet behind syntax-colored references and a
-lighter tint in the results list. Matches have no outline. The focused row
-keeps its keyboard focus indicator.
+Find uses dark text on gold for the current match and near-white text on
+translucent lavender for other matches. Editor selections use indigo.
+Where the language service distinguishes reads and writes, reads use blue
+and writes use teal. The matching bracket pair uses a violet outline and
+light text. Completion highlights the selected row and matched prefix.
+In diffs, check the changed characters inside each tinted line.
 
-Linked tags share the lavender match tint. In a diff, the active move uses a
+Linked tags and the Search Editor keep a softer lavender tint. Peek keeps
+syntax colors and uses a lighter tint in the results list. Find and Peek
+matches have no outline. In a diff, the active move uses a
 stronger violet for both outlines and the connecting arrow. Debug inline values
 use a blue tint, and the current execution line uses a separate teal tint.
 The Source Control graph uses sky blue, lavender, and teal for its first three

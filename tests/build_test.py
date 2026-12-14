@@ -102,12 +102,25 @@ class BuildTest(unittest.TestCase):
             if " = " in line
         )
         self.assertEqual(ghostty["selection-background"], selected)
+        # Terminal search and diff emphasis stay quieter than editor overlays.
+        self.assertEqual(ghostty["search-selected-background"], "#6A6196")
+        self.assertEqual(ghostty["search-background"], "#4B3E7C")
+        palette = theme_source.load_dark_theme()[0]["colors"]
+        for role, key in {
+            "editor_selection": "editor.selectionBackground",
+            "editor_find_match": "editor.findMatchHighlightBackground",
+            "editor_reference_text": "editor.wordHighlightTextBackground",
+        }.items():
+            self.assertEqual(palette[role], over(key, canvas), role)
+        for role, key in {
+            "terminal_reference": "editor.wordHighlightBackground",
+            "terminal_reference_write": "editor.wordHighlightStrongBackground",
+        }.items():
+            self.assertEqual(palette[role], over(key, vs["editor.lineHighlightBackground"]), role)
+        self.assertEqual(palette["editor_find_current"], vs["editor.findMatchBackground"])
         self.assertEqual(
-            ghostty["search-selected-background"], vs["editor.findMatchBackground"]
-        )
-        self.assertEqual(
-            ghostty["search-background"],
-            over("editor.findMatchHighlightBackground", canvas),
+            palette["editor_completion_selection"],
+            over("editorSuggestWidget.selectedBackground", palette["terminal_float"]),
         )
         xml = plistlib.loads(outputs[".config/bat/themes/iris-nocturne.tmTheme"])
         defaults = xml["settings"][0]["settings"]
@@ -130,12 +143,13 @@ class BuildTest(unittest.TestCase):
             f'grep-match-word-style = "{ghostty["search-foreground"]} {ghostty["search-background"]}"',
             delta,
         )
-        for token, change in (("diffAdded", "inserted"), ("diffRemoved", "removed")):
+        for token, change, word in (
+            ("diffAdded", "inserted", "#2F4648"),
+            ("diffRemoved", "removed", "#4E364F"),
+        ):
             line = over(f"diffEditor.{change}LineBackground", canvas)
             self.assertEqual(claude[token], line)
-            self.assertEqual(
-                claude[token + "Word"], over(f"diffEditor.{change}TextBackground", line)
-            )
+            self.assertEqual(claude[token + "Word"], word)
 
     def test_generation_preserves_source_configuration(self):
         with tempfile.TemporaryDirectory() as directory:

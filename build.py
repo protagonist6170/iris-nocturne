@@ -128,7 +128,10 @@ def generate(
         for role, color in terminal_colors.items()
         if not role.startswith(("terminal_", "editor_"))
     }
-    editor_colors = colors | {"editor_current_line": terminal_colors["editor_current_line"]}
+    editor_colors = {
+        role: color for role, color in terminal_colors.items()
+        if not role.startswith("terminal_")
+    }
     file_icons = theme_source.load_file_icons(colors)
     ansi = palette["ansi"]
     xml = textmate.textmate_theme(terminal_colors, rules)

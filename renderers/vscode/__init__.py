@@ -28,10 +28,8 @@ D_CHROME = {
     "DROP": "#9DA9FF40",
     "INLAY_HINT": "#BBC0DA",
     "INLINE_CODE": "#464A6C",
-    "FIND_CURRENT": "#6A6196",
-    "FIND_CURRENT_TEXT": "#FBF8FF",
-    "FIND_MATCH": "#C9A1FE33",
-    "FIND_MATCH_TEXT": "#F1E7FF",
+    "PREVIEW_BADGE": "#6A6196",
+    "MATCH_TINT": "#C9A1FE33",
     "FIND_RANGE": "#C9A1FE13",
     "FIND_MARKER": "#C9A1FEA6",
     "FIND_BORDER": "#00000000",
@@ -114,7 +112,6 @@ _NATIVE_CHROME_ROLES = {
         "list.activeSelectionBackground",
         "menu.selectionBackground",
         "quickInputList.focusBackground",
-        "editorSuggestWidget.selectedBackground",
         "editorActionList.focusBackground",
         "peekViewResult.selectionBackground",
         "settings.focusedRowBackground",
@@ -135,7 +132,6 @@ _NATIVE_CHROME_ROLES = {
         "statusBarItem.activeBackground",
         "notebook.selectedCellBackground",
         "selection.background",
-        "editor.selectionBackground",
         "terminal.selectionBackground",
     ),
     "INACTIVE_SELECTION": (
@@ -158,14 +154,10 @@ _NATIVE_CHROME_ROLES = {
     ),
     "INLAY_HINT": ("editorInlayHint.foreground",),
     "INLINE_CODE": ("textCodeBlock.background", "textPreformat.background"),
-    "FIND_CURRENT": ("editor.findMatchBackground",),
-    "FIND_CURRENT_TEXT": ("editor.findMatchForeground",),
-    "FIND_MATCH": (
-        "editor.findMatchHighlightBackground",
+    "MATCH_TINT": (
         "searchEditor.findMatchBackground",
         "editor.linkedEditingBackground",
     ),
-    "FIND_MATCH_TEXT": ("editor.findMatchHighlightForeground",),
     "FIND_RANGE": ("editor.findRangeHighlightBackground",),
     "FIND_MARKER": ("editorOverviewRuler.findMatchForeground", "minimap.findMatchHighlight"),
     "FIND_BORDER": (
@@ -260,8 +252,13 @@ def _workbench_colors(
     """Map native workbench roles; the stylesheet adds gradients separately."""
     roles = {
         "editor_current_line": ("editor.lineHighlightBackground",),
+        "editor_find_current": ("editor.findMatchBackground",),
+        "editor_emphasis_text": (
+            "editor.findMatchHighlightForeground", "editorBracketMatch.foreground",
+        ),
         "keyword": ("editorStickyScroll.border",),
         "background": (
+            "editor.findMatchForeground",
             "editor.background",
             "editorStickyScroll.background",
             "editorStickyScrollGutter.background",
@@ -432,9 +429,15 @@ def _workbench_colors(
         "badge.foreground": colors["background"],
         "editorCursor.background": colors["background"],
         "terminalCursor.background": colors["background"],
+        "editor.findMatchHighlightBackground": colors["keyword"] + "66",
+        "editor.selectionBackground": "#5B80FF66",
         "editor.selectionHighlightBackground": colors["selection"] + "66",
-        "editor.wordHighlightBackground": colors["selection"] + "66",
-        "editor.wordHighlightStrongBackground": colors["selection"] + "99",
+        "editor.wordHighlightTextBackground": colors["selection"] + "66",
+        # Match Neovim on the current line and limit shifts across the gradient.
+        "editor.wordHighlightBackground": "#3F5895CC",
+        "editor.wordHighlightStrongBackground": "#1E7170CC",
+        "editorSuggestWidget.selectedBackground": colors["accent"] + "47",
+        "editorSuggestWidget.focusHighlightForeground": "#E1D6FF",
         "editor.inlineValuesBackground": colors["accent"] + "24",
         "editor.stackFrameHighlightBackground": colors["hint"] + "30",
         "editorGutter.addedSecondaryBackground": colors["added"] + "80",
@@ -454,8 +457,8 @@ def _workbench_colors(
         "editorOverviewRuler.background": "#00000000",
         "diffEditor.insertedLineBackground": colors["diff_add"] + "99",
         "diffEditor.removedLineBackground": colors["diff_delete"] + "99",
-        "diffEditor.insertedTextBackground": colors["diff_add_emphasis"] + "B0",
-        "diffEditor.removedTextBackground": colors["diff_delete_emphasis"] + "B0",
+        "diffEditor.insertedTextBackground": "#00C48347",
+        "diffEditor.removedTextBackground": "#FF557557",
         "diffEditor.diagonalFill": colors["border"] + "66",
         "diffEditor.moveActive.border": colors["keyword"] + "B3",
         # VS Code also paints reference labels with these graph colors.
@@ -465,8 +468,8 @@ def _workbench_colors(
         "scmGraph.historyItemBaseRefColor": colors["accent"],
         "inputValidation.infoBackground": colors["diff_change"],
         "notebook.outputContainerBackgroundColor": colors["background"],
-        "editorBracketMatch.background": colors["selection"] + "80",
-        "editorBracketMatch.border": colors["accent"] + "80",
+        "editorBracketMatch.background": colors["function"] + "52",
+        "editorBracketMatch.border": colors["function"] + "CC",
         "editorIndentGuide.activeBackground1": colors["accent"] + "99",
         "widget.shadow": "#00000050",
     }

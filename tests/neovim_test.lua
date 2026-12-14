@@ -22,13 +22,24 @@ for _, transparent in ipairs({ true, false }) do
     assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x3B3664, name)
   end
   for name, expected in pairs({
-    LspReferenceText = 0x343568, LspReferenceRead = 0x343568, LspReferenceWrite = 0x383E6F,
-    Visual = 0x413E7A, VisualNOS = 0x37316A, PmenuSel = 0x4D4C81,
-    CurSearch = 0x6A6196, IncSearch = 0x6A6196, Search = 0x4B3E7C,
+    LspReferenceText = 0x343568, LspReferenceRead = 0x3E518E, LspReferenceWrite = 0x246570,
+    Visual = 0x3F499D, VisualNOS = 0x37316A, QuickFixLine = 0x413E7A,
+    PmenuSel = 0x56568F, PmenuMatchSel = 0x56568F, BlinkCmpMenuSelection = 0x56568F,
+    MatchParen = 0x60559A, DiffText = 0x465783, DiffTextAdd = 0x1D5B5B,
+    GitSignsAddInline = 0x1D5B5B, GitSignsDeleteInline = 0x73385A,
+    GitSignsChangeInline = 0x1D5B5B, GitSignsChangeLnInline = 0x465783,
     NoiceCmdlinePopup = 0x303453, DiffAdd = 0x28334B, DiffDelete = 0x3A2C4E,
   }) do
     assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == expected, name)
   end
+  for _, name in ipairs({ "Search", "Substitute", "CurSearch", "IncSearch" }) do
+    local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
+    local current = name == "CurSearch" or name == "IncSearch"
+    assert(hl.bg == (current and 0xFFD18A or 0x6B579C), name .. " background")
+    assert(hl.fg == (current and 0x2C255B or 0xFBF8FF), name .. " foreground")
+  end
+  local pair = vim.api.nvim_get_hl(0, { name = "MatchParen", link = false })
+  assert(pair.bold and pair.fg == 0xFBF8FF, "matching bracket")
 end
 
 local semantic = require("iris_nocturne.semantic")

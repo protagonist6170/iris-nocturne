@@ -131,7 +131,7 @@
 
 /* The extension details Preview badge has no native background token. */
 .monaco-workbench .extension-editor > .header > .details > .title > .preview {
-  background-color: {{editor.findMatchBackground}};
+  background-color: {{PREVIEW_BADGE}};
 }
 
 /* Extension results are a flat list. Leave keyboard outlines and other lists native. */

@@ -145,9 +145,18 @@ override, it links that group to `NormalFloat`. Linking it to `Normal` makes
 splits follow the normal window in both transparent and solid modes. Other
 Noice popup views can retain `NormalFloat` as an opaque surface. FzfLua and
 completion documentation can likewise use `NormalFloat` for their content and
-previews. Use `terminal_reference` and `terminal_reference_write` to distinguish
-LSP reads and writes, `terminal_inactive` for inactive buffer labels, and
+previews. Use `editor_reference_text` for unclassified occurrences,
+`terminal_reference` and `terminal_reference_write` for LSP reads and writes,
+`terminal_inactive` for inactive buffer labels, and
 `editor_current_line` for `CursorLine` to match the VS Code current-line highlight.
+
+Use `editor_find_match` with `editor_emphasis_text` for `Search`, and
+`editor_find_current` with `background` as the text color for `CurSearch`.
+Link `IncSearch` to `CurSearch` and `Substitute` to `Search`. In the existing
+`TextYankPost` callback pass `{ higroup = "Search" }` to the yank highlighter
+so copying a block doesn't flash gold. Use `editor_bracket_match` with bold
+`editor_emphasis_text` for `MatchParen` and the three `editor_diff_*_emphasis`
+roles for changed characters in diff previews.
 
 Shared UI mappings can keep layouts consistent with a fallback such as
 Catppuccin. Let each theme load its own highlights, and check both after

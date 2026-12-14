@@ -260,12 +260,12 @@ class VscodeTest(unittest.TestCase):
             ),
             "#9DA9FF30": (
                 "list.activeSelectionBackground", "menu.selectionBackground",
-                "quickInputList.focusBackground", "editorSuggestWidget.selectedBackground",
+                "quickInputList.focusBackground",
                 "editorActionList.focusBackground", "peekViewResult.selectionBackground",
                 "tab.activeBackground", "tab.selectedBackground", "modernEditorTab.activeHoverBackground",
                 "modernActivityBarItem.activeBackground", "settings.focusedRowBackground",
                 "notebook.selectedCellBackground", "selection.background",
-                "editor.selectionBackground", "terminal.selectionBackground",
+                "terminal.selectionBackground",
             ),
             "#9DA9FF18": (
                 "list.inactiveSelectionBackground", "tab.unfocusedActiveBackground",
@@ -296,23 +296,45 @@ class VscodeTest(unittest.TestCase):
             "searchEditor.findMatchBorder",
         ):
             self.assertEqual(theme[name], "#00000000", name)
-        self.assertEqual(theme["editor.findMatchBackground"], "#6A6196")
-        self.assertEqual(theme["editor.findMatchForeground"], "#FBF8FF")
-        self.assertEqual(theme["editor.findMatchHighlightForeground"], "#F1E7FF")
-        self.assertEqual(theme["editor.findMatchHighlightBackground"], "#C9A1FE33")
-        self.assertEqual(theme["searchEditor.findMatchBackground"], theme["editor.findMatchHighlightBackground"])
+        self.assertEqual(theme["editor.findMatchBackground"], "#FFD18A")
+        self.assertEqual(theme["editor.findMatchForeground"], "#2C255B")
+        self.assertEqual(theme["editor.findMatchHighlightForeground"], "#FBF8FF")
+        self.assertEqual(theme["editor.findMatchHighlightBackground"], "#C9A1FE66")
+        self.assertEqual(theme["searchEditor.findMatchBackground"], "#C9A1FE33")
         self.assertEqual(theme["editor.findRangeHighlightBackground"], "#C9A1FE13")
         self.assertEqual(theme["peekViewEditor.matchHighlightBackground"], "#302357D9")
         self.assertEqual(theme["peekViewResult.matchHighlightBackground"], "#C9A1FE50")
         self.assertEqual(theme["editorOverviewRuler.findMatchForeground"], "#C9A1FEA6")
         self.assertEqual(theme["minimap.findMatchHighlight"], theme["editorOverviewRuler.findMatchForeground"])
 
+    def test_editor_emphasis_preserves_passive_matches_and_diff_lines(self):
+        theme = json.loads(
+            self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
+        )["colors"]
+        for name, expected in {
+            "editor.selectionBackground": "#5B80FF66",
+            "editor.selectionHighlightBackground": "#404E7C66",
+            "editor.wordHighlightTextBackground": "#404E7C66",
+            "editor.wordHighlightBackground": "#3F5895CC",
+            "editor.wordHighlightStrongBackground": "#1E7170CC",
+            "editorBracketMatch.background": "#B3A9FF52",
+            "editorBracketMatch.border": "#B3A9FFCC",
+            "editorBracketMatch.foreground": "#FBF8FF",
+            "editorSuggestWidget.selectedBackground": "#9DA9FF47",
+            "editorSuggestWidget.focusHighlightForeground": "#E1D6FF",
+            "diffEditor.insertedTextBackground": "#00C48347",
+            "diffEditor.removedTextBackground": "#FF557557",
+            "diffEditor.insertedLineBackground": "#263D4099",
+            "diffEditor.removedLineBackground": "#44314599",
+        }.items():
+            self.assertEqual(theme[name], expected, name)
+
     def test_editor_and_workbench_affordances_share_colors(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
         for reference, related in {
-            "editor.findMatchHighlightBackground": ("editor.linkedEditingBackground",),
+            "searchEditor.findMatchBackground": ("editor.linkedEditingBackground",),
             "input.placeholderForeground": ("editor.placeholder.foreground",),
             "tree.indentGuidesStroke": ("editorIndentGuide.background1",),
             "focusBorder": ("inputOption.activeBorder", "radio.activeBorder", "list.dropBetweenBackground"),
@@ -376,7 +398,7 @@ class VscodeTest(unittest.TestCase):
         self.assertRegex(
             css,
             r"\.extension-editor > \.header > \.details > \.title > \.preview\s*\{"
-            r"\s*background-color:\s*" + theme["editor.findMatchBackground"] + r";",
+            r"\s*background-color:\s*#6A6196;",
         )
         for name in (
             "editorGroupHeader.tabsBackground", "editorGroupHeader.noTabsBackground",

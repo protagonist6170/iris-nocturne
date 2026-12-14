@@ -33,7 +33,8 @@ background overrides that remain in effect when changing themes.
 The export is a palette: `.config/nvim/lua/iris_nocturne/palette.lua`. Install it
 in your Neovim configuration and load it with `require("iris_nocturne.palette")`.
 It supplies shared semantic and ANSI colors plus terminal UI roles. Use
-`terminal_raised` for selections on the main canvas, `terminal_selection` on
+`editor_selection` for Visual mode, `editor_completion_selection` for completion
+rows, `terminal_raised` for other selections on the main canvas, `terminal_selection` on
 message surfaces, and `terminal_float_selection` on floating menus. Each fill
 combines the VS Code selection tint with its own opaque base.
 
