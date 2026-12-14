@@ -320,7 +320,7 @@ class VscodeTest(unittest.TestCase):
             "editorBracketMatch.background": "#B3A9FF52",
             "editorBracketMatch.border": "#B3A9FFCC",
             "editorBracketMatch.foreground": "#FBF8FF",
-            "editorSuggestWidget.selectedBackground": "#9DA9FF47",
+            "editorSuggestWidget.selectedBackground": "#56568F",
             "editorSuggestWidget.focusHighlightForeground": "#E1D6FF",
             "diffEditor.insertedTextBackground": "#00C48347",
             "diffEditor.removedTextBackground": "#FF557557",

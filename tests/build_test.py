@@ -120,7 +120,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(palette["editor_find_current"], vs["editor.findMatchBackground"])
         self.assertEqual(
             palette["editor_completion_selection"],
-            over("editorSuggestWidget.selectedBackground", palette["terminal_float"]),
+            vs["editorSuggestWidget.selectedBackground"],
         )
         xml = plistlib.loads(outputs[".config/bat/themes/iris-nocturne.tmTheme"])
         defaults = xml["settings"][0]["settings"]

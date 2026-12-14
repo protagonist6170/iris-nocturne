@@ -252,6 +252,7 @@ def _workbench_colors(
     """Map native workbench roles; the stylesheet adds gradients separately."""
     roles = {
         "editor_current_line": ("editor.lineHighlightBackground",),
+        "editor_completion_selection": ("editorSuggestWidget.selectedBackground",),
         "editor_find_current": ("editor.findMatchBackground",),
         "editor_emphasis_text": (
             "editor.findMatchHighlightForeground", "editorBracketMatch.foreground",
@@ -436,7 +437,6 @@ def _workbench_colors(
         # Match Neovim on the current line and limit shifts across the gradient.
         "editor.wordHighlightBackground": "#3F5895CC",
         "editor.wordHighlightStrongBackground": "#1E7170CC",
-        "editorSuggestWidget.selectedBackground": colors["accent"] + "47",
         "editorSuggestWidget.focusHighlightForeground": "#E1D6FF",
         "editor.inlineValuesBackground": colors["accent"] + "24",
         "editor.stackFrameHighlightBackground": colors["hint"] + "30",

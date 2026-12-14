@@ -275,10 +275,15 @@ use a blue tint, and the current execution line uses a separate teal tint.
 The Source Control graph uses sky blue, lavender, and teal for its first three
 lanes and iris blue for the base reference. Reference labels share these colors.
 
-In gradient mode, floating editors, Settings, Peek, and onboarding each have
-their own opaque violet-to-blue background. Quick Input, suggestions, custom
-menus and dialogs, and the notification center retain 72% of the gradient.
-Hovers, parameter hints, Find, Rename, and notification toasts retain 50%.
+In gradient mode, code completions and their documentation, hover help,
+diagnostics, parameter hints, and Quick Fix menus cover the code with the
+editor gradient at their screen position. The selected completion keeps
+the same fill as Neovim (`#56568F`) throughout the window.
+
+Floating editors, Settings, Peek, and onboarding each have their own opaque
+violet-to-blue background. Quick Input, custom menus and dialogs, and the
+notification center retain 72% of the gradient. Workbench tooltips, Find,
+Rename, and notification toasts retain 50%.
 Native macOS menus and dialogs keep their system appearance.
 
 Extension updates have an inset notice. In gradient mode, the Preview badge in

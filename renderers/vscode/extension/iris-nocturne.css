@@ -495,6 +495,23 @@
   background-size: 100% 100% !important;
 }
 
+/* Code popups cover the text with the same slice of the editor image.
+ * Documentation and diagnostics share the resizable hover. */
+.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor :is(
+  .suggest-widget,
+  .suggest-details,
+  .monaco-resizable-hover,
+  .parameter-hints-widget,
+  .action-widget
+):not(.peekview-widget *) {
+  background: var(--iris-background) center / 100vw 100vh fixed no-repeat {{FLOATING_SURFACE}} !important;
+
+  /* The opening scale makes Chromium center the fixed image on the menu. */
+  &.action-widget-animated:not(.action-widget-dropdown-closing) {
+    animation-name: none !important;
+  }
+}
+
 /* Modern UI otherwise tints the image again with its glass backing. */
 .monaco-workbench :is(.quick-input-widget, .action-widget, .monaco-menu-container,
   .monaco-resizable-hover, .monaco-hover, .notifications-center, .notification-toast, .spotlight-callout)::before {

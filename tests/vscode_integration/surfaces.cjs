@@ -197,7 +197,7 @@ async function main() {
         style.backgroundImage = overlay + tint + ', ' + native.backgroundImage;
         return style.backgroundImage;
       };
-      const images = {panel: canvas(), list: canvas('#3D406347'), hint: canvas('#3D406380')};
+      const images = {editor: native.backgroundImage, panel: canvas(), list: canvas('#3D406347'), hint: canvas('#3D406380')};
       const fixtures = [
         ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], floatingSurface, 'hint'],
         ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], floatingSurface, 'list'],
@@ -211,8 +211,12 @@ async function main() {
         ['peek', ['part editor', 'monaco-editor', 'peekview-widget'], floatingSurface, 'panel'],
         ['peek-results', ['part editor', 'peekview-widget', 'body', 'ref-tree', 'monaco-list-rows'], clear],
         ['quick-input', ['quick-input-widget'], floatingSurface, 'list'],
-        ['suggestions', ['part editor', 'monaco-editor', 'editor-widget suggest-widget'], floatingSurface, 'list'],
-        ['suggestion-details', ['part editor', 'monaco-editor', 'suggest-details'], floatingSurface, 'list'],
+        ['suggestions', ['part editor', 'monaco-editor', 'editor-widget suggest-widget'], floatingSurface, 'editor'],
+        ['suggestion-details', ['part editor', 'monaco-editor', 'suggest-details-container', 'suggest-details'], floatingSurface, 'editor'],
+        ['quick-fix', ['part editor', 'monaco-editor', 'context-view', 'action-widget action-widget-animated'], floatingSurface, 'editor'],
+        ['workbench-suggestions', ['workbench-suggest-widget'], floatingSurface, 'list'],
+        ['modal-suggestions', ['part editor modal-editor-part', 'monaco-editor', 'suggest-widget'], floatingSurface, 'list'],
+        ['peek-hover', ['part editor', 'peekview-widget', 'monaco-editor', 'monaco-resizable-hover'], floatingSurface, 'hint'],
         ['menu', ['monaco-menu-container'], floatingSurface, 'list'],
         ['dropdown', ['monaco-select-box-dropdown-container'], floatingSurface, 'list'],
         ['dialog', ['monaco-dialog-modal-block', 'dialog-shadow', 'monaco-dialog-box'], floatingSurface, 'list'],
@@ -220,14 +224,14 @@ async function main() {
         ['toast', ['notifications-toasts', 'notification-toast notification-fade-in-done'], floatingSurface, 'hint'],
         ['toast-list', ['notification-toast', 'notifications-list-container'], clear],
         ['hover', ['monaco-hover workbench-hover'], floatingSurface, 'hint'],
-        ['editor-hover', ['part editor', 'monaco-editor', 'monaco-resizable-hover'], floatingSurface, 'hint'],
-        ['hover-content', ['monaco-resizable-hover', 'monaco-hover'], clear],
+        ['editor-hover', ['part editor', 'monaco-editor', 'monaco-resizable-hover'], floatingSurface, 'editor'],
+        ['hover-content', ['part editor', 'monaco-editor', 'monaco-resizable-hover', 'monaco-hover'], clear],
         ['rename', ['part editor', 'monaco-editor', 'monaco-editor rename-box'], floatingSurface, 'hint'],
         ['find', ['part editor', 'monaco-editor', 'editor-widget find-widget'], floatingSurface, 'hint'],
-        ['parameters', ['part editor', 'monaco-editor', 'editor-widget parameter-hints-widget'], floatingSurface, 'hint'],
+        ['parameters', ['part editor', 'monaco-editor', 'editor-widget parameter-hints-widget'], floatingSurface, 'editor'],
         ['extension-notice', ['extensions-viewlet', 'header', 'notification-container view-notification'], 'rgb(54, 57, 96)'],
         ['extension-selection', ['extensions-viewlet', 'extensions-list', 'monaco-list-row selected'], 'rgba(168, 162, 236, 0.11)'],
-        ['quick-fix-current', ['action-widget', 'monaco-list', 'monaco-list-row action focused'], selected],
+        ['quick-fix-current', ['part editor', 'monaco-editor', 'action-widget', 'monaco-list', 'monaco-list-row action focused'], selected],
         ['notebook-markdown', ['notebookOverlay', 'monaco-list', 'monaco-list-row markdown-cell-row selected focused'], selected],
         ['notebook-code', ['notebookOverlay', 'monaco-list', 'monaco-list-row code-cell-row selected focused', 'cell-focus-indicator cell-focus-indicator-left'], selected],
         ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], clear],
@@ -297,6 +301,12 @@ async function main() {
             sample.variant = variant;
             sample.hasCanvas = native.backgroundImage !== 'none' && style.backgroundImage === images[variant];
             sample.size = style.backgroundSize;
+            if (variant === 'editor') {
+              const scales = element.getAnimations().some(({effect}) =>
+                effect.getKeyframes().some((frame) => 'transform' in frame));
+              sample.aligned = style.backgroundAttachment === 'fixed' && style.backgroundPosition === '50% 50%' &&
+                style.backgroundSize === `${innerWidth}px ${innerHeight}px` && !scales;
+            }
             const glass = getComputedStyle(element, '::before');
             sample.covered = glass.content !== 'none' && (glass.backgroundColor !== clear || glass.backdropFilter !== 'none');
           } else if (expected === clear) {
@@ -327,6 +337,10 @@ async function main() {
     for (const sample of result.samples.filter((entry) => entry.variant)) {
       assert.equal(sample.hasCanvas, true, `${sample.name} must use the ${sample.variant} gradient`);
       assert.equal(sample.covered, false, `${sample.name} must not have a glass overlay`);
+      if (sample.variant === 'editor') {
+        assert.equal(sample.aligned, true, `${sample.name} must follow the editor viewport`);
+        continue;
+      }
       for (const layer of sample.size.split(', ')) {
         assert.equal(layer, '100% 100%', `${sample.name} must span its own bounds`);
       }
