@@ -1,31 +1,32 @@
 # CLI adapters
 
-[README](../README.md) · [Application setup](applications.md) · [Integration examples](examples.md)
+[Documentation](README.md) · [Shared icons](#icon-mapping-and-consumer-limits) · [lazygit in Zsh](lazygit.md#shell-loading)
 
 These adapters share colors across file listings, completion, fuzzy finding, and
 Zsh input. They target true-color terminals, inheriting the terminal background
 except for states such as fzf's current row. Layout and keybindings stay in your
 configuration.
 
-[Build and check](../README.md#build-the-theme) the resources, then install them
-under your configuration directory. Paths below are relative to the export root:
+## Shell load order
 
-| Output relative to export root | Purpose |
-|---|---|
-| `.config/lsd/colors.yaml` | Metadata colors: permissions, dates, sizes, users, Git status |
-| `.config/lsd/icons.yaml` | File-type, filename, and extension icons |
-| `.config/ls-colors/iris-nocturne.sh` | Shared true-color `LS_COLORS` table |
-| `.config/fzf/iris-nocturne.sh` | `IRIS_NOCTURNE_FZF_COLORS`, a single color-only `--color` argument |
-| `.config/zsh/themes/iris-nocturne.zsh` | Foreground styles for highlighting and autosuggestions |
+Set `XDG_CONFIG_HOME` to your configuration directory. Install the
+[generated files](README.md#application-setup) there and add these steps to
+your shell setup. The snippets skip unreadable optional files.
 
-The snippets assume `XDG_CONFIG_HOME` is set to your configuration directory.
-Source them from your shell setup; they skip unreadable optional files.
+1. Load [shared file colors](#shared-file-colors) before completion starts.
+2. Load the [fzf color argument](#fzf-and-fzf-tab) before initializing fzf.
+3. After loading fzf-tab, append that argument to its effective `fzf-flags`.
+4. Load the [Zsh styles](#zsh-highlighting-and-autosuggestions) after
+   autosuggestions and fast-syntax-highlighting.
+5. [Start a new shell](#verify-and-activate) and inspect the result.
 
 ## File colors and icons
 
 ### lsd configuration
 
-For lsd 1.2.0, merge the following into your existing config to load `colors.yaml`:
+Place `colors.yaml` and `icons.yaml` in `$XDG_CONFIG_HOME/lsd/`. For lsd
+1.2.0, merge this selection into your existing config to load metadata
+colors for permissions, dates, sizes, users and Git status.
 
 ```yaml
 color:
@@ -68,15 +69,27 @@ file-type coverage differs.
 
 ### Icon mapping and consumer limits
 
-Yazi, lsd, and lazygit share base language glyphs from `assets/yazi-icons.toml`
-and purpose rules from `assets/purpose-icons.toml`. Ordinary directories in
-Yazi and lsd retain a folder;
-special directories use code, test, documentation, package, tools, and other
-purpose symbols. README, licenses, manifests, lockfiles, Docker, Git, environment,
-and tool configuration files also have purpose icons. Add or adjust named rules
-in the shared purpose table to update all three consumers.
+Yazi, lsd and lazygit start with [base filename and extension mappings](../theme/icons/base.toml)
+from Yazi 26.9.1. The [purpose table](../theme/icons/purposes.toml) overrides
+shared names for directories, README files, licenses, dependency manifests,
+lockfiles, Docker, Git and tool configuration. Other language and framework
+glyphs retain their original mappings. Your terminal supplies the Nerd Font.
 
-`assets/lsd-icons.toml` covers all built-in filename and extension keys in lsd
+1. For a shared rule, choose one glyph and a [palette role](../theme/palette.json)
+   in the purpose table. Use lowercase names in `dirs`, `files` or `exts`.
+   The [loader](../generator/source.py) normalizes names and rejects conflicting
+   rules for the same key within a category.
+2. For a family such as `README.*`, add a `**/readme.*` glob for
+   [Yazi](applications.md#file-icons). Provide explicit names for lsd and
+   lazygit, which omit globs.
+3. For mixed-case lazygit names, check the [exact spellings](#lazygit-shared-icons).
+   A shared `readme.md` entry needs the `README.md` spelling for that lookup.
+4. Run the [test suite](validation.md#python-test-suite) and inspect
+   [the rendered icons](validation.md#visual-review) in all three tools.
+
+### lsd icon matching
+
+[The lsd key table](../renderers/lsd-icons.toml) covers all built-in filename and extension keys in lsd
 1.2.0 before the shared overrides; review new keys when upgrading. Equivalent
 case-insensitive glyph mappings are merged, while conflicts fail generation.
 lsd looks up exact names before extensions and type fallbacks. It uses one name
@@ -90,9 +103,13 @@ while taking the executable color. Yazi supports separate icon colors, using
 palette roles for purpose icons and retained colors for other language glyphs.
 lsd has no hovered-folder state; both integrations use your installed Nerd Font.
 
+The pinned interfaces are documented in lsd's [theme guide](https://github.com/lsd-rs/lsd/blob/v1.2.0/README.md#color-theme),
+[icon implementation](https://github.com/lsd-rs/lsd/blob/v1.2.0/src/icon.rs), and
+[filename renderer](https://github.com/lsd-rs/lsd/blob/v1.2.0/src/meta/name.rs).
+
 ### lazygit shared icons
 
-The [lazygit overlay](applications.md#lazygit) uses the same resolved file,
+The [lazygit overlay](lazygit.md#install-the-overlay) uses the same resolved file,
 directory, and extension rules. Like lsd, it has a single filename table;
 directory purpose rules win same-name conflicts. Icons have their own colors,
 matching Yazi, while Git status text keeps lazygit's own colors. lsd instead
@@ -100,8 +117,9 @@ colors the icon and filename together.
 
 lazygit 0.66.2 matches exact basenames case-sensitively, then lowercase final
 extensions. Its built-in filename rules precede extension overrides.
-`assets/lazygit-filenames.toml` records native and common spellings so the
-renderer can override these with shared rules; it contains no glyphs or colors.
+[The filename table](../renderers/lazygit-filenames.toml) records native and
+common spellings so the renderer can override them with shared rules. It
+contains no glyphs or colors.
 Update that list when upgrading lazygit or adding a mixed-case filename rule.
 For example, both `readme.md` and `README.md` use the documentation icon, and
 `Cargo.toml` uses the package icon rather than the native Rust icon.
@@ -112,10 +130,6 @@ submodule and worktree fallbacks, expanded-folder states, and Git UI symbols
 retain native behavior. The native interface cannot replace generic default
 file/folder glyphs. The overlay enables Nerd Font 3 and file icons for both
 terminal and Snacks entrypoints without distributing any font files.
-
-The pinned interfaces are documented in lsd's [theme guide](https://github.com/lsd-rs/lsd/blob/v1.2.0/README.md#color-theme),
-[icon implementation](https://github.com/lsd-rs/lsd/blob/v1.2.0/src/icon.rs), and
-[filename renderer](https://github.com/lsd-rs/lsd/blob/v1.2.0/src/meta/name.rs).
 
 ## fzf and fzf-tab
 
@@ -180,7 +194,6 @@ handling follows your existing `interactivecomments` option.
 
 ## Verify and activate
 
-Follow the [validation guide](validation.md) for automated tests and isolated
-interactive checks. Clear inherited `NO_COLOR` when inspecting colors; normal
-use follows each consumer's color-disable policy. After installing the files,
-start a new shell to load the updated snippets.
+Start a new shell to load the updated snippets. Clear inherited `NO_COLOR`
+when inspecting colors. Normal use follows each consumer's color-disable
+policy. See [visual review](validation.md#visual-review) for isolated checks.

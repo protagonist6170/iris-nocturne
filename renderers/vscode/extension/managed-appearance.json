@@ -3,6 +3,8 @@
   "workbench.colorCustomizations": {
     "[Iris Nocturne]": {
       "terminal.background": "#00000000",
+      "terminalStickyScroll.background": "#00000000",
+      "terminalStickyScrollHover.background": "#00000000",
       "minimap.background": "#00000000",
       "editorGutter.background": "#00000000",
       "notebook.cellEditorBackground": "#00000000",

@@ -15,7 +15,7 @@ def main() -> None:
     exported = args.export_root.resolve() / "vscode"
     if not (exported / "iris-nocturne.vsix").is_file():
         parser.error("build the VSIX before preparing validation")
-    fixtures = pathlib.Path(__file__).resolve().parents[1] / "fixtures"
+    fixtures = pathlib.Path(__file__).resolve().parents[2] / "fixtures"
     workspace = root / "workspace"
     settings_path = root / "user-data/User/settings.json"
     if settings_path.exists() or workspace.exists():

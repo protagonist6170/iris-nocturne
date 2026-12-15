@@ -1,13 +1,14 @@
 # Syntax and semantics
 
-[README](../README.md) · [Application setup](applications.md) · [Neovim integration](examples.md#neovim)
+[Documentation](README.md) · [Neovim integration](neovim.md) · [Validation](validation.md)
 
 Iris Nocturne colors symbols by category: local, built-in, and library functions
 share one color. Categories draw on Catppuccin Mocha, with primary syntax colors
 from Neon Noir.
 
-`textmate.json` expresses ordered rules using roles from `palette.json`.
-`theme_source.py` validates them and resolves a `TokenRule` list, preserving
+[TextMate rules](../theme/textmate.json) use roles from the
+[shared palette](../theme/palette.json). The [loader](../generator/source.py)
+validates them and resolves an ordered `TokenRule` list, preserving
 explicitly empty font styles. bat, Yazi, and Codex CLI share the resulting
 TextMate XML; delta uses it through bat. Neovim classification is implemented
 in your configuration.
@@ -75,7 +76,7 @@ reference's category or origin from its name or an import statement.
 
 ### Neovim integration
 
-The following describes the [local mappings](examples.md#semantic-roles-and-queries)
+The following describes the [local mappings](neovim.md#semantic-roles-and-queries)
 expected by `tests/neovim_test.lua`. Your configuration must implement them using
 Tree-sitter captures and LSP tokens. For types and enum members, the
 `declaration` and `definition` modifiers select the declaration role.
@@ -144,7 +145,7 @@ The consumer's grammar determines which distinctions are available:
 
 ## Validation
 
-The tests check rule order, category colors, empty font styles, actual bat output,
-and Neovim capture/semantic mappings. See [validation](validation.md) for commands,
-runtime requirements, and visual checks. `build.py --check` compares exported
-files, without testing application rendering.
+The [Python suite](validation.md#python-test-suite) checks rule order, category
+colors and empty font styles. It also checks rendered output when bat is
+available. Run the [Neovim integration](validation.md#neovim-integration)
+separately to exercise capture and semantic mappings.

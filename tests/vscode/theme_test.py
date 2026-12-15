@@ -2,6 +2,7 @@
 
 import io
 import json
+from pathlib import Path
 import re
 import shutil
 import struct
@@ -10,15 +11,16 @@ import unittest
 import xml.etree.ElementTree as element_tree
 import zipfile
 
-import theme_source
+from generator import PROJECT_ROOT
+from generator.source import load_dark_theme
 from renderers import vscode
 
-EXTENSION_DIR = theme_source.THEME_DIR / "renderers/vscode/extension"
+EXTENSION_DIR = PROJECT_ROOT / "renderers/vscode/extension"
 
 
 class VscodeTest(unittest.TestCase):
     def setUp(self):
-        self.palette, self.rules = theme_source.load_dark_theme()
+        self.palette, self.rules = load_dark_theme()
         self.outputs = vscode.resources(
             self.palette["colors"], self.palette["ansi"], self.rules
         )
@@ -36,6 +38,12 @@ class VscodeTest(unittest.TestCase):
             (contribution,) = manifest["contributes"]["themes"]
             path = "extension/" + contribution["path"].removeprefix("./")
             theme = archive.read(path)
+            self.assertEqual(
+                theme,
+                vscode.color_theme(
+                    self.palette["colors"], self.palette["ansi"], self.rules
+                ),
+            )
             self.assertEqual(
                 theme,
                 self.outputs[
@@ -91,7 +99,7 @@ class VscodeTest(unittest.TestCase):
             readme = archive.read("extension/README.md")
             self.assertEqual(
                 readme,
-                (theme_source.THEME_DIR / "docs/vscode.md").read_bytes(),
+                (PROJECT_ROOT / "docs/vscode.md").read_bytes(),
             )
             self.assertIn("Iris Nocturne: Enable Gradient", readme.decode())
             content_types = element_tree.fromstring(
@@ -112,10 +120,10 @@ class VscodeTest(unittest.TestCase):
     def test_background_transactions_and_recovery(self):
         result = subprocess.run(
             [
-                "node", "--test", "tests/vscode_background_test.cjs",
-                "tests/vscode_extension_test.cjs", "tests/vscode_settings_text_test.cjs",
+                "node", "--test", "background_test.cjs",
+                "extension_test.cjs", "settings_text_test.cjs",
             ],
-            cwd=theme_source.THEME_DIR, capture_output=True, text=True,
+            cwd=Path(__file__).resolve().parent, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -225,9 +233,14 @@ class VscodeTest(unittest.TestCase):
             set(appearance["workbench.colorCustomizations"]["[Iris Nocturne]"]),
             {
                 "terminal.background", "minimap.background",
+                "terminalStickyScroll.background", "terminalStickyScrollHover.background",
                 "editorGutter.background", "notebook.cellEditorBackground",
                 "notebook.outputContainerBackgroundColor",
             },
+        )
+        self.assertEqual(
+            set(appearance["workbench.colorCustomizations"]["[Iris Nocturne]"].values()),
+            {"#00000000"},
         )
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]

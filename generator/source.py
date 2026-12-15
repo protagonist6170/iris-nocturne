@@ -1,13 +1,14 @@
 """Load shared dark inputs and resolve syntax rules for native renderers."""
 
 import json
-import pathlib
 import re
 import tomllib
 import unicodedata
 from typing import TypedDict
 
-THEME_DIR = pathlib.Path(__file__).resolve().parent
+from . import PROJECT_ROOT
+
+THEME_DIR = PROJECT_ROOT / "theme"
 
 
 def is_icon_glyph(value: object) -> bool:
@@ -51,14 +52,14 @@ def load_file_icons(colors: dict[str, str]) -> dict[str, list[FileIcon]]:
     lsd uses explicit names, and lazygit adds known case-sensitive spellings.
     """
     source = tomllib.loads(
-        (THEME_DIR / "assets/yazi-icons.toml").read_text(encoding="utf-8")
+        (THEME_DIR / "icons/base.toml").read_text(encoding="utf-8")
     )
     icons: dict[str, dict[str, FileIcon]] = {
         "dirs": {}, "files": {}, "exts": {}, "globs": {},
     }
     for category in ("files", "exts"):
         if not isinstance(source.get(category), list):
-            raise ValueError(f"Yazi icons require a {category} list")
+            raise ValueError(f"Base icons require a {category} list")
         for item in source[category]:
             if not isinstance(item, dict):
                 raise ValueError("file icons require name, text and fg fields")
@@ -76,7 +77,7 @@ def load_file_icons(colors: dict[str, str]) -> dict[str, list[FileIcon]]:
             icons[category][key] = icon
 
     purposes = tomllib.loads(
-        (THEME_DIR / "assets/purpose-icons.toml").read_text(encoding="utf-8")
+        (THEME_DIR / "icons/purposes.toml").read_text(encoding="utf-8")
     )
     overrides: dict[str, dict[str, FileIcon]] = {
         category: {} for category in icons

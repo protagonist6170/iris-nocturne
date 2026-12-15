@@ -4,21 +4,21 @@ import json
 import plistlib
 import unittest
 
-import theme_source
+from generator import source
 from renderers import textmate
 
 
 class SyntaxTest(unittest.TestCase):
     def test_native_syntax_distinguishes_calls_from_values_and_types(self):
-        palette, _ = theme_source.load_dark_theme()
+        palette, _ = source.load_dark_theme()
         colors = {
             role: f"#{index:06X}"
             for index, role in enumerate(palette["colors"], start=1)
         }
         tokens = json.loads(
-            (theme_source.THEME_DIR / "textmate.json").read_text(encoding="utf-8")
+            (source.THEME_DIR / "textmate.json").read_text(encoding="utf-8")
         )
-        rules = theme_source.resolve_token_rules(colors, tokens)
+        rules = source.resolve_token_rules(colors, tokens)
         xml = plistlib.loads(textmate.textmate_theme(colors, rules))
         expected = {
             "Function references": "function_reference",
@@ -53,11 +53,11 @@ class SyntaxTest(unittest.TestCase):
                 self.assertEqual(by_name[name]["fontStyle"], "")
 
     def test_textmate_preserves_rule_order_and_empty_styles(self):
-        palette, _ = theme_source.load_dark_theme()
+        palette, _ = source.load_dark_theme()
         colors = palette["colors"] | {
             "keyword": "#123456", "string": "#654321"
         }
-        rules = theme_source.resolve_token_rules(
+        rules = source.resolve_token_rules(
             colors,
             [
                 {

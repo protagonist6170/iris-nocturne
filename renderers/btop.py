@@ -44,7 +44,7 @@ def btop_theme(colors: dict[str, str]) -> str:
                 for position, role in zip(("start", "mid", "end"), gradient)
             }
         )
-    lines = ["# Iris Nocturne dark. Generated from palette.json."]
+    lines = ["# Iris Nocturne dark. Generated from theme/palette.json."]
     lines.extend(
         f'theme[{key}]="{colors[role]}"' for key, role in roles.items()
     )

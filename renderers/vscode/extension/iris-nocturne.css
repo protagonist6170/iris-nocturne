@@ -4,6 +4,7 @@
  */
 .monaco-workbench {
   --iris-background: url("{{BACKGROUND_IMAGE}}");
+  --iris-region-background: var(--iris-background) center / 100vw 100vh fixed no-repeat;
   --iris-floating-background: linear-gradient({{FLOATING_TINT_TOP}}, {{FLOATING_TINT_BOTTOM}}), var(--iris-background);
   --iris-sidebar: linear-gradient(180deg, #2e2957, #103355);
   --iris-chrome-gradient: linear-gradient(180deg, rgb(201 161 254 / 18%), rgb(157 169 255 / 9%));
@@ -414,40 +415,112 @@
   background-color: transparent !important;
 }
 
-/* Pin the canvas image to the viewport so stacked scope rows cover code
- * and each other while showing the same slice as the surrounding editor. */
-.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor .sticky-widget:not(.peek) {
+.monaco-workbench :is(.part.editor, .output-view) .monaco-editor .sticky-widget {
   --vscode-editorStickyScroll-background: transparent;
   --vscode-editorStickyScrollGutter-background: transparent;
+  --iris-sticky-hover: linear-gradient({{editorStickyScrollHover.background}}, {{editorStickyScrollHover.background}});
+}
 
+/* Pin the canvas image to the viewport so stacked scope rows cover code
+ * and each other while showing the same slice as the surrounding editor. */
+.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor .sticky-widget:not(.peek),
+.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .sticky-widget {
   &, & .sticky-line-number, & .sticky-line-content {
-    background: var(--iris-background) center / 100vw 100vh fixed no-repeat;
+    background: var(--iris-region-background);
   }
 
   & .sticky-line-content:hover {
-    background: linear-gradient({{editorStickyScrollHover.background}}, {{editorStickyScrollHover.background}}),
-      var(--iris-background) center / 100vw 100vh fixed no-repeat;
+    background: var(--iris-sticky-hover), var(--iris-region-background);
   }
 }
 
-/* These pinned headers reuse canvas colors rather than editorStickyScroll's
- * opaque surface. Keep their scrolling content covered as well.
- */
+/* Paint the opaque backing once. Native child elements add hover and focus. */
 .monaco-workbench .notebookOverlay .notebook-sticky-scroll-container,
-.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .sticky-widget {
-  background-color: {{editorStickyScroll.background}} !important;
+.monaco-workbench .terminal-sticky-scroll {
+  background: var(--iris-region-background) !important;
 }
 
-/* Newer multi-diff header modes also use the transparent sidebar/editor roles.
- * Cover both layers so pinned file titles remain opaque in every mode.
- */
-.monaco-workbench .part.editor .multiDiffEditor .multiDiffEntry > .header,
-.monaco-workbench .part.editor .multiDiffEditor .multiDiffEntry > .header > .header-content {
-  background: {{multiDiffEditor.headerBackground}} !important;
+/* The managed colors clear xterm's own canvas in both states. Apply the
+ * hover tint once across the entire row, including the prompt margin. */
+.monaco-workbench .terminal-sticky-scroll {
+  --vscode-terminalStickyScrollHover-background: {{terminalStickyScrollHover.background}};
 }
 
-.monaco-workbench .part.editor .multiDiffEditor .multiDiffEntry > .header > .header-content {
-  border-color: {{multiDiffEditor.border}} !important;
+/* File headers and the diff canvas share a background. Older workbenches
+ * without scoped anchors keep the opaque theme color to cover scrolled code. */
+.monaco-workbench .part.editor .multiDiffEditor {
+  --vscode-multiDiffEditor-headerBackground: transparent;
+
+  & .multiDiffEntry > .header {
+    background: var(--vscode-multiDiffEditor-background, {{editorStickyScroll.background}}) !important;
+
+    & > .header-content {
+      border-color: {{multiDiffEditor.border}} !important;
+    }
+  }
+
+  /* Transformed headers cannot use a viewport-fixed background. Reveal the
+   * workbench instead and clip each diff at its own moving header edge. */
+  @supports (anchor-scope: --iris-diff-header) {
+    --vscode-multiDiffEditor-background: transparent;
+
+    & .multiDiffEntry {
+      anchor-scope: --iris-diff-header, --iris-diff-body;
+
+      & > .header {
+        anchor-name: --iris-diff-header;
+      }
+
+      & > .header.shadow + .editorParent {
+        anchor-name: --iris-diff-body;
+        container-type: size;
+
+        & > :is(.editorContainer, .binary-file-placeholder) {
+          position: absolute;
+          width: 100cqw;
+          top: anchor(--iris-diff-header bottom);
+          bottom: calc(anchor(--iris-diff-body top) - 100cqh);
+          overflow: clip;
+
+          /* Keep the code at its original offset as the clip shrinks. */
+          & > .monaco-diff-editor {
+            top: calc(100% - 100cqh);
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Each floating editor has its own canvas. Scope the anchor so a nested
+ * Peek follows its preview, even when the surrounding editor moves. */
+.monaco-workbench .part.editor.modal-editor-part,
+.monaco-workbench .part.editor .peekview-widget {
+  anchor-name: --iris-floating;
+  anchor-scope: --iris-floating;
+  --vscode-peekViewEditorStickyScroll-background: transparent;
+  --vscode-peekViewEditorStickyScrollGutter-background: transparent;
+
+  & .sticky-widget :is(.sticky-widget-line-numbers, .sticky-widget-lines-scrollable, .sticky-line-number, .sticky-line-content),
+  & .notebook-sticky-scroll-container,
+  & .terminal-sticky-scroll {
+    clip-path: inset(0);
+
+    &::before {
+      content: "";
+      position: fixed;
+      position-anchor: --iris-floating;
+      inset: anchor(inside);
+      z-index: -1;
+      pointer-events: none;
+      background-image: var(--iris-floating-background);
+      background-size: 100% 100%;
+    }
+  }
+
+  & .sticky-line-content:hover::before {
+    background-image: var(--iris-sticky-hover), var(--iris-floating-background);
+  }
 }
 
 /* Mix the solid widget color back in, retaining 72% of the gradient. */

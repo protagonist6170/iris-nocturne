@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-import theme_source
+from generator.source import load_dark_theme
 from renderers import textmate
 
 FIXTURES = Path(__file__).with_name("fixtures")
@@ -43,7 +43,7 @@ def colored_lines(output):
 @unittest.skipUnless(shutil.which("bat"), "bat is not installed")
 class TextMateIntegrationTest(unittest.TestCase):
     def test_real_grammars_preserve_symbol_and_structure_categories(self):
-        palette, rules = theme_source.load_dark_theme()
+        palette, rules = load_dark_theme()
         cases = [
             ("python", 'def build(param=factory(key="text")):\n'
              '    return np.asarray(param, dtype=int), len(param), 2\n', [

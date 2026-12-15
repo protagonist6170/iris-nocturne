@@ -2,11 +2,11 @@
 
 import plistlib
 
-import theme_source
+from generator.source import TokenRule
 
 
 def textmate_theme(
-    colors: dict[str, str], rules: list[theme_source.TokenRule]
+    colors: dict[str, str], rules: list[TokenRule]
 ) -> bytes:
     """Serialize shared syntax rules with the TextMate default colors."""
     defaults = {

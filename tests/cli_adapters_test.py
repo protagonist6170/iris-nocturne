@@ -12,7 +12,8 @@ import unittest
 from unittest import mock
 
 import build
-import theme_source
+from generator import source
+from generator.exports import generate
 
 
 def terminal_rgb(color: str) -> str:
@@ -23,7 +24,7 @@ def terminal_rgb(color: str) -> str:
 @unittest.skipUnless(shutil.which("delta"), "delta required")
 class DeltaBlameTest(unittest.TestCase):
     def test_blame_colors_cover_metadata_and_code(self):
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        colors = source.load_dark_theme()[0]["colors"]
         fixture = (
             "a1111111 (Alex 2025-01-01 12:00:00 +0000 1) first\n"
             "b2222222 (Sam  2025-01-02 12:00:00 +0000 2) second\n"
@@ -33,7 +34,7 @@ class DeltaBlameTest(unittest.TestCase):
             home = pathlib.Path(directory)
             config = home / ".gitconfig"
             config.write_bytes(
-                build.generate()[".config/git/themes/iris-nocturne.gitconfig"]
+                generate()[".config/git/themes/iris-nocturne.gitconfig"]
                 + b"\n[delta]\n  features = iris-nocturne\n"
             )
             env = os.environ | {
@@ -78,8 +79,8 @@ class FileThemeTest(unittest.TestCase):
     def test_file_states_override_suffix_colors_and_icons_use_shared_glyphs(
         self,
     ):
-        outputs = build.generate()
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        outputs = generate()
+        colors = source.load_dark_theme()[0]["colors"]
         with tempfile.TemporaryDirectory() as directory:
             home = pathlib.Path(directory)
             for relative in (
@@ -178,11 +179,11 @@ class ExportValidationTest(unittest.TestCase):
     def test_invalid_icon_input_is_rejected_before_any_export_is_written(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            source = root / "source"
-            (source / "assets").mkdir(parents=True)
+            theme_dir = root / "theme"
+            (theme_dir / "icons").mkdir(parents=True)
             for name in ("palette.json", "textmate.json"):
-                shutil.copy2(theme_source.THEME_DIR / name, source / name)
-            (source / "assets/yazi-icons.toml").write_text(
+                shutil.copy2(source.THEME_DIR / name, theme_dir / name)
+            (theme_dir / "icons/base.toml").write_text(
                 'files = [{ name = "bad", text = "two glyphs", '
                 'fg = "#123456" }]\n'
                 "exts = []\n",
@@ -190,7 +191,7 @@ class ExportValidationTest(unittest.TestCase):
             )
             errors = io.StringIO()
             with (
-                mock.patch.object(theme_source, "THEME_DIR", source),
+                mock.patch.object(source, "THEME_DIR", theme_dir),
                 mock.patch(
                     "sys.argv", ["build.py", "--output-root", str(root / "output")]
                 ),
@@ -208,7 +209,7 @@ class FzfThemeTest(unittest.TestCase):
     def test_color_fragment_is_consumable_without_changing_existing_options(
         self,
     ):
-        data = build.generate()[".config/fzf/iris-nocturne.sh"]
+        data = generate()[".config/fzf/iris-nocturne.sh"]
         with tempfile.TemporaryDirectory() as directory:
             fragment = pathlib.Path(directory) / "fzf.sh"
             fragment.write_bytes(data)
@@ -246,8 +247,8 @@ class FzfThemeTest(unittest.TestCase):
 @unittest.skipUnless(shutil.which("zsh"), "zsh required")
 class ZshThemeTest(unittest.TestCase):
     def test_fragment_handles_missing_plugin_and_existing_theme_prefixes(self):
-        data = build.generate()[".config/zsh/themes/iris-nocturne.zsh"]
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        data = generate()[".config/zsh/themes/iris-nocturne.zsh"]
+        colors = source.load_dark_theme()[0]["colors"]
         with tempfile.TemporaryDirectory() as directory:
             fragment = pathlib.Path(directory) / "theme.zsh"
             fragment.write_bytes(data)

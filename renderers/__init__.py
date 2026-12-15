@@ -1,1 +1,1 @@
-"""Pure renderers for native application themes and shared formats."""
+"""Render native application themes and shared formats."""

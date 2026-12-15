@@ -7,9 +7,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-import theme_source
-
-ROOT = Path(__file__).resolve().parents[1]
+from generator import source
 
 
 class ThemeSourceTest(unittest.TestCase):
@@ -32,27 +30,27 @@ class ThemeSourceTest(unittest.TestCase):
         for tokens in invalid:
             with self.subTest(tokens=tokens):
                 with self.assertRaises(ValueError):
-                    theme_source.resolve_token_rules(
+                    source.resolve_token_rules(
                         {"keyword": "#123456"}, tokens
                     )
 
     def test_shared_loader_keeps_rgb_and_ansi_validation(self):
-        palette, _ = theme_source.load_dark_theme()
+        palette, _ = source.load_dark_theme()
         invalid = [
             palette | {"ansi": palette["ansi"][:-1]},
             palette | {"colors": palette["colors"] | {"keyword": "bad"}},
         ]
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory)
-            shutil.copy2(ROOT / "textmate.json", source / "textmate.json")
-            with mock.patch.object(theme_source, "THEME_DIR", source):
+            theme_dir = Path(directory)
+            shutil.copy2(source.THEME_DIR / "textmate.json", theme_dir)
+            with mock.patch.object(source, "THEME_DIR", theme_dir):
                 for sample in invalid:
                     with self.subTest(palette=sample):
-                        (source / "palette.json").write_text(
+                        (theme_dir / "palette.json").write_text(
                             json.dumps(sample), encoding="utf-8"
                         )
                         with self.assertRaisesRegex(ValueError, "RGB.*16 ANSI"):
-                            theme_source.load_dark_theme()
+                            source.load_dark_theme()
 
 
 if __name__ == "__main__":

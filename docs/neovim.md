@@ -1,71 +1,31 @@
-# Integration examples
+# Neovim
 
-[README](../README.md) · [Application setup](applications.md) · [Validation](validation.md)
+[Documentation](README.md) · [Syntax roles](syntax.md#neovim-integration) · [Snacks lazygit](lazygit.md#neovim-and-snacks)
 
-These examples show how to fit the generated resources into your configuration.
-Adapt paths and module names to your layout.
+## Install the palette
 
-## Export into a configuration workflow
+Copy `.config/nvim/lua/iris_nocturne/palette.lua` from the
+[export](export.md#build-the-theme) to `lua/iris_nocturne/palette.lua` under
+your Neovim configuration directory. Load it with `require("iris_nocturne.palette")`.
+It supplies shared semantic and ANSI colors plus terminal UI roles. Use
+`editor_selection` for Visual mode, `editor_completion_selection` for completion
+rows, `terminal_raised` for other selections on the main canvas, `terminal_selection` on
+message surfaces, and `terminal_float_selection` on floating menus. Each fill
+combines the VS Code selection tint with its own opaque base.
 
-A repository with a `home/` mirror can use the export paths directly:
+| Base | Base color | Selected color |
+|---|---|---|
+| `background` | `#2C255B` | `#413E7A` |
+| `terminal_surface` | `#36325D` | `#49487B` |
+| `terminal_float` | `#3B3664` | `#4D4C81` |
 
-```text
-config-repository/
-└── home/
-    ├── .codex/themes/iris-nocturne.tmTheme
-    ├── .claude/themes/iris-nocturne.json
-    └── .config/
-        ├── ghostty/themes/iris-nocturne
-        ├── nvim/lua/iris_nocturne/palette.lua
-        ├── yazi/flavors/iris-nocturne.yazi/
-        ├── lazygit/themes/iris-nocturne.yml
-        ├── fzf/iris-nocturne.sh
-        ├── ls-colors/iris-nocturne.sh
-        └── zsh/themes/iris-nocturne.zsh
-```
+Only the palette is generated. Your local colorscheme supplies highlight groups,
+plugin mappings, semantic tokens, queries, loading and transparency.
 
-The tree shows a subset of the [exports](../README.md#supported-applications).
-Deploy them with copies, symlinks, or a tool such as Stow. The four `vscode/`
-delivery files sit alongside these home-relative directories in the export;
-keep them out of the home mirror and install the VSIX separately.
+## Module layout
 
-To review a merge before installation, read the mirror as input and write to a
-separate export directory:
-
-```sh
-theme_project=/path/to/iris-nocturne
-config_mirror=/path/to/config-repository/home
-theme_export=/path/to/theme-export
-python3 -B "$theme_project/build.py" \
-  --source-root "$config_mirror" --output-root "$theme_export"
-python3 -B "$theme_project/build.py" \
-  --source-root "$config_mirror" --output-root "$theme_export" --check
-```
-
-`config_mirror` must exist. Any Starship and Herdr files in it need
-[managed block markers](applications.md#merging-configuration-blocks). Review the
-separate export before installing it. Writing directly into a mirror linked to
-your active configuration makes changes immediately visible to applications.
-
-After reviewing the export, copy only the configuration directories into the
-mirror, preserving unrelated files:
-
-```sh
-rsync -a "$theme_export/.config/" "$config_mirror/.config/"
-rsync -a "$theme_export/.codex/" "$config_mirror/.codex/"
-rsync -a "$theme_export/.claude/" "$config_mirror/.claude/"
-```
-
-On migration from the earlier layout, update shell references to
-`fzf/iris-nocturne.sh` and `ls-colors/iris-nocturne.sh` before removing their old
-files and links. Remove the former `.config/iris-nocturne` directory only after
-checking it contains no personal files; generation does not delete stale outputs.
-
-## Neovim
-
-The generated `palette.lua` is the input to a local theme implementation. A
-complete integration can use the following structure, relative to the Neovim
-configuration directory:
+A local integration can use these modules and queries relative to the Neovim
+configuration directory.
 
 | File | Responsibility |
 |---|---|
@@ -78,8 +38,6 @@ configuration directory:
 | `lua/plugins/themes.lua` | Plugin-manager entry points and fallback theme settings |
 | `lua/plugins/noice.lua`, `lualine.lua` | Command-line, confirmation-dialog, and statusline layout and transparency |
 
-Only `palette.lua` is generated. Supply the other modules and queries yourself.
-
 The examples and checks use `iris-nocturne` as the theme ID, `iris_nocturne` as
 the Lua namespace, `@iris_nocturne.*` for captures, and `IrisNocturne*` for
 dedicated highlight groups.
@@ -89,7 +47,7 @@ A plugin manager can call the local Lua loader directly while preserving
 optional. Load a fallback such as Catppuccin through its own loader, and reuse or
 clear autocommand groups when reloading to avoid duplicate callbacks.
 
-### Semantic roles and queries
+## Semantic roles and queries
 
 Use the [syntax roles](syntax.md) for Tree-sitter, LSP tokens, and completion
 icons. Functions and methods use `function_reference` (`#8F9FFF`), including
@@ -118,10 +76,8 @@ that you must supply.
 
 Neovim documents the [query extension modeline](https://neovim.io/doc/user/treesitter/#treesitter-query-modeline-extends)
 and the [`runtimepath` search order](https://neovim.io/doc/user/options/#'runtimepath').
-Once the integration is in place, run the [isolated Neovim checks](validation.md#neovim-integration)
-with a configuration copy and installed parser/query runtimes.
 
-### Transparency and fallback themes
+## Transparency and fallback themes
 
 Set transparency in local highlight and plugin configuration. Text areas,
 statuslines and Noice message splits can inherit the terminal background.
@@ -162,33 +118,8 @@ Shared UI mappings can keep layouts consistent with a fallback such as
 Catppuccin. Let each theme load its own highlights, and check both after
 switching or reloading.
 
-## Shell load order
+## Verify the integration
 
-For Zsh with fzf-tab, autosuggestions, and fast-syntax-highlighting:
-
-1. Source `ls-colors/iris-nocturne.sh` before completion initialization.
-2. Source `fzf/iris-nocturne.sh` before fzf initialization and append its color
-   argument to your existing options.
-3. After loading fzf-tab, append the same argument to its effective `fzf-flags`
-   context.
-4. After loading autosuggestions and syntax highlighting, source
-   `zsh/themes/iris-nocturne.zsh`.
-
-Paths are relative to `XDG_CONFIG_HOME`. See the [CLI adapter guide](cli-adapters.md)
-for snippets and option constraints.
-
-## Ghostty background
-
-Keep the static PNG alongside the Ghostty configuration, for example:
-
-```text
-home/.config/ghostty/
-├── config.ghostty
-├── themes/iris-nocturne
-└── backgrounds/iris-nocturne-dark.png
-```
-
-Copy `assets/backgrounds/iris-nocturne-dark.png` into `backgrounds/` and reference it
-relative to your Ghostty config. Adjust `config.ghostty` to your configuration
-filename. See the [background guide](../assets/ghostty/README.md) for settings,
-provenance, and restoration; the PNG is separate from the generated export.
+Run the [isolated Neovim checks](validation.md#neovim-integration) with a copy
+of your configuration and installed parser and query runtimes. The Python
+suite covers palette generation. The Lua check exercises your local mappings.

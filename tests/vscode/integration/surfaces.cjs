@@ -177,7 +177,7 @@ async function main() {
       host.style.cssText = 'position:fixed;left:-10000px;top:0;width:500px;pointer-events:none';
       // These inert fixtures exercise VS Code's installed CSS in the real
       // workbench cascade without signing in or starting microphone capture.
-      // Both references come from the native theme, outside the probe fixtures.
+      // Read the reference color outside the probe fixtures.
       const native = getComputedStyle(workbench);
       const nativeColor = (variable) => {
         const style = document.createElement('span').style;
@@ -186,7 +186,6 @@ async function main() {
         return style.color;
       };
       const floatingSurface = nativeColor('--vscode-welcomePage-tileBackground');
-      const stickyBackground = nativeColor('--vscode-editorStickyScroll-background');
       const clear = 'rgba(0, 0, 0, 0)';
       const selected = 'rgba(157, 169, 255, 0.19)';
       // Let Chromium normalize the alpha values in the same way as the theme.
@@ -204,8 +203,9 @@ async function main() {
         ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], floatingSurface, 'hint'],
         ['action-list', ['action-widget'], floatingSurface, 'list'],
         ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], floatingSurface, 'hint'],
-        ['notebook-sticky', ['part editor', 'notebookOverlay', 'notebook-sticky-scroll-container'], stickyBackground],
-        ['output-sticky', ['part panel', 'content', 'pane-body output-view', 'monaco-editor', 'sticky-widget'], stickyBackground],
+        ['diff-canvas', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard'], clear],
+        ['diff-header', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header'], clear],
+        ['diff-header-content', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header', 'header-content'], clear],
         ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], floatingSurface, 'panel'],
         ['onboarding-card', ['onboarding-a-card'], floatingSurface, 'panel'],
         ['peek', ['part editor', 'monaco-editor', 'peekview-widget'], floatingSurface, 'panel'],
@@ -258,6 +258,53 @@ async function main() {
           }
           return element;
         };
+        // VS Code pins a file header by translating it over the diff.
+        // Only the visible area should shrink. The code must stay in place.
+        const diff = fixture('part editor', 'monaco-component multiDiffEditor multiDiffEditor-compact multiDiffEditor-card',
+          'multiDiffEntry', 'editorParent', 'editorContainer', 'monaco-diff-editor');
+        const viewport = diff.parentElement;
+        const entry = diff.closest('.multiDiffEntry');
+        entry.style.cssText = 'position:absolute;top:0;width:460px;height:260px';
+        diff.style.cssText = 'position:relative;height:220px';
+        const header = document.createElement('div');
+        header.className = 'header';
+        header.style.height = '36px';
+        entry.prepend(header);
+        const before = diff.getBoundingClientRect();
+        header.classList.add('shadow');
+        header.style.transform = 'translateY(80px)';
+        const after = diff.getBoundingClientRect();
+        if (viewport.getBoundingClientRect().top !== header.getBoundingClientRect().bottom ||
+            getComputedStyle(viewport).overflowY !== 'clip' ||
+            ['top', 'left', 'width', 'height'].some(key => after[key] !== before[key])) {
+          throw new Error('Pinned file headers must clip the underlying diff without moving or resizing its code');
+        }
+        const columns = [
+          ['sticky-widget-line-numbers', 'sticky-line-number'],
+          ['sticky-widget-lines-scrollable', 'sticky-line-content'],
+        ];
+        // The nearest floating surface determines the gradient's size and origin.
+        const modal = ['monaco-modal-editor-block', 'part editor modal-editor-part'];
+        for (const surface of [modal, ['part editor', 'peekview-widget'], [...modal, 'peekview-widget']]) {
+          const peek = surface.at(-1) === 'peekview-widget';
+          for (const [column, row] of columns) {
+            const line = fixture(...surface, 'monaco-editor', peek ? 'sticky-widget peek' : 'sticky-widget', column, row);
+            const panel = line.closest('.modal-editor-part, .peekview-widget');
+            panel.style.cssText = 'position:relative;left:37px;top:61px;width:480px;height:320px';
+            const bounds = panel.getBoundingClientRect();
+            const backing = getComputedStyle(line, '::before');
+            if (backing.backgroundImage !== images.panel ||
+                ['left', 'top', 'width', 'height'].some(key => parseFloat(backing[key]) !== bounds[key])) {
+              throw new Error(`${row} must align its gradient with ${panel.className}`);
+            }
+          }
+        }
+        // xterm draws its own canvas before VS Code adds the hover overlay.
+        for (const role of ['terminalStickyScroll', 'terminalStickyScrollHover']) {
+          const style = document.createElement('span').style;
+          style.color = native.getPropertyValue(`--vscode-${role}-background`);
+          if (style.color !== clear) throw new Error(`${role} must leave the terminal canvas transparent`);
+        }
         const chrome = document.createElement('span').style;
         chrome.backgroundImage = native.getPropertyValue('--iris-chrome-gradient');
         const sidebar = document.createElement('span').style;
@@ -265,6 +312,19 @@ async function main() {
         if (!chrome.backgroundImage) throw new Error('Missing Iris title gradient');
         if (!sidebar.backgroundImage) throw new Error('Missing Iris sidebar gradient');
         for (const region of ['sidebar', 'auxiliarybar', 'panel', 'editor']) {
+          const widget = ['monaco-editor', 'sticky-widget'];
+          if (region !== 'editor') widget.unshift('content', 'pane-body output-view');
+          const pinned = [['terminal-sticky-scroll'], widget, ...columns.map(c => [...widget, ...c])];
+          if (region === 'editor') pinned.push(['notebookOverlay', 'notebook-sticky-scroll-container']);
+          for (const classes of pinned) {
+            const header = fixture(`part ${region}`, ...classes);
+            const style = getComputedStyle(header);
+            const base = region === 'editor' ? native : getComputedStyle(header.closest('.part'));
+            if (style.backgroundImage === 'none' || !base.backgroundImage.startsWith(style.backgroundImage) ||
+                style.backgroundAttachment !== 'fixed' || style.backgroundSize.split(' ')[1] !== `${innerHeight}px`) {
+              throw new Error(`${region} ${classes.at(-1)} must follow its region's viewport gradient`);
+            }
+          }
           const element = region === 'editor'
             ? fixture('part editor', 'editor-group-container', 'title', 'single-tab title-label').parentElement
             : fixture(`part ${region}`, 'title');

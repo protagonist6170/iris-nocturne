@@ -5,7 +5,7 @@ and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.14** includes the theme, iris icon, embedded background, background
+**Version 0.1.18** includes the theme, iris icon, embedded background, background
 manager, settings example, this guide, and the MIT license. Share only
 `iris-nocturne.vsix`: no source checkout, build tools, image download, or separate
 CSS loader is needed.
@@ -65,12 +65,13 @@ records instead of applying a backup to a different document. Existing settings
 drafts must be saved or undone before a new review can be prepared.
 
 Iris locates its own background, records the managed settings, backs up the
-workbench, and merges the five transparent canvas overrides and custom title-bar
+workbench, and merges the transparent canvas overrides and custom title-bar
 setting into the review drafts. Unrelated top-level settings and comments stay
 in place; the edited color object is merged with its existing values. No CSS URL
 or manual CSP editing is needed.
 
-The five canvas overrides are `terminal.background`, `minimap.background`,
+The canvas overrides are `terminal.background`, `terminalStickyScroll.background`,
+`terminalStickyScrollHover.background`, `minimap.background`,
 `editorGutter.background`, `notebook.cellEditorBackground`, and
 `notebook.outputContainerBackgroundColor`, scoped to `[Iris Nocturne]` inside
 `workbench.colorCustomizations`. The packaged `background/settings.example.json`
@@ -181,6 +182,8 @@ and backs up the current version; it never restores an older workbench over a
 newer application. Internal UI selectors can change, so recheck the visual
 result after updates. If the gradient is enabled, run Reapply Background after
 installing a VSIX with updated Iris assets.
+When upgrading from 0.1.15 or earlier, review and save the two Terminal Sticky Scroll
+colors if prompted, then run **Reapply Background** again and reload the window.
 
 Original workbench bytes, application identity, expected hashes, settings, and
 recovery records live in Iris’s machine-local extension storage, outside the
@@ -286,6 +289,12 @@ notification center retain 72% of the gradient. Workbench tooltips, Find,
 Rename, and notification toasts retain 50%.
 Native macOS menus and dialogs keep their system appearance.
 
+Pinned code and line numbers follow their editor's gradient, including in
+Peek and floating editors. Notebook headings, Output scopes, and terminal
+commands follow the surrounding background as you scroll. Multi-file diffs
+share the editor gradient across files and pinned headers. Older VS Code builds
+without scoped CSS anchors keep the solid diff background.
+
 Extension updates have an inset notice. In gradient mode, the Preview badge in
 extension details uses the current Find match fill, and hovered and selected
 extensions both use Explorer's hover tint. Input fields and dropdowns share
@@ -317,15 +326,16 @@ Only the VSIX needs to be distributed.
 
 The native theme reuses shared TextMate rules, semantic categories, and all
 16 terminal ANSI colors. The extension icon is a 256 by 256 PNG. Its editable
-source is `assets/vscode/icon.svg`. Builds use Python's standard library; the
-background manager uses VS Code and Node built-ins, with no runtime package
-dependencies. Local validation fixtures are excluded from the VSIX.
+source in the checkout is `renderers/vscode/extension/icon.svg`. Builds use
+Python's standard library. The background manager uses VS Code and Node built-ins,
+with no runtime package dependencies. Local validation fixtures are excluded
+from the VSIX.
 
-`assets/vscode/managed-appearance.json` defines the six managed appearance fields
-in native settings format. The runtime and generator read this same definition;
-the VSIX bundles it under `background/`, and the exported settings example adds
-the manually selected theme as a reference. Conditional restoration and legacy
-migration rules remain in the background manager.
+`renderers/vscode/extension/managed-appearance.json` defines the managed
+appearance fields in native settings format. The runtime and generator read
+the same definition. The VSIX bundles it under `background/`, and the exported
+settings example adds the manually selected theme as a reference. Conditional
+restoration and legacy migration rules remain in the background manager.
 
 ## References
 

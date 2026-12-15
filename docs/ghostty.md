@@ -1,13 +1,42 @@
-# Neon Noir gradient background
+# Ghostty
 
-[iris-nocturne-dark.png](../backgrounds/iris-nocturne-dark.png) is a static
-rendering of Xcode 27's Neon Noir dark background. Ghostty loads the PNG from
-disk, and the VS Code build embeds the same image in its stylesheet.
+[Documentation](README.md) · [Build the theme](export.md#build-the-theme) · [Restore settings](#restore-previous-settings)
 
-## Use in Ghostty
+## Install the theme
 
-Save your current background and opacity settings. Create a `backgrounds/`
-directory beside your Ghostty config, copy the PNG into it, then add:
+Install `.config/ghostty/themes/iris-nocturne` under `themes/` in the Ghostty
+configuration directory. Select Iris in your Ghostty config.
+
+```ini
+theme = iris-nocturne
+```
+
+The theme defines background, foreground, cursor, selection, split dividers,
+search matches, and 16 ANSI colors. Current matches use `#6A6196` and other
+matches use `#4B3E7C`. Keep font, window, keybinding, and opacity settings in
+your Ghostty config.
+
+The optional background uses explicit overrides that remain active when
+you change themes. A configuration mirror with both resources looks like this.
+Use your own configuration filename in place of `config.ghostty`.
+
+```text
+home/.config/ghostty/
+├── config.ghostty
+├── themes/iris-nocturne
+└── backgrounds/iris-nocturne-dark.png
+```
+
+## Enable the gradient
+
+[iris-nocturne-dark.png](../assets/backgrounds/iris-nocturne-dark.png) is a
+static rendering of Xcode 27's Neon Noir dark background. Ghostty loads the PNG
+from disk, and the VS Code build embeds the same image in its stylesheet.
+
+The PNG is separate from the generated export. Save your current background
+and opacity settings. Create a `backgrounds/` directory beside your Ghostty
+config. Copy `assets/backgrounds/iris-nocturne-dark.png` from the source
+checkout into that directory. Add the following settings to your Ghostty config.
 
 ```ini
 background = #2C2457
@@ -26,9 +55,6 @@ appearance depends on your Ghostty configuration.
 Reload Ghostty's configuration. Existing sessions may cache queried colors, so
 check a new terminal and restart the application being inspected if necessary.
 Each split draws its own gradient.
-
-See the [configuration layout example](../../docs/examples.md#ghostty-background)
-for a configuration mirror.
 
 ## Restore previous settings
 

@@ -1,9 +1,10 @@
 """Render lsd metadata and glyph themes without changing application options."""
 
 import json
+from pathlib import Path
 import tomllib
 
-import theme_source
+from generator.source import FileIcon, icons_by_basename, is_icon_glyph
 
 
 def color_theme(colors: dict[str, str]) -> str:
@@ -65,7 +66,7 @@ def color_theme(colors: dict[str, str]) -> str:
 
 def _load_base_icons() -> dict[str, dict[str, str]]:
     icons = tomllib.loads(
-        (theme_source.THEME_DIR / "assets/lsd-icons.toml").read_text(encoding="utf-8")
+        Path(__file__).with_name("lsd-icons.toml").read_text(encoding="utf-8")
     )
     if set(icons) != {"name", "extension"}:
         raise ValueError(
@@ -79,7 +80,7 @@ def _load_base_icons() -> dict[str, dict[str, str]]:
                 not isinstance(key, str)
                 or not key
                 or not key.isprintable()
-                or not theme_source.is_icon_glyph(glyph)
+                or not is_icon_glyph(glyph)
             ):
                 raise ValueError(
                     "lsd icons require string keys and single glyphs"
@@ -87,12 +88,12 @@ def _load_base_icons() -> dict[str, dict[str, str]]:
     return icons
 
 
-def icon_theme(file_icons: dict[str, list[theme_source.FileIcon]]) -> str:
+def icon_theme(file_icons: dict[str, list[FileIcon]]) -> str:
     """Overlay shared glyphs on lsd's pinned names and extensions."""
     icons = _load_base_icons()
     icons["name"].update(
         (name, icon["text"])
-        for name, icon in theme_source.icons_by_basename(file_icons).items()
+        for name, icon in icons_by_basename(file_icons).items()
     )
     icons["extension"].update(
         (icon["name"], icon["text"]) for icon in file_icons["exts"]

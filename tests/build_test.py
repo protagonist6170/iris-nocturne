@@ -1,4 +1,4 @@
-"""Checks for preserving managed application configuration."""
+"""Check the build command, cross-application exports and configuration preservation."""
 
 import json
 import plistlib
@@ -11,16 +11,42 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import build
-import theme_source
+from generator import PROJECT_ROOT, source
+from generator.exports import generate
+from generator.managed_blocks import BEGIN, END
 
 
 class BuildTest(unittest.TestCase):
+    def test_build_from_another_directory_uses_the_requested_config_mirror(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "mirror/.config/starship.toml"
+            config.parent.mkdir(parents=True)
+            original = f'format = "custom"\n{BEGIN}\n{END}\n'.encode()
+            config.write_bytes(original)
+            command = [
+                sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
+                "--source-root", "mirror", "--output-root", "exports",
+            ]
+            subprocess.run(command, cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                command + ["--check"], cwd=root, check=True, capture_output=True
+            )
+
+            self.assertEqual(config.read_bytes(), original)
+            output = root / "exports"
+            self.assertTrue((output / "vscode/iris-nocturne.vsix").is_file())
+            starship = tomllib.loads(
+                (output / ".config/starship.toml").read_text(encoding="utf-8")
+            )
+            self.assertEqual(starship["format"], "custom")
+            self.assertIn("iris-nocturne", starship["palettes"])
+
     def test_dotfiles_target_checks_only_home_exports_without_writing(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             command = [
-                sys.executable, "-B", str(theme_source.THEME_DIR / "build.py"),
+                sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
                 "--output-root", directory, "--target", "dotfiles",
             ]
             subprocess.run(command, check=True, capture_output=True)
@@ -48,21 +74,16 @@ class BuildTest(unittest.TestCase):
 
     def test_terminal_ui_roles_affect_only_consuming_exports(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory)
-            for name in ("palette.json", "textmate.json", "LICENSE"):
-                shutil.copyfile(theme_source.THEME_DIR / name, source / name)
-            for name in ("assets", "docs"):
-                shutil.copytree(theme_source.THEME_DIR / name, source / name)
-
-            with mock.patch.object(theme_source, "THEME_DIR", source):
-                original = build.generate()
-                palette_path = source / "palette.json"
+            theme_dir = shutil.copytree(source.THEME_DIR, Path(directory) / "theme")
+            with mock.patch.object(source, "THEME_DIR", theme_dir):
+                original = generate()
+                palette_path = theme_dir / "palette.json"
                 palette = json.loads(palette_path.read_text(encoding="utf-8"))
                 for role in palette["colors"]:
                     if role.startswith("terminal_"):
                         palette["colors"][role] = "#123456"
                 palette_path.write_text(json.dumps(palette), encoding="utf-8")
-                updated = build.generate()
+                updated = generate()
         for name in (
             ".config/bat/themes/iris-nocturne.tmTheme",
             ".config/ghostty/themes/iris-nocturne",
@@ -82,7 +103,7 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual(original[name], updated[name])
 
     def test_terminal_fills_follow_workbench_layers(self):
-        outputs = build.generate()
+        outputs = generate()
         workbench = json.loads(outputs["vscode/iris-nocturne-color-theme.json"])
         vs = workbench["colors"]
 
@@ -105,7 +126,7 @@ class BuildTest(unittest.TestCase):
         # Terminal search and diff emphasis stay quieter than editor overlays.
         self.assertEqual(ghostty["search-selected-background"], "#6A6196")
         self.assertEqual(ghostty["search-background"], "#4B3E7C")
-        palette = theme_source.load_dark_theme()[0]["colors"]
+        palette = source.load_dark_theme()[0]["colors"]
         for role, key in {
             "editor_selection": "editor.selectionBackground",
             "editor_find_match": "editor.findMatchHighlightBackground",
@@ -153,17 +174,17 @@ class BuildTest(unittest.TestCase):
 
     def test_generation_preserves_source_configuration(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory)
-            config = source / ".config/starship.toml"
+            home = Path(directory)
+            config = home / ".config/starship.toml"
             config.parent.mkdir()
-            prefix = f'palette = "previous"\n{build.BEGIN}\r\n'.encode()
+            prefix = f'palette = "previous"\n{BEGIN}\r\n'.encode()
             suffix = (
-                f"{build.END}\r\n# my prompt\n"
+                f"{END}\r\n# my prompt\n"
                 '[character]\r\nsuccess_symbol = "keep"'
             ).encode()
             original = prefix + suffix
             config.write_bytes(original)
-            outputs = build.generate(source)
+            outputs = generate(home)
             self.assertEqual(config.read_bytes(), original)
             starship = outputs[".config/starship.toml"]
             self.assertTrue(starship.startswith(prefix))
@@ -172,7 +193,7 @@ class BuildTest(unittest.TestCase):
             self.assertNotIn(b"\n", body.replace(b"\r\n", b""))
             config.write_bytes(starship)
             self.assertEqual(
-                build.generate(source)[".config/starship.toml"], starship
+                generate(home)[".config/starship.toml"], starship
             )
 
     def test_export_rejects_markers_that_move_a_following_setting(self):
@@ -188,13 +209,13 @@ class BuildTest(unittest.TestCase):
                 config = root / "source" / relative
                 config.parent.mkdir(parents=True)
                 original = (
-                    f"{before}{build.BEGIN}\n{build.END}\n\n# keep\n{after}\n"
+                    f"{before}{BEGIN}\n{END}\n\n# keep\n{after}\n"
                 )
                 config.write_text(original, encoding="utf-8")
                 output = root / "output"
                 command = [
                     sys.executable, "-B",
-                    str(theme_source.THEME_DIR / "build.py"),
+                    str(PROJECT_ROOT / "build.py"),
                     "--source-root", str(root / "source"),
                     "--output-root", str(output),
                 ]
@@ -208,24 +229,8 @@ class BuildTest(unittest.TestCase):
                     self.assertFalse(output.exists())
                 self.assertEqual(config.read_text(encoding="utf-8"), original)
 
-    def test_keys_can_follow_a_block_if_their_table_is_preserved(self):
-        for header, table in (
-            ('[theme."custom"]', "custom"),
-            ("# [theme.custom]", None),
-        ):
-            with self.subTest(header=header):
-                config = (
-                    f"[theme]\n{build.BEGIN}\n{header}\n{build.END}\nextra = 1\n"
-                )
-                result = build.replace_block(
-                    config, '[theme.custom]\naccent = "blue"\n',
-                    preserve_disabled=True,
-                )
-                theme = tomllib.loads(result)["theme"]
-                self.assertEqual((theme[table] if table else theme)["extra"], 1)
-
     def test_exports_share_syntax_and_have_valid_formats(self):
-        outputs = build.generate()
+        outputs = generate()
         self.assertTrue(
             {
                 "vscode/iris-nocturne.vsix",
@@ -246,10 +251,10 @@ class BuildTest(unittest.TestCase):
                     tomllib.loads(data.decode("utf-8"))
 
     def test_representative_exports_use_palette_roles(self):
-        outputs = build.generate()
+        outputs = generate()
         starship = outputs[".config/starship.toml"].decode("utf-8")
         starship_colors = tomllib.loads(starship)["palettes"]["iris-nocturne"]
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        colors = source.load_dark_theme()[0]["colors"]
         neovim_palette = outputs[
             ".config/nvim/lua/iris_nocturne/palette.lua"
         ].decode("utf-8")
@@ -290,42 +295,6 @@ class BuildTest(unittest.TestCase):
             "teal": "hint",
         }.items():
             self.assertEqual(starship_colors[field], colors[role])
-
-    def test_herdr_disabled_block_preserves_comments_and_rejects_mixed_state(
-        self,
-    ):
-        block = '[theme.custom]\ntext = "#123456"\n'
-        prefix = f'title = "keep"\n{build.BEGIN}\n'
-        suffix = f'{build.END}\n[other]\nvalue = "keep"\n'
-        for header in (
-            "# [theme.custom]",
-            "# [theme.custom] # disabled temporarily",
-            "  #\t[theme.custom]\t# 停用说明",
-        ):
-            with self.subTest(header=header):
-                source = prefix + header + '\n# text = "#ffffff"\n' + suffix
-                result = build.replace_block(
-                    source, block, preserve_disabled=True
-                )
-                self.assertEqual(
-                    result,
-                    prefix + '# [theme.custom]\n# text = "#123456"\n' + suffix,
-                )
-                self.assertNotIn("theme", tomllib.loads(result))
-                with self.assertRaisesRegex(ValueError, "fully commented"):
-                    build.replace_block(
-                        prefix + header + '\ntext = "#ffffff"\n' + suffix,
-                        block,
-                        preserve_disabled=True,
-                    )
-        active = build.replace_block(
-            prefix + '[theme.custom] # enabled\ntext = "#ffffff"\n' + suffix,
-            block,
-            preserve_disabled=True,
-        )
-        self.assertEqual(
-            tomllib.loads(active)["theme"]["custom"]["text"], "#123456"
-        )
 
 
 if __name__ == "__main__":

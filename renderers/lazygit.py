@@ -4,16 +4,14 @@ import json
 import pathlib
 import tomllib
 
-import theme_source
+from generator.source import FileIcon, icons_by_basename
+
+FILENAMES_PATH = pathlib.Path(__file__).with_name("lazygit-filenames.toml")
 
 
 def _load_filename_spellings() -> list[str]:
     """Load explicit native and common filename spellings for lazygit."""
-    source = tomllib.loads(
-        (theme_source.THEME_DIR / "assets/lazygit-filenames.toml").read_text(
-            encoding="utf-8"
-        )
-    )
+    source = tomllib.loads(FILENAMES_PATH.read_text(encoding="utf-8"))
     names = source.get("filenames")
     if (
         set(source) != {"filenames"}
@@ -33,17 +31,17 @@ def _load_filename_spellings() -> list[str]:
 
 
 def custom_icons(
-    file_icons: dict[str, list[theme_source.FileIcon]],
+    file_icons: dict[str, list[FileIcon]],
     filename_spellings: list[str],
 ) -> dict[str, dict[str, dict[str, str]]]:
     """Map shared icons to lazygit's exact basenames and dotted extensions."""
 
-    def native_icon(icon: theme_source.FileIcon) -> dict[str, str]:
+    def native_icon(icon: FileIcon) -> dict[str, str]:
         return {"icon": icon["text"], "color": icon["fg"]}
 
     filenames = {
         name: native_icon(icon)
-        for name, icon in theme_source.icons_by_basename(file_icons).items()
+        for name, icon in icons_by_basename(file_icons).items()
     }
     extensions = {
         "." + icon["name"]: native_icon(icon) for icon in file_icons["exts"]
@@ -59,7 +57,7 @@ def custom_icons(
 
 def lazygit_theme(
     colors: dict[str, str],
-    file_icons: dict[str, list[theme_source.FileIcon]],
+    file_icons: dict[str, list[FileIcon]],
 ) -> str:
     """Build the terminal palette without changing Git or editor settings.
 

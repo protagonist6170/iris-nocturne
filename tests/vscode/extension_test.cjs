@@ -7,12 +7,12 @@ const path = require('node:path');
 const os = require('node:os');
 const vm = require('node:vm');
 const {createRequire} = require('node:module');
-const {Background, hash} = require('../renderers/vscode/extension/background');
-const {failRenames} = require('./helpers/filesystem.cjs');
-const appearance = require('../renderers/vscode/extension/managed-appearance.json');
+const {Background, hash} = require('../../renderers/vscode/extension/background');
+const {failRenames} = require('./filesystem.cjs');
+const appearance = require('../../renderers/vscode/extension/managed-appearance.json');
 
 const BASE = '<html><head><meta http-equiv="Content-Security-Policy" content="style-src self unsafe-inline"/></head><body>original</body></html>';
-const ENTRY = path.resolve(__dirname, '../renderers/vscode/extension/extension.js');
+const ENTRY = path.resolve(__dirname, '../../renderers/vscode/extension/extension.js');
 function deferred() {
   let resolve;
   const promise = new Promise((done) => { resolve = done; });
@@ -823,7 +823,7 @@ test('zero-delta Disable retains backups when skipped fields change after planni
   const iris = f.document.disk;
   const state = await fs.readFile(f.background.stateFile, 'utf8');
   const html = await fs.readFile(f.workbench, 'utf8');
-  // All six saved user values differ from Iris, so this plan has no changes.
+  // All saved user values differ from Iris, so this plan has no changes.
   f.setSavedSetting('window.titleBarStyle', 'native');
   f.setSavedSetting('workbench.colorCustomizations', {'[Iris Nocturne]': {'terminal.background': '#abcdef'}});
   const gate = pauseFileIO(t, 'rename', f.background.journalFile);

@@ -20,8 +20,9 @@ if os.name == "posix":
     import termios
 
 import build
+from generator.exports import generate
+from generator.source import load_dark_theme, load_file_icons
 from renderers import lazygit
-import theme_source
 
 THEME_PATH = ".config/lazygit/themes/iris-nocturne.yml"
 SNACKS_PATH = Path(os.environ.get(
@@ -38,8 +39,8 @@ def terminal_rgb(color: str) -> bytes:
 
 class LazygitThemeTest(unittest.TestCase):
     def test_selected_palette(self):
-        output = build.generate()[THEME_PATH].decode()
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        output = generate()[THEME_PATH].decode()
+        colors = load_dark_theme()[0]["colors"]
         self.assertIn(
             f'activeBorderColor: ["{colors["accent"]}", "bold"]', output
         )
@@ -61,9 +62,9 @@ class LazygitThemeTest(unittest.TestCase):
         self.assertNotIn("**/", output)
 
     def test_shared_glyphs_and_colors_reach_lazygit(self):
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        colors = load_dark_theme()[0]["colors"]
         icons = lazygit.custom_icons(
-            theme_source.load_file_icons(colors), ["README.md", "Cargo.toml"]
+            load_file_icons(colors), ["README.md", "Cargo.toml"]
         )
         for name, glyph, role in (
             ("README.md", "\ueaa4", "warning"),
@@ -95,20 +96,14 @@ class LazygitThemeTest(unittest.TestCase):
     def test_invalid_spellings_fail_before_writing(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "assets").mkdir()
-            spellings = root / "assets/lazygit-filenames.toml"
+            spellings = root / "lazygit-filenames.toml"
             output_root = root / "output"
-            for name in (
-                "palette.json", "textmate.json", "assets/yazi-icons.toml",
-                "assets/purpose-icons.toml", "assets/lsd-icons.toml",
-            ):
-                shutil.copy2(theme_source.THEME_DIR / name, root / name)
             for value in (["same", "same"], ["nested/name"], [".."], [1]):
                 spellings.write_text("filenames = " + json.dumps(value))
                 errors = io.StringIO()
                 with (
                     self.subTest(value=value),
-                    mock.patch.object(theme_source, "THEME_DIR", root),
+                    mock.patch.object(lazygit, "FILENAMES_PATH", spellings),
                     mock.patch("sys.argv", ["build.py", "--output-root", str(output_root)]),
                     redirect_stderr(errors),
                 ):
@@ -158,7 +153,7 @@ class LazygitIntegrationTest(unittest.TestCase):
                 cwd=repo, env=env, check=True,
             )
             (repo / "README.md").write_text("updated\n", encoding="utf-8")
-            (root / "theme.yml").write_bytes(build.generate()[THEME_PATH])
+            (root / "theme.yml").write_bytes(generate()[THEME_PATH])
             (root / "base.yml").write_text(
                 "disableStartupPopups: true\n"
                 "gui:\n  language: en\n  colorScheme: dark\n"
@@ -168,7 +163,7 @@ class LazygitIntegrationTest(unittest.TestCase):
             )
             result = subprocess.run(
                 ["nvim", "--headless", "-u", "NONE", "-l",
-                 str(Path(__file__).with_name("lazygit_neovim_test.lua")),
+                 str(Path(__file__).with_name("neovim_test.lua")),
                  str(root), str(root / "snacks")],
                 cwd=root, env=env, capture_output=True, text=True, timeout=40,
             )
@@ -179,7 +174,7 @@ class LazygitIntegrationTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("bat") and shutil.which("delta"),
                          "bat and delta required for native diff rendering")
     def test_native_theme_icons_search_and_renderer_switch(self):
-        colors = theme_source.load_dark_theme()[0]["colors"]
+        colors = load_dark_theme()[0]["colors"]
         background_rgb16 = "/".join(
             f"{channel:02x}" * 2 for channel in bytes.fromhex(colors["background"][1:])
         )
@@ -219,7 +214,7 @@ class LazygitIntegrationTest(unittest.TestCase):
                 "hello updated world\n", encoding="utf-8"
             )
             (repo / "Cargo.toml").write_text("updated\n", encoding="utf-8")
-            outputs = build.generate()
+            outputs = generate()
             (root / "theme.yml").write_bytes(outputs[THEME_PATH])
             bat_source = root / "bat-source"
             (bat_source / "themes").mkdir(parents=True)

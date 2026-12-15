@@ -3,11 +3,11 @@
 
 import json
 
-import theme_source
+from generator.source import FileIcon
 
 
 def yazi_flavor(
-    colors: dict[str, str], icons: dict[str, list[theme_source.FileIcon]]
+    colors: dict[str, str], icons: dict[str, list[FileIcon]]
 ) -> str:
     """Build a local flavor for Yazi 26.9 and its TextMate code preview."""
     c = colors
@@ -148,9 +148,9 @@ def yazi_flavor(
         },
     }
     lines = [
-        "# Iris Nocturne dark flavor. Generated from palette.json.",
+        "# Iris Nocturne dark flavor. Generated from theme/palette.json.",
         "# Matchers: Catppuccin; base icons: Yazi 26.9.1 (MIT).",
-        "# Purpose icons: assets/purpose-icons.toml; glyphs require Nerd Font.",
+        "# Purpose icons: theme/icons/purposes.toml; glyphs require Nerd Font.",
         "#:schema https://yazi-rs.github.io/schemas/theme.json",
     ]
     for section, values in sections.items():
