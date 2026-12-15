@@ -1,0 +1,96 @@
+# BEGIN GENERATED iris-nocturne
+[palettes.iris-nocturne]
+# Shared semantic colors.
+background = "#2C255B"
+surface = "#23345F"
+raised = "#2D3D68"
+line = "#21325F"
+border = "#42517B"
+selection = "#404E7C"
+foreground = "#F4F2F9"
+muted = "#B1B6D0"
+comment = "#ADB4CE"
+subtle = "#929FC1"
+accent = "#9DA9FF"
+keyword = "#C9A1FE"
+type = "#9CBFFF"
+function = "#B3A9FF"
+member = "#8ACFF5"
+string = "#FF981F"
+number = "#7DD300"
+constant = "#D2B5FF"
+preprocessor = "#FF8F7D"
+error = "#FF7C96"
+warning = "#FFD18A"
+info = "#8ABFFF"
+hint = "#7EDBD0"
+added = "#91D6A2"
+changed = "#8ABFFF"
+deleted = "#FF7C96"
+diff_add = "#263D40"
+diff_change = "#263C61"
+diff_delete = "#443145"
+search = "#484466"
+diff_add_emphasis = "#324E47"
+diff_delete_emphasis = "#573B50"
+type_declaration = "#4DC5FD"
+type_reference = "#4DC5FD"
+member_declaration = "#299ED9"
+member_reference = "#299ED9"
+function_reference = "#8F9FFF"
+variable_reference = "#F4F2F9"
+field_reference = "#8ACFF5"
+parameter_reference = "#EBA0AC"
+namespace_reference = "#FFD18A"
+operator = "#7EDBD0"
+punctuation = "#B1B6D0"
+builtin_variable = "#FF7C96"
+builtin_type = "#C9A1FE"
+documentation = "#7EDBD0"
+decorator = "#FF8F7D"
+regexp = "#EBA0AC"
+
+# ANSI 0-15, shared with the terminal theme.
+black = "#202344"  # ansi[0]
+red = "#FF7C96"  # ansi[1]
+green = "#91D6A2"  # ansi[2]
+yellow = "#FFD18A"  # ansi[3]
+blue = "#8ABFFF"  # ansi[4]
+purple = "#C3A0FF"  # ansi[5]
+cyan = "#7EDBD0"  # ansi[6]
+white = "#CDD2EC"  # ansi[7]
+bright-black = "#6F789D"  # ansi[8]
+bright-red = "#FFA2B4"  # ansi[9]
+bright-green = "#B0EBBE"  # ansi[10]
+bright-yellow = "#FFE1B0"  # ansi[11]
+bright-blue = "#B0D3FF"  # ansi[12]
+bright-purple = "#D8BDFF"  # ansi[13]
+bright-cyan = "#A0EEE6"  # ansi[14]
+bright-white = "#F5F6FF"  # ansi[15]
+magenta = "#C3A0FF"  # ansi[5], alias of purple
+bright-magenta = "#D8BDFF"  # ansi[13], alias of bright-purple
+
+# Compatibility aliases for existing Catppuccin style strings.
+mauve = "#C9A1FE"  # keyword
+lavender = "#B3A9FF"  # function
+pink = "#D2B5FF"  # constant
+peach = "#FF981F"  # string
+rosewater = "#FF981F"  # string
+maroon = "#7DD300"  # number
+flamingo = "#7DD300"  # number
+teal = "#7EDBD0"  # hint
+sky = "#8ACFF5"  # member
+sapphire = "#9CBFFF"  # type
+base = "#2C255B"  # background
+crust = "#2C255B"  # background
+mantle = "#23345F"  # surface
+surface0 = "#2D3D68"  # raised
+surface1 = "#42517B"  # border
+surface2 = "#404E7C"  # selection
+overlay0 = "#929FC1"  # subtle
+overlay1 = "#ADB4CE"  # comment
+overlay2 = "#B1B6D0"  # muted
+subtext0 = "#ADB4CE"  # comment
+subtext1 = "#B1B6D0"  # muted
+text = "#F4F2F9"  # foreground
+# END GENERATED iris-nocturne

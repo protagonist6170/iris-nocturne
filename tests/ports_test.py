@@ -1,0 +1,76 @@
+"""A clean checkout should be usable without a private configuration tree."""
+
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+from generator import PROJECT_ROOT
+from generator.ports import generate_ports
+
+
+class PortsTest(unittest.TestCase):
+    def build(self, root, *args, ok=True):
+        result = subprocess.run(
+            [sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
+             "--target", "ports", "--output-root", str(root), *args],
+            capture_output=True, text=True, cwd=root.parent,
+        )
+        self.assertEqual(result.returncode == 0, ok, result.stderr)
+        return result
+
+    def test_isolated_generation_and_read_only_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "ports"
+            self.build(root)
+            readme = root / "ghostty/README.md"
+            readme.write_bytes(b"manual notes\n")
+            theme = root / "ghostty/themes/iris-nocturne"
+            self.assertIn(b"background = #", theme.read_bytes())
+            self.assertNotIn(b"font-family", theme.read_bytes())
+            self.assertNotIn(b"background-image", theme.read_bytes())
+            stamp = theme.stat().st_mtime_ns
+            self.build(root)
+            self.assertEqual(theme.stat().st_mtime_ns, stamp)
+            self.build(root, "--check")
+            theme.write_bytes(b"stale")
+            palette = root / "neovim/lua/iris_nocturne/palette.lua"
+            palette.unlink()
+            failed = self.build(root, "--check", ok=False)
+            self.assertIn("ghostty/themes/iris-nocturne", failed.stderr)
+            self.assertIn("palette.lua", failed.stderr)
+            self.assertFalse(palette.exists())
+            self.assertEqual(theme.read_bytes(), b"stale")
+            self.build(root)
+            self.assertEqual(readme.read_bytes(), b"manual notes\n")
+            stale = root / "ghostty/themes/old-name"
+            stale.write_bytes(b"obsolete")
+            self.assertIn("old-name", self.build(root, "--check", ok=False).stderr)
+            self.assertTrue(stale.exists())
+
+    def test_never_import_personal_settings_or_follow_output_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "ports"
+            self.build(root, "--source-root", directory, ok=False)
+            outside = Path(directory) / "personal"
+            outside.mkdir()
+            linked = Path(directory) / "linked"
+            linked.symlink_to(outside, target_is_directory=True)
+            self.build(linked, ok=False)
+            root.mkdir()
+            (root / "starship").symlink_to(outside, target_is_directory=True)
+            self.build(root, ok=False)
+            self.assertEqual(list(outside.iterdir()), [])
+            self.assertFalse((root / "ghostty").exists())
+
+    def test_public_snippets_only_contain_theme_tables(self):
+        ports = generate_ports()
+        for app, table, key in (
+            ("starship", "palettes", "iris-nocturne"), ("herdr", "theme", "custom")
+        ):
+            data = tomllib.loads(ports[f"{app}/iris-nocturne.toml"].decode())
+            self.assertEqual(list(data), [table])
+            self.assertEqual(list(data[table]), [key])
+        self.assertFalse(any(path.endswith(".vsix") for path in ports))

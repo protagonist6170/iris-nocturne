@@ -1,0 +1,28 @@
+# Iris Nocturne dark. Install the bat TextMate theme first.
+[delta "iris-nocturne"]
+    dark = true
+    syntax-theme = iris-nocturne
+    minus-style = "syntax #3A2C4E"
+    minus-emph-style = "bold syntax #4E364F"
+    plus-style = "syntax #28334B"
+    plus-emph-style = "bold syntax #2F4648"
+    minus-empty-line-marker-style = "normal #3A2C4E"
+    plus-empty-line-marker-style = "normal #28334B"
+    zero-style = "syntax"
+    line-numbers-minus-style = "#FF7C96"
+    line-numbers-plus-style = "#91D6A2"
+    line-numbers-zero-style = "#929FC1"
+    line-numbers-left-style = "#929FC1"
+    line-numbers-right-style = "#929FC1"
+    file-style = "bold #9CBFFF"
+    file-decoration-style = "underline #6E6A92"
+    hunk-header-style = "line-number syntax"
+    hunk-header-decoration-style = "box #6E6A92"
+    commit-style = "bold #C9A1FE"
+    commit-decoration-style = "none"
+    whitespace-error-style = "reverse #FF7C96"
+    grep-file-style = "#8ACFF5"
+    grep-line-number-style = "#929FC1"
+    grep-match-line-style = "syntax #382E67"
+    grep-match-word-style = "#F1E7FF #4B3E7C"
+    blame-palette = "#36325D #3C3C69 #453865"

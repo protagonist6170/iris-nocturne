@@ -6,9 +6,9 @@ const path = require('node:path');
 const os = require('node:os');
 const {isDeepStrictEqual: equal} = require('node:util');
 const {pathToFileURL} = require('node:url');
-const {Background, hash, value} = require('../../renderers/vscode/extension/background');
+const {Background, hash, value} = require('../../ports/vscode/extension/background');
 const {failRenames} = require('./filesystem.cjs');
-const appearance = require('../../renderers/vscode/extension/managed-appearance.json');
+const appearance = require('../../ports/vscode/extension/managed-appearance.json');
 const irisColorKeys = Object.keys(appearance['workbench.colorCustomizations']['[Iris Nocturne]']);
 
 const BASE = '<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src self; style-src self unsafe-inline"/></head><body>original</body></html>';

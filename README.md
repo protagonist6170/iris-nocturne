@@ -6,44 +6,41 @@ background is **`#2C255B`**.
 
 [Documentation](docs/README.md) · [Build and install](docs/export.md) · [Development](#development)
 
-## Build the theme
+## Install a theme
 
-Use **Python 3.11+** from the project root. The generator uses only the
-standard library.
+Choose an application below. Each directory contains its own instructions,
+including how to update or switch back. Text themes are ready to use from
+this checkout. No Python build, personal dotfiles or global installer is required.
 
-```sh
-python3 build.py --output-root dist
-python3 build.py --output-root dist --check
-```
+| Application | What to use |
+|---|---|
+| [Ghostty](ports/ghostty/) | Native color file and instructions for the existing [gradient](ports/ghostty/#enable-the-gradient) |
+| [Neovim](ports/neovim/) | Complete Lua colorscheme, plugin highlights and Tree-sitter queries |
+| [VS Code](ports/vscode/) | Install the VSIX from [Releases](https://github.com/protagonist6170/iris-nocturne/releases). The existing optional gradient requires official macOS Stable. |
+| [bat](ports/bat/) · [delta](ports/delta/) | TextMate syntax theme and Git diff feature |
+| [Lazygit](ports/lazygit/) | Mergeable YAML overlay |
+| [Yazi](ports/yazi/) · [lsd](ports/lsd/) | File colors and icons |
+| [btop](ports/btop/) | Native monitor theme |
+| [Starship](ports/starship/) · [Herdr](ports/herdr/) | TOML fragments for your existing configuration |
+| [Zsh](ports/zsh/) · [fzf](ports/fzf/) · [LS_COLORS](ports/ls-colors/) | Individual shell scripts and [load order](docs/cli-adapters.md#shell-load-order) |
+| [Codex CLI](ports/codex/) · [Claude Code](ports/claude-code/) | Themes for the built-in pickers |
 
-This builds and verifies a local export. The first build in an empty directory
-creates 17 home-relative resources and four VS Code files. Git ignores `dist/`.
-Install the files you need and activate the theme in each application.
-
-- In **VS Code**, [install](docs/vscode.md#install-the-theme) `dist/vscode/iris-nocturne.vsix`
-  (v0.1.18) and select **Iris Nocturne**. The native theme works on its own.
-  The [optional gradient](docs/vscode.md#compatibility) modifies the application
-  and was validated with official macOS VS Code Stable 1.150.0.
-- For **other tools**, find the output file and activation steps in the
-  [application table](docs/README.md#application-setup).
-- For **existing dotfiles**, [check your mirror](docs/export.md#check-an-existing-mirror)
-  without writing. Before replacing Starship or Herdr files,
-  [place the block markers](docs/export.md#merging-configuration-blocks) and
-  [preview the merge](docs/export.md#preview-a-configuration-mirror).
-
-## Supported applications
-
-Ghostty and VS Code can use the same gradient. Ghostty loads a
-[separate PNG](docs/ghostty.md#enable-the-gradient) and VS Code embeds it.
-[Neovim](docs/neovim.md#install-the-palette) receives a palette for a local
-colorscheme. Yazi, lsd and lazygit share [purpose icons](docs/cli-adapters.md#icon-mapping-and-consumer-limits).
-
-For Git diffs, delta uses [bat's syntax theme](docs/applications.md#bat).
-For shell completion, fzf-tab uses the same color argument as fzf. The
-[shell setup guide](docs/cli-adapters.md#shell-load-order) explains when
-to load each snippet.
+Neovim and Yazi use the application subdirectory. Follow their instructions
+for local runtime paths and manual installation. Ghostty and VS Code both
+default to a solid background. Keep fonts, layout and key bindings in your
+personal configuration.
 
 ## Development
+
+Use Python 3.11+ from the repository root. Edit [shared inputs](theme/)
+and the relevant renderer, then regenerate and check the tracked themes.
+
+```sh
+python3 -B build.py --target ports --output-root ports
+python3 -B build.py --target ports --output-root ports --check
+```
+
+See [exports and releases](docs/export.md) for the VSIX and legacy home layout.
 
 Run the test suite from the project root after changing the theme or generator.
 

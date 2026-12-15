@@ -1,6 +1,6 @@
 # CLI adapters
 
-[Documentation](README.md) · [Shared icons](#icon-mapping-and-consumer-limits) · [lazygit in Zsh](lazygit.md#shell-loading)
+[Documentation](README.md) · [Shared icons](#icon-mapping-and-consumer-limits) · [lazygit in Zsh](../ports/lazygit/README.md#shell-loading)
 
 These adapters share colors across file listings, completion, fuzzy finding, and
 Zsh input. They target true-color terminals, inheriting the terminal background
@@ -43,8 +43,7 @@ To follow the terminal palette, use ANSI color codes in your shell's
 `LS_COLORS` and completion settings. The `dotfiles` target leaves these
 settings to the shell.
 
-For fixed Iris Nocturne colors, install the table from the full build
-(`--target all`) and source it before running lsd/fd or initializing completion.
+For fixed Iris Nocturne colors, install [the RGB table](../ports/ls-colors/README.md) and source it before running lsd/fd or initializing completion.
 
 ```zsh
 [[ ! -r "$XDG_CONFIG_HOME/ls-colors/iris-nocturne.sh" ]] ||
@@ -86,7 +85,7 @@ glyphs retain their original mappings. Your terminal supplies the Nerd Font.
    The [loader](../generator/source.py) normalizes names and rejects conflicting
    rules for the same key within a category.
 2. For a family such as `README.*`, add a `**/readme.*` glob for
-   [Yazi](applications.md#file-icons). Provide explicit names for lsd and
+   [Yazi](../ports/yazi/README.md#file-icons). Provide explicit names for lsd and
    lazygit, which omit globs.
 3. For mixed-case lazygit names, check the [exact spellings](#lazygit-shared-icons).
    A shared `readme.md` entry needs the `README.md` spelling for that lookup.
@@ -115,7 +114,7 @@ The pinned interfaces are documented in lsd's [theme guide](https://github.com/l
 
 ### lazygit shared icons
 
-The [lazygit overlay](lazygit.md#install-the-overlay) uses the same resolved file,
+The [lazygit overlay](../ports/lazygit/README.md#install-the-overlay) uses the same resolved file,
 directory, and extension rules. Like lsd, it has a single filename table;
 directory purpose rules win same-name conflicts. Icons have their own colors,
 matching Yazi, while Git status text keeps lazygit's own colors. lsd instead
@@ -144,7 +143,10 @@ Before initializing fzf, load the snippet and append its color argument:
 ```zsh
 if [[ -r "$XDG_CONFIG_HOME/fzf/iris-nocturne.sh" ]]; then
   source "$XDG_CONFIG_HOME/fzf/iris-nocturne.sh"
-  export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }$IRIS_NOCTURNE_FZF_COLORS"
+  case " ${FZF_DEFAULT_OPTS-} " in
+    *" $IRIS_NOCTURNE_FZF_COLORS "*) ;;
+    *) export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }$IRIS_NOCTURNE_FZF_COLORS" ;;
+  esac
 fi
 ```
 
@@ -154,7 +156,9 @@ After loading fzf-tab, append the same argument while preserving existing flags:
 if (( ${+functions[fzf-tab-complete]} )) && [[ -n ${IRIS_NOCTURNE_FZF_COLORS-} ]]; then
   typeset -a _iris_fzf_tab_flags
   zstyle -a ':fzf-tab:complete' fzf-flags _iris_fzf_tab_flags
-  zstyle ':fzf-tab:*' fzf-flags "${_iris_fzf_tab_flags[@]}" "$IRIS_NOCTURNE_FZF_COLORS"
+  if (( ! ${_iris_fzf_tab_flags[(Ie)$IRIS_NOCTURNE_FZF_COLORS]} )); then
+    zstyle ':fzf-tab:*' fzf-flags "${_iris_fzf_tab_flags[@]}" "$IRIS_NOCTURNE_FZF_COLORS"
+  fi
   unset _iris_fzf_tab_flags
 fi
 ```

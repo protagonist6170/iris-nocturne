@@ -1,7 +1,6 @@
 """Export the VS Code theme, optional gradient and installable extension."""
 
 import json
-from pathlib import Path
 
 from generator import PROJECT_ROOT
 from generator.source import TokenRule
@@ -10,7 +9,7 @@ from . import theme, vsix
 
 VERSION = vsix.VERSION
 EXPORT_DIR = "vscode"
-_EXTENSION_DIR = Path(__file__).resolve().parent / "extension"
+_EXTENSION_DIR = PROJECT_ROOT / "ports/vscode/extension"
 _BACKGROUND = PROJECT_ROOT / "assets/backgrounds/iris-nocturne-dark.png"
 
 

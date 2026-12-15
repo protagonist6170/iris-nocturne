@@ -1,14 +1,13 @@
--- Run with an isolated, patched config followed by parser/query runtime paths.
-local config = assert(arg[1], "expected an isolated Neovim config directory")
+-- Run with the standalone port followed by parser/query runtime paths.
+local config = assert(arg[1], "expected the Neovim port directory")
 vim.opt.runtimepath:prepend(config)
 for i = 2, #arg do
   vim.opt.runtimepath:append(arg[i])
 end
-vim.opt.runtimepath:append(config .. "/after")
 local theme = require("iris_nocturne")
-local options = require("config.theme")
 for _, transparent in ipairs({ true, false }) do
-  theme.load(vim.tbl_extend("force", options, { transparent = transparent }))
+  theme.setup({ transparent = transparent })
+  vim.cmd.colorscheme("iris-nocturne")
   local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
   local split = vim.api.nvim_get_hl(0, { name = "NoiceSplit", link = false })
   assert(split.bg == normal.bg, "NoiceSplit must follow Normal's background")
@@ -181,6 +180,13 @@ fixtures.python = {
     { 34, "yield", 0xC9A1FE }, { 35, "break", 0xC9A1FE },
   },
 }
+fixtures.rust = {
+  lines = { "struct Widget { count: i32 }", "fn process(value: i32) {}" },
+  checks = {
+    { 1, "Widget", 0x4DC5FD }, { 1, "count", 0x8ACFF5 },
+    { 2, "process", 0x8F9FFF },
+  },
+}
 fixtures.json = {
   lines = vim.fn.readfile(fixture_root .. "syntax.json"),
   checks = {
@@ -249,5 +255,20 @@ for name, fixture in pairs(fixtures) do
   end
   print(language .. ": syntax colors passed")
 end
-print("Semantic category and modifier checks passed")
+local quote = vim.api.nvim_create_buf(false, true)
+vim.api.nvim_buf_set_lines(quote, 0, -1, false, { "> Quote" })
+vim.treesitter.start(quote, "markdown")
+vim.treesitter.get_parser(quote):parse(true)
+local function iris_quote()
+  for _, capture in ipairs(vim.treesitter.get_captures_at_pos(quote, 0, 0)) do
+    if capture.capture == "markup.quote" and tonumber(capture.metadata.priority) == 110 then
+      return true
+    end
+  end
+  return false
+end
+assert(iris_quote(), "missing Iris Markdown marker")
+vim.cmd.colorscheme("habamax")
+assert(not iris_quote(), "Iris Markdown marker survived a theme change")
+print("Markdown, semantic category and modifier checks passed")
 vim.cmd("qa!")

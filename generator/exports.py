@@ -26,7 +26,8 @@ from .managed_blocks import replace_block
 
 
 def generate(
-    source_home: Path | None = None, *, dotfiles_only: bool = False
+    source_home: Path | None = None, *, dotfiles_only: bool = False,
+    package_vscode: bool = True,
 ) -> dict[str, bytes]:
     """Render resources, preserving marked blocks in supplied configurations.
 
@@ -111,5 +112,10 @@ def generate(
     outputs[".codex/themes/iris-nocturne.tmTheme"] = xml
     if not dotfiles_only:
         outputs[".config/ls-colors/iris-nocturne.sh"] = ls_colors.shell_colors(colors).encode()
-        outputs.update(vscode.resources(editor_colors, ansi, rules))
+        if package_vscode:
+            outputs.update(vscode.resources(editor_colors, ansi, rules))
+        else:
+            outputs["vscode/iris-nocturne-color-theme.json"] = vscode.color_theme(
+                editor_colors, ansi, rules
+            )
     return outputs

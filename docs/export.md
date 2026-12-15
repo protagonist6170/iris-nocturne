@@ -2,14 +2,33 @@
 
 [Documentation](README.md) · [Application paths](README.md#application-setup) · [Validation](validation.md)
 
-Use **Python 3.11 or later** from the checkout. The generator uses only the
-standard library. Choose a [fresh export](#build-the-theme) for individual
-applications or [preview a configuration mirror](#preview-a-configuration-mirror)
-to retain existing Starship and Herdr settings.
+For an existing theme, [choose a port](../README.md#install-a-theme).
+The following commands are for maintainers using Python 3.11 or later.
+
+## Tracked ports
+
+```sh
+python3 -B build.py --target ports --output-root ports
+python3 -B build.py --target ports --output-root ports --check
+```
+
+The [path map](../generator/ports.py) pairs native exports with their public
+destinations. Only mapped outputs are written. Keep the README, Neovim source
+and query files, extension code and licenses beside the generated themes.
+This target takes no personal configuration inputs. A stale file is reported,
+never removed automatically. Review generated changes with the source edits.
+
+## Releases
+
+The [workflow](../.github/workflows/themes.yml) checks the committed themes
+on pushes and pull requests. A pushed version tag matching `v<VERSION>` in
+[the VSIX packager](../renderers/vscode/vsix.py) also builds the package,
+checks its embedded theme and installation in a fresh profile, then attaches the VSIX
+to the GitHub release. Keep the binary out of Git.
 
 ## Build the theme
 
-Run these commands from the project root. Use an empty output directory for
+Run these commands from the project root. This legacy layout also builds the VSIX. Use an empty output directory for
 the first build. The repository ignores `dist/`.
 
 ```sh
@@ -27,8 +46,8 @@ should report zero changes.
    For home-relative files, install the resources you need from `dist/` into
    the corresponding configuration directories. If you already have Starship
    or Herdr settings, [merge them first](#merging-configuration-blocks).
-2. For VS Code, [install the VSIX](vscode.md#install-the-theme) separately.
-   For Ghostty, the optional [background PNG](ghostty.md#enable-the-gradient)
+2. For VS Code, [install the VSIX](../ports/vscode/README.md#install-the-theme) separately.
+   For Ghostty, the optional [background PNG](../ports/ghostty/README.md#enable-the-gradient)
    comes from the checkout.
 3. Select the theme, reload the affected app or shell and rebuild caches as
    directed by its guide. For example, [bat's cache](applications.md#bat)
@@ -36,6 +55,10 @@ should report zero changes.
    in the actual application.
 
 ## Check an existing mirror
+
+This compatibility workflow is optional. It does not produce a complete
+Neovim plugin. Use [the standalone port](../ports/neovim/README.md) for that.
+Do not use the home export as an installer over a live or symlinked home directory.
 
 Use `--target dotfiles` to build or check 16 files under `.config/`, `.codex/`
 and `.claude/`. This target skips the VS Code files and the optional
@@ -45,7 +68,7 @@ such as the `home/` directory in a dotfiles repository. The check needs
 an existing directory and the system `diff` command.
 
 ```sh
-python3 build.py --target dotfiles --output-root ~/dotfiles/home --check
+python3 build.py --target dotfiles --output-root /path/to/legacy-mirror/home --check
 ```
 
 `--check` compares each expected file byte for byte, including formatting
@@ -76,7 +99,7 @@ will be regenerated.
 Put them after the last setting of a table, immediately before the next
 table header or at the end of the file. Keep the [Starship selector](applications.md#starship)
 and [Herdr base theme](applications.md#herdr) outside the generated region.
-A [fully commented Herdr override](applications.md#disable-custom-overrides)
+A [fully commented Herdr override](../ports/herdr/README.md#disable-custom-overrides)
 stays disabled across builds.
 
 - If a **file is missing**, the export contains a standalone marked block.

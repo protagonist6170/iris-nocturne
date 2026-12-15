@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from generator.exports import generate
+from generator.ports import check_layout, generate_ports
 
 
 def show_dotfiles_diff(path: pathlib.Path, relative: str, expected: bytes) -> None:
@@ -45,10 +46,14 @@ def main() -> int:
         "--check", action="store_true", help="compare without writing"
     )
     parser.add_argument(
-        "--target", choices=("all", "dotfiles"), default="all",
+        "--target", choices=("all", "dotfiles", "ports"), default="all",
         help="resources to export or check (default: all)",
     )
     args = parser.parse_args()
+    if args.target == "ports" and args.source_root is not None:
+        parser.error("--target ports does not accept personal configuration (--source-root)")
+    if args.target == "ports" and args.output_root.is_symlink():
+        parser.error(f"refusing linked port root: {args.output_root}")
     dotfiles = args.target == "dotfiles"
     output_root = args.output_root.resolve()
     try:
@@ -57,7 +62,11 @@ def main() -> int:
             args.source_root is not None or (dotfiles and args.check)
         ):
             raise ValueError(f"source root is not a directory: {source_root}")
-        outputs = generate(source_root, dotfiles_only=dotfiles)
+        if args.target == "ports":
+            outputs = generate_ports()
+            check_layout(output_root, outputs)
+        else:
+            outputs = generate(source_root, dotfiles_only=dotfiles)
         different = []
         for relative, data in outputs.items():
             target = output_root / relative

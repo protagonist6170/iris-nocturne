@@ -15,7 +15,7 @@ from generator import PROJECT_ROOT
 from generator.source import load_dark_theme
 from renderers import vscode
 
-EXTENSION_DIR = PROJECT_ROOT / "renderers/vscode/extension"
+EXTENSION_DIR = PROJECT_ROOT / "ports/vscode/extension"
 
 
 class VscodeTest(unittest.TestCase):
@@ -99,7 +99,7 @@ class VscodeTest(unittest.TestCase):
             readme = archive.read("extension/README.md")
             self.assertEqual(
                 readme,
-                (PROJECT_ROOT / "docs/vscode.md").read_bytes(),
+                (PROJECT_ROOT / "ports/vscode/README.md").read_bytes(),
             )
             self.assertIn("Iris Nocturne: Enable Gradient", readme.decode())
             content_types = element_tree.fromstring(

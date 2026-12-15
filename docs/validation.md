@@ -21,6 +21,7 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 |---|---|
 | `theme_source_test.py` | Color values, ANSI palette, and syntax input validation |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
+| `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, independent TOML fragments |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and configuration preservation |
 | `managed_blocks_test.py` | Missing and empty files, TOML table scope and disabled Herdr overrides |
 | `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, settings limited to Iris, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
@@ -51,6 +52,13 @@ uses an isolated cache and disables its config file; Zsh runs with `-f`.
 Adapter versions and constraints are listed in the [CLI guide](cli-adapters.md).
 
 ## Export consistency
+
+Check the committed ports before regenerating anything:
+
+```sh
+python3 -B build.py --target ports --output-root ports --check
+```
+
 
 Build and compare the exports in an empty temporary directory:
 
@@ -107,22 +115,6 @@ IRIS_SNACKS_PATH=/path/to/snacks.nvim \
   python3 -B -m unittest discover -s tests/lazygit -p '*_test.py' -v
 ```
 
-### Optional dotfiles check
-
-If your separate dotfiles checkout provides `tests/lazygit_overlays.lua`,
-run this command **from that checkout**. It avoids loading your daily Neovim
-configuration and plugins.
-
-```sh
-nvim --headless -u NONE -i NONE -l tests/lazygit_overlays.lua
-```
-
-It uses temporary HOME and XDG directories and calls the actual Zsh environment
-module and Neovim override. It compares both entrypoints for unset/empty lists,
-empty entries, Iris in different positions, repeated Iris entries, paths with
-spaces, and missing files. Other entries keep their relative order, Iris appears
-once at the end, and the Neovim parent environment stays unchanged.
-
 ### Previous validation
 
 The macOS run used lazygit **0.66.2**, Neovim **0.12.6**, Snacks
@@ -136,49 +128,26 @@ The 2026-10-26 isolated run passed all 22 Python cases without skips. Additional
 PTY acceptance covered staged/unstaged split diffs, copied commit hash colors,
 the native rebase annotation, the help popup, and resizing to 92 columns.
 The rebase annotation uses native ANSI yellow in 0.66.2, rather than the exposed
-marked-base background fields; see [rendering limits](lazygit.md#colors-and-icons).
+marked-base background fields; see [rendering limits](../ports/lazygit/README.md#colors-and-icons).
 
 ## Neovim integration
 
-`tests/neovim_test.lua` checks highlights, Tree-sitter capture colors, semantic
-classification, and completion kinds in a complete local integration. It checks
-the Noice split, opaque float and plugin surfaces, and LSP reference backgrounds
-with transparency both enabled and disabled. It checks Function/Method colors
-separately from Event, constructors, macros, and decorators.
-Include the [completion mappings](neovim.md#semantic-roles-and-queries) in your
-configuration copy.
-
-Because this repository exports only the palette, provide three existing inputs:
-
-- A complete Neovim configuration copy using the generated palette, with
-  `iris_nocturne.load()`, `iris_nocturne.semantic`, and the query extensions.
-- A parser runtime containing Python, C++, TOML, JSON, YAML, and the regex
-  parser used for Python regex injection.
-- A query runtime with matching highlight and injection queries.
-
-Follow the [module layout](neovim.md#module-layout) and replace these placeholder paths:
+Run the standalone colorscheme test without a personal configuration:
 
 ```sh
-(
-  config_runtime=/path/to/nvim-config-copy
-  parser_runtime=/path/to/parser-runtime
-  query_runtime=/path/to/query-runtime
-  scratch=$(mktemp -d)
-  trap 'rm -rf "$scratch"' EXIT
-  mkdir -p "$scratch/config" "$scratch/state/nvim" "$scratch/cache/nvim"
-  XDG_CONFIG_HOME="$scratch/config" \
-    XDG_STATE_HOME="$scratch/state" \
-    XDG_CACHE_HOME="$scratch/cache" \
-    nvim -u NONE -i NONE -n --headless -l tests/neovim_test.lua \
-    "$config_runtime" "$parser_runtime" "$query_runtime"
-)
+nvim --clean -i NONE -n --headless -l tests/neovim_port.lua
 ```
 
-The command loads the script and supplied modules/queries without running your
-`init.lua` or plugin manager. It tests semantic-token logic without starting a
-language server. The highlight checks read the loaded groups; they do not open
-Noice, FzfLua, or other plugin windows. Supply the complete configuration and
-runtimes before running; the script does not install them.
+For syntax and semantic checks provide local parser and matching query
+runtimes for C++, Python (including regex injection), JSON, YAML, TOML,
+Rust and Markdown. The parser and query roots may be the same directory.
+The test selects the checked-in plugin and exercises both backgrounds,
+plugin highlights, semantic roles and theme-gated queries.
+
+```sh
+nvim -u NONE -i NONE -n --headless -l tests/neovim_test.lua \
+  "$PWD/ports/neovim" /path/to/parser-runtime /path/to/query-runtime
+```
 
 ## Visual review
 

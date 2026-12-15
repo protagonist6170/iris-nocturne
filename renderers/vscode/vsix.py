@@ -108,7 +108,7 @@ def package(
         },
         "extension/background/settings.example.json": settings,
         "extension/images/icon.png": (extension_dir / "icon.png").read_bytes(),
-        "extension/README.md": (PROJECT_ROOT / "docs/vscode.md").read_bytes(),
+        "extension/README.md": (PROJECT_ROOT / "ports/vscode/README.md").read_bytes(),
         "extension/LICENSE": (PROJECT_ROOT / "LICENSE").read_bytes(),
     }
     buffer = io.BytesIO()

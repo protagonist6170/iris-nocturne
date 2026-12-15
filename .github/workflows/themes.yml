@@ -1,0 +1,75 @@
+name: Iris themes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the Snacks runtime for the Lazygit integration
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: folke/snacks.nvim
+          ref: e620d0144be6c3fba16026e94a98d4a56d56f1d1
+          path: .ci/snacks.nvim
+          persist-credentials: false
+      - name: Install native test tools
+        run: |
+          brew install python@3.13 neovim bat git-delta lazygit lsd fd fzf
+          echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
+          node --version
+      - name: Check tracked resources without rebuilding them
+        run: python3 -B build.py --target ports --output-root ports --check
+      - name: Exercise the standalone Neovim runtime
+        run: nvim --clean -i NONE -n --headless -l tests/neovim_port.lua
+      - name: Run Python and extension tests
+        env:
+          IRIS_SNACKS_PATH: ${{ github.workspace }}/.ci/snacks.nvim
+        run: python3 -B -m unittest discover -s tests -p '*_test.py' -v
+      - name: Check the legacy export and VSIX
+        run: |
+          python3 -B build.py --output-root dist
+          python3 -B build.py --output-root dist --check
+          unzip -p dist/vscode/iris-nocturne.vsix extension/themes/iris-nocturne-color-theme.json | cmp - ports/vscode/themes/iris-nocturne-color-theme.json
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the same Python version as verification
+        run: |
+          brew install python@3.13
+          echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
+      - name: Verify version and build the release asset
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(python3 -B -c 'from renderers.vscode import VERSION; print(VERSION)')"
+          python3 -B build.py --target ports --output-root ports --check
+          python3 -B build.py --output-root dist
+          unzip -p dist/vscode/iris-nocturne.vsix extension/themes/iris-nocturne-color-theme.json | cmp - ports/vscode/themes/iris-nocturne-color-theme.json
+      - name: Check installation in a fresh VS Code profile
+        run: |
+          if ! command -v code >/dev/null; then
+            brew install --cask visual-studio-code
+          fi
+          root="$(mktemp -d)"
+          cli=(code --user-data-dir "$root/data" --shared-data-dir "$root/shared" --extensions-dir "$root/extensions")
+          "${cli[@]}" --install-extension "$PWD/dist/vscode/iris-nocturne.vsix"
+          "${cli[@]}" --list-extensions --show-versions | grep -Fx "protagonist.iris-nocturne@${GITHUB_REF_NAME#v}"
+      - name: Publish VSIX for the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/vscode/iris-nocturne.vsix --verify-tag --generate-notes

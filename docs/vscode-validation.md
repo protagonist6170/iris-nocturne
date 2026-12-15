@@ -1,6 +1,6 @@
 # Validate the VS Code extension
 
-[Documentation](README.md) · [Installed user guide](vscode.md) · [Test suite](validation.md#python-test-suite)
+[Documentation](README.md) · [Installed user guide](../ports/vscode/README.md) · [Test suite](validation.md#python-test-suite)
 
 Run commands from the repository root. For runtime changes, run both the
 [automated checks](#automated-checks) and the [installed extension checks](#prepare-an-isolated-application).
@@ -92,7 +92,9 @@ these **Iris Validation** scenarios:
    `native-solid.json` in `$sandbox/results/`. If a check fails, inspect
    `failure.json` before continuing.
 2. Run **Iris Validation: Enable Background**. If the theme picker opens,
-   select Iris and run the command again. Wait for `native-gradient.json`
+   select Iris and run the command again. For both Application and User
+   settings pick `$sandbox/user-data/User/settings.json` in this isolated default profile.
+   Wait for `native-gradient.json`
    after the reload. [Inspect the workbench](#visual-acceptance) while the
    gradient is active.
 3. With Iris still selected, run **Iris Validation: Migrate Legacy CSS**.
@@ -265,7 +267,7 @@ the new model's draft. Already restored settings after restart need no empty RPC
 
 ## Historical validation
 
-For current platform support, see [compatibility](vscode.md#compatibility).
+For current platform support, see [compatibility](../ports/vscode/README.md#compatibility).
 The following results describe a previous run.
 
 The October 2026 baseline used Iris **0.1.0**, official macOS VS Code Stable

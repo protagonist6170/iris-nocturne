@@ -61,7 +61,7 @@ Installed language extensions determine the semantic detail available for Python
 C++, and TS/TSX. Standard token classifications do not always distinguish built-in
 types from library types. Unrecognized semantic tokens fall back through VS Code's
 TextMate mappings and the installed grammar. The theme provides colors without
-installing language services. See the [VS Code guide](vscode.md) for the
+installing language services. See the [VS Code guide](../ports/vscode/README.md) for the
 background and solid-theme fallback.
 
 ### TextMate consumers
@@ -76,7 +76,7 @@ reference's category or origin from its name or an import statement.
 
 ### Neovim integration
 
-The following describes the [local mappings](neovim.md#semantic-roles-and-queries)
+The following describes the [local mappings](../ports/neovim/README.md#semantic-roles-and-queries)
 expected by `tests/neovim_test.lua`. Your configuration must implement them using
 Tree-sitter captures and LSP tokens. For types and enum members, the
 `declaration` and `definition` modifiers select the declaration role.
