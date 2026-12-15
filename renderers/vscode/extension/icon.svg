@@ -1,12 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
-<title id="title">Iris Nocturne — abstract iris</title>
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#302957"/><stop offset="1" stop-color="#103555"/></linearGradient>
-  <linearGradient id="petal" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#DDD2FF"/><stop offset="1" stop-color="#AEB6FF"/></linearGradient>
-</defs>
-<rect x="1" y="1" width="254" height="254" rx="55" fill="url(#bg)"/>
-<rect x="1" y="1" width="254" height="254" rx="55" fill="none" stroke="#B3AEF0" stroke-opacity=".18" stroke-width="2"/>
-<path d="M51 86C81 84 106 100 119 127C113 146 95 159 74 153C61 136 53 113 51 86Z" fill="#9CBFFF"/>
-<path d="M205 86C175 84 150 100 137 127C143 146 161 159 182 153C195 136 203 113 205 86Z" fill="#BBAAFF"/>
-<path d="M128 39C151 61 160 83 149 104C140 120 133 126 133 143C133 164 141 183 128 211C115 183 123 164 123 143C123 126 116 120 107 104C96 83 105 61 128 39Z" fill="url(#petal)"/>
+  <title id="title">Iris Nocturne — iris in a crescent moon</title>
+  <defs>
+    <linearGradient id="night" x1=".2" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#2C255B"/>
+      <stop offset="1" stop-color="#151035"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".46" cy=".38" r=".63">
+      <stop offset="0" stop-color="#825BCA" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#6734C4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x1=".42" y1=".03" x2=".68" y2="1">
+      <stop offset="0" stop-color="#FBF8FF"/>
+      <stop offset=".45" stop-color="#D2B5FF"/>
+      <stop offset=".82" stop-color="#B595FF"/>
+      <stop offset="1" stop-color="#9DA9FF"/>
+    </linearGradient>
+    <linearGradient id="left" x1=".04" y1=".1" x2=".9" y2="1">
+      <stop offset="0" stop-color="#C0CDFF"/>
+      <stop offset=".5" stop-color="#8882F7"/>
+      <stop offset="1" stop-color="#664BCC"/>
+    </linearGradient>
+    <linearGradient id="right" x1=".7" y1="0" x2=".25" y2="1">
+      <stop offset="0" stop-color="#EED9FF"/>
+      <stop offset=".49" stop-color="#C9A1FE"/>
+      <stop offset="1" stop-color="#925BEC"/>
+    </linearGradient>
+    <linearGradient id="center" x1=".32" y1=".05" x2=".65" y2="1">
+      <stop offset="0" stop-color="#EFDEFF"/>
+      <stop offset=".55" stop-color="#CEA6FF"/>
+      <stop offset="1" stop-color="#9263F4"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="57" fill="url(#night)"/>
+  <rect x="1" y="1" width="254" height="254" rx="56" fill="url(#haze)" stroke="#D2B5FF" stroke-opacity=".19" stroke-width="2"/>
+
+  <path fill="url(#moon)" d="M112 30A99 99 0 1 0 226 145A83.5 83.5 0 1 1 112 30Z"/>
+  <path fill="#F1E7FF" d="M190 30C192 46 195 49 207 51C195 53 192 56 190 72C188 56 185 53 173 51C185 49 188 46 190 30Z"/>
+
+  <path fill="url(#center)" d="M150 41C188 78 169 98 146 131C122 94 105 81 150 41Z"/>
+  <path fill="#FFF2FF" opacity=".35" d="M150 41C121 81 163 92 146 131C122 94 105 81 150 41Z"/>
+
+  <path fill="url(#left)" d="M83 95C119 102 144 125 141 171C94 161 92 133 83 95Z"/>
+  <path fill="#D3D6FF" opacity=".34" d="M83 95C119 102 144 125 141 171C131 135 98 141 83 95Z"/>
+
+  <path fill="url(#right)" d="M228 83C188 87 152 117 150 172C211 159 207 130 228 83Z"/>
+  <path fill="#F5DAFF" opacity=".49" d="M228 83C188 87 152 117 150 172C165 121 196 143 228 83Z"/>
 </svg>
