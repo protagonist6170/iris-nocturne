@@ -13,7 +13,8 @@ Set `XDG_CONFIG_HOME` to your configuration directory. Install the
 [generated files](README.md#application-setup) there and add these steps to
 your shell setup. The snippets skip unreadable optional files.
 
-1. Load [shared file colors](#shared-file-colors) before completion starts.
+1. For fixed RGB colors, load [shared file colors](#shared-file-colors)
+   before completion starts.
 2. Load the [fzf color argument](#fzf-and-fzf-tab) before initializing fzf.
 3. After loading fzf-tab, append that argument to its effective `fzf-flags`.
 4. Load the [Zsh styles](#zsh-highlighting-and-autosuggestions) after
@@ -38,7 +39,12 @@ Keep `icons.theme: fancy` to use the `icons.yaml` override.
 
 ### Shared file colors
 
-Source the table before running lsd/fd or initializing completion:
+To follow the terminal palette, use ANSI color codes in your shell's
+`LS_COLORS` and completion settings. The `dotfiles` target leaves these
+settings to the shell.
+
+For fixed Iris Nocturne colors, install the table from the full build
+(`--target all`) and source it before running lsd/fd or initializing completion.
 
 ```zsh
 [[ ! -r "$XDG_CONFIG_HOME/ls-colors/iris-nocturne.sh" ]] ||

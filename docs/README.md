@@ -17,9 +17,9 @@
 
 ## Application setup
 
-Paths are relative to `--output-root`. The 17 paths beginning with `.config/`,
-`.codex/` or `.claude/` follow a home-directory layout. VS Code has four
-separate delivery files.
+Paths are relative to `--output-root`. The full build includes 17 home-relative
+files and four VS Code files. The `dotfiles` target leaves filename colors to
+the shell and skips the VS Code files.
 
 | Tool | Generated resource | Setup and activation |
 |---|---|---|
@@ -35,7 +35,7 @@ separate delivery files.
 | Codex CLI | `.codex/themes/iris-nocturne.tmTheme` | [Choose syntax colors](applications.md#codex-cli) |
 | Claude Code CLI | `.claude/themes/iris-nocturne.json` | [Choose interface colors](applications.md#claude-code-cli) |
 | lsd | `.config/lsd/colors.yaml` and `.config/lsd/icons.yaml` | [Enable custom metadata and icons](cli-adapters.md#lsd-configuration) |
-| lsd, fd and file completion | `.config/ls-colors/iris-nocturne.sh` | [Load filename colors before completion](cli-adapters.md#shared-file-colors) |
+| lsd, fd and file completion | `.config/ls-colors/iris-nocturne.sh` (`all` only) | [Load filename colors before completion](cli-adapters.md#shared-file-colors) |
 | fzf and fzf-tab | `.config/fzf/iris-nocturne.sh` | [Append one color argument](cli-adapters.md#fzf-and-fzf-tab) |
 | Zsh | `.config/zsh/themes/iris-nocturne.zsh` | [Load highlighting and autosuggestions](cli-adapters.md#zsh-highlighting-and-autosuggestions) |
 | VS Code | `vscode/iris-nocturne.vsix` | [Install the extension](vscode.md#install-the-theme) · [Enable the optional gradient](vscode.md#enable-the-gradient) |

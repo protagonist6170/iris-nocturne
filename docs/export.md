@@ -37,8 +37,10 @@ should report zero changes.
 
 ## Check an existing mirror
 
-Use `--target dotfiles` to limit either building or checking to `.config/`,
-`.codex/` and `.claude/`. Point at the directory containing these folders,
+Use `--target dotfiles` to build or check 16 files under `.config/`, `.codex/`
+and `.claude/`. This target skips the VS Code files and the optional
+[RGB filename colors](cli-adapters.md#shared-file-colors) so the shell can
+follow the terminal palette. Point at the directory containing these folders,
 such as the `home/` directory in a dotfiles repository. The check needs
 an existing directory and the system `diff` command.
 
@@ -104,7 +106,6 @@ config-repository/
         ├── yazi/flavors/iris-nocturne.yazi/
         ├── lazygit/themes/iris-nocturne.yml
         ├── fzf/iris-nocturne.sh
-        ├── ls-colors/iris-nocturne.sh
         └── zsh/themes/iris-nocturne.zsh
 ```
 
@@ -146,7 +147,8 @@ Deploy the mirror with your usual copies, symlinks or Stow setup. Follow
 the [application setup steps](README.md#application-setup) to activate each
 resource. Remove the temporary preview when you are done.
 
-When migrating from the earlier layout, update shell references to
-`fzf/iris-nocturne.sh` and `ls-colors/iris-nocturne.sh` before removing old
-files or links. Check the former `.config/iris-nocturne` directory for
-personal files before removing it.
+When migrating an existing mirror to terminal colors, stop sourcing
+`ls-colors/iris-nocturne.sh` before removing its link and file. The build
+leaves existing files in place. For older layouts, update the shell reference
+to `fzf/iris-nocturne.sh` and check the former `.config/iris-nocturne`
+directory for personal files before removing it.

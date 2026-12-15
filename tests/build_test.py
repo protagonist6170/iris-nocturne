@@ -36,6 +36,7 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(config.read_bytes(), original)
             output = root / "exports"
             self.assertTrue((output / "vscode/iris-nocturne.vsix").is_file())
+            self.assertTrue((output / ".config/ls-colors/iris-nocturne.sh").is_file())
             starship = tomllib.loads(
                 (output / ".config/starship.toml").read_text(encoding="utf-8")
             )
@@ -51,6 +52,7 @@ class BuildTest(unittest.TestCase):
             ]
             subprocess.run(command, check=True, capture_output=True)
             self.assertFalse((root / "vscode").exists())
+            self.assertFalse((root / ".config/ls-colors/iris-nocturne.sh").exists())
             subprocess.run(command + ["--check"], check=True, capture_output=True)
 
             relative = ".config/lsd/colors.yaml"

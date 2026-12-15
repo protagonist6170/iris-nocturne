@@ -26,7 +26,7 @@ from .managed_blocks import replace_block
 
 
 def generate(
-    source_home: Path | None = None, *, include_vscode: bool = True
+    source_home: Path | None = None, *, dotfiles_only: bool = False
 ) -> dict[str, bytes]:
     """Render resources, preserving marked blocks in supplied configurations.
 
@@ -56,7 +56,6 @@ def generate(
         ".config/lazygit/themes/iris-nocturne.yml": lazygit.lazygit_theme(
             terminal_colors, file_icons
         ),
-        ".config/ls-colors/iris-nocturne.sh": ls_colors.shell_colors(colors),
         ".claude/themes/iris-nocturne.json": claude.claude_theme(
             terminal_colors, ansi
         ),
@@ -110,6 +109,7 @@ def generate(
     outputs[".config/bat/themes/iris-nocturne.tmTheme"] = xml
     outputs[".config/yazi/flavors/iris-nocturne.yazi/tmtheme.xml"] = xml
     outputs[".codex/themes/iris-nocturne.tmTheme"] = xml
-    if include_vscode:
+    if not dotfiles_only:
+        outputs[".config/ls-colors/iris-nocturne.sh"] = ls_colors.shell_colors(colors).encode()
         outputs.update(vscode.resources(editor_colors, ansi, rules))
     return outputs

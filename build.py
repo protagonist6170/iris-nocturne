@@ -57,7 +57,7 @@ def main() -> int:
             args.source_root is not None or (dotfiles and args.check)
         ):
             raise ValueError(f"source root is not a directory: {source_root}")
-        outputs = generate(source_root, include_vscode=not dotfiles)
+        outputs = generate(source_root, dotfiles_only=dotfiles)
         different = []
         for relative, data in outputs.items():
             target = output_root / relative
