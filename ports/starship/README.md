@@ -10,7 +10,7 @@ palette = "iris-nocturne"
 
 Keep your prompt layout, modules, and other palettes unchanged. Set the Git status module's modified style to `changed` and its
 untracked style to `warning` to match the file tools. The `teal` alias uses
-`hint` in both Starship and Herdr. See the [managed-block workflow](../../docs/export.md#merging-configuration-blocks).
+`hint`. See the [managed-block workflow](../../docs/export.md#merging-configuration-blocks).
 
 ## Updates and removal
 

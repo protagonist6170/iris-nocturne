@@ -40,7 +40,7 @@ def main() -> int:
     parser.add_argument(
         "--source-root",
         type=pathlib.Path,
-        help="read existing Starship/Herdr configs here (default: output root)",
+        help="read the existing Starship config here (default: output root)",
     )
     parser.add_argument(
         "--check", action="store_true", help="compare without writing"

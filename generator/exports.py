@@ -9,7 +9,6 @@ from renderers import (
     delta,
     fzf,
     ghostty,
-    herdr,
     lazygit,
     ls_colors,
     lsd,
@@ -29,10 +28,9 @@ def generate(
     source_home: Path | None = None, *, dotfiles_only: bool = False,
     package_vscode: bool = True,
 ) -> dict[str, bytes]:
-    """Render resources, preserving marked blocks in supplied configurations.
+    """Render all resources and validate TOML before writing.
 
-    Without an existing configuration, export a standalone marked theme block.
-    All TOML is validated before any caller writes the returned resources.
+    Merge the Starship palette into an existing configuration when supplied.
     """
     palette, rules = source.load_dark_theme()
     terminal_colors = palette["colors"]
@@ -81,26 +79,19 @@ def generate(
             terminal_colors
         ),
     }
-    for relative, block in {
-        ".config/starship.toml": starship.starship_palette(colors, ansi),
-        ".config/herdr/config.toml": herdr.herdr_colors(terminal_colors),
-    }.items():
-        config_path = (
-            source_home / relative if source_home is not None else None
+    starship_path = ".config/starship.toml"
+    config_path = source_home / starship_path if source_home is not None else None
+    try:
+        config = (
+            config_path.read_bytes().decode("utf-8")
+            if config_path is not None and config_path.exists()
+            else None
         )
-        try:
-            config = (
-                config_path.read_bytes().decode("utf-8")
-                if config_path is not None and config_path.exists()
-                else None
-            )
-            text_outputs[relative] = replace_block(
-                config,
-                block,
-                preserve_disabled=relative == ".config/herdr/config.toml",
-            )
-        except ValueError as error:
-            raise ValueError(f"{relative}: {error}") from error
+        text_outputs[starship_path] = replace_block(
+            config, starship.starship_palette(colors, ansi)
+        )
+    except ValueError as error:
+        raise ValueError(f"{starship_path}: {error}") from error
     for relative, config in text_outputs.items():
         if relative.endswith(".toml"):
             tomllib.loads(config)

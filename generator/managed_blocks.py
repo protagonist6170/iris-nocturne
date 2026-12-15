@@ -1,7 +1,6 @@
-"""Merge marked Starship and Herdr theme blocks into existing TOML."""
+"""Merge the marked Starship palette into existing TOML."""
 
 import io
-import re
 import tomllib
 import uuid
 
@@ -28,14 +27,8 @@ def _toml_table_at_end(prefix: str, probe: str) -> tuple[str | int, ...]:
     raise ValueError("END must follow a complete TOML statement")
 
 
-def replace_block(
-    config: str | None, block: str, *, preserve_disabled: bool = False
-) -> str:
-    """Replace one marked region, preserving the text outside its markers.
-
-    A missing configuration gets a standalone block. With preserve_disabled,
-    keep a fully commented Herdr override disabled.
-    """
+def replace_block(config: str | None, block: str) -> str:
+    """Replace the marked region or create a standalone block for a missing file."""
     if config is None:
         config = f"{BEGIN}\n{END}\n"
     lines = list(io.StringIO(config, newline="\n"))
@@ -51,24 +44,6 @@ def replace_block(
         raise ValueError(
             f"BEGIN on line {start + 1} must follow a complete TOML statement: {error}"
         ) from error
-    if preserve_disabled:
-        body = lines[start + 1 : end]
-        disabled = any(
-            re.fullmatch(
-                r"\s*#\s*\[theme\.custom\]\s*(?:#.*)?", line.rstrip("\r\n")
-            )
-            for line in body
-        )
-        if disabled:
-            if any(
-                line.strip() and not line.lstrip().startswith("#")
-                for line in body
-            ):
-                raise ValueError("theme.custom must be fully commented out")
-            block = "".join(
-                "# " + line if line.strip() else line
-                for line in block.splitlines(keepends=True)
-            )
     newline = "\r\n" if lines[start].endswith("\r\n") else "\n"
     replacement = prefix + block.replace("\r\n", "\n").replace("\n", newline)
     following = (line.strip(" \t\r\n") for line in lines[end + 1 :])

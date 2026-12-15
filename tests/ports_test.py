@@ -65,12 +65,11 @@ class PortsTest(unittest.TestCase):
             self.assertEqual(list(outside.iterdir()), [])
             self.assertFalse((root / "ghostty").exists())
 
-    def test_public_snippets_only_contain_theme_tables(self):
+    def test_public_starship_snippet_only_contains_the_palette(self):
+        data = tomllib.loads(generate_ports()["starship/iris-nocturne.toml"].decode())
+        self.assertEqual(list(data), ["palettes"])
+        self.assertEqual(list(data["palettes"]), ["iris-nocturne"])
+
+    def test_public_ports_exclude_the_vsix(self):
         ports = generate_ports()
-        for app, table, key in (
-            ("starship", "palettes", "iris-nocturne"), ("herdr", "theme", "custom")
-        ):
-            data = tomllib.loads(ports[f"{app}/iris-nocturne.toml"].decode())
-            self.assertEqual(list(data), [table])
-            self.assertEqual(list(data[table]), [key])
         self.assertFalse(any(path.endswith(".vsix") for path in ports))

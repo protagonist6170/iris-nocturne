@@ -20,10 +20,6 @@
 
 [Install, update and remove Starship](../ports/starship/README.md)
 
-## Herdr
-
-[Install, update and remove Herdr](../ports/herdr/README.md)
-
 ## Codex CLI
 
 [Install, update and remove Codex CLI](../ports/codex/README.md)

@@ -12,7 +12,6 @@ _PORT_PATHS = {
     ".config/btop/themes/iris-nocturne.theme": "btop/iris-nocturne.theme",
     ".config/lazygit/themes/iris-nocturne.yml": "lazygit/iris-nocturne.yml",
     ".config/starship.toml": "starship/iris-nocturne.toml",
-    ".config/herdr/config.toml": "herdr/iris-nocturne.toml",
     ".config/yazi/flavors/iris-nocturne.yazi/flavor.toml": "yazi/iris-nocturne.yazi/flavor.toml",
     ".config/yazi/flavors/iris-nocturne.yazi/tmtheme.xml": "yazi/iris-nocturne.yazi/tmtheme.xml",
     ".config/lsd/icons.yaml": "lsd/icons.yaml",
@@ -27,7 +26,7 @@ _PORT_PATHS = {
 
 
 def generate_ports() -> dict[str, bytes]:
-    # Never read a personal TOML file when producing public snippets.
+    # Never read a personal TOML file when producing the public Starship palette.
     exports = generate(package_vscode=False)
     unexpected = exports.keys() - _PORT_PATHS.keys()
     if unexpected:

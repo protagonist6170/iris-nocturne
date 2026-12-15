@@ -21,9 +21,9 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 |---|---|
 | `theme_source_test.py` | Color values, ANSI palette, and syntax input validation |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
-| `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, independent TOML fragments |
+| `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, standalone Starship palette |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and configuration preservation |
-| `managed_blocks_test.py` | Missing and empty files, TOML table scope and disabled Herdr overrides |
+| `managed_blocks_test.py` | TOML table scope, missing files and empty configurations |
 | `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, settings limited to Iris, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
 | `textmate_integration_test.py` | Actual Python, Markdown, JSON, YAML, and TOML syntax categories against palette roles in an isolated bat cache |
 | `cli_adapters_test.py` | delta blame backgrounds, lsd/fd attribute precedence and icons, fzf option preservation, Zsh styles, and invalid-input failure before writes |
@@ -165,7 +165,7 @@ changing integration settings, review the relevant applications:
 | bat and delta | Rendered code and diffs; delta blame's whole-line commit colors |
 | lazygit | Active and inactive borders, selection, preserved status foregrounds, shared icons and case aliases, search and commit markers, narrow/split diff views, delta/rawGit switching, and Snacks editor return |
 | Starship | Prompt colors with the existing module layout |
-| btop and Herdr | Panel layers, btop meters and selected rows, active states, and transparency |
+| btop | Meters, selected rows, panel borders and transparency |
 | Codex CLI and Claude Code | Theme selection and the syntax/interface areas each format supports |
 
 Check glyphs with your actual Nerd Font and terminal. For isolated shell review,

@@ -199,12 +199,13 @@ class BuildTest(unittest.TestCase):
             )
 
     def test_export_rejects_markers_that_move_a_following_setting(self):
-        for relative, before, after in (
-            (".config/starship.toml", "", 'palette = "iris-nocturne"'),
-            (".config/herdr/config.toml", "[theme]\n", 'name = "catppuccin"'),
+        relative = ".config/starship.toml"
+        for before, after in (
+            ("", 'palette = "iris-nocturne"'),
+            ("[character]\n", 'success_symbol = "keep"'),
         ):
             with (
-                self.subTest(relative=relative),
+                self.subTest(after=after),
                 tempfile.TemporaryDirectory() as directory,
             ):
                 root = Path(directory)

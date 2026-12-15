@@ -36,7 +36,7 @@ python3 build.py --output-root dist
 python3 build.py --output-root dist --check
 ```
 
-The default target, `all`, produces 17 home-relative files and four VS Code
+The default target, `all`, produces 16 home-relative files and four VS Code
 files. `--output-root` is required. The generator renders the selected
 resources and validates inputs and merged TOML before writing changed files.
 It leaves extra files in place. Repeating the build with the same inputs
@@ -45,7 +45,7 @@ should report zero changes.
 1. Find your tool in the [application table](README.md#application-setup).
    For home-relative files, install the resources you need from `dist/` into
    the corresponding configuration directories. If you already have Starship
-   or Herdr settings, [merge them first](#merging-configuration-blocks).
+   settings, [merge them first](#merging-configuration-blocks).
 2. For VS Code, [install the VSIX](../ports/vscode/README.md#install-the-theme) separately.
    For Ghostty, the optional [background PNG](../ports/ghostty/README.md#enable-the-gradient)
    comes from the checkout.
@@ -60,7 +60,7 @@ This compatibility workflow is optional. It does not produce a complete
 Neovim plugin. Use [the standalone port](../ports/neovim/README.md) for that.
 Do not use the home export as an installer over a live or symlinked home directory.
 
-Use `--target dotfiles` to build or check 16 files under `.config/`, `.codex/`
+Use `--target dotfiles` to build or check 15 files under `.config/`, `.codex/`
 and `.claude/`. This target skips the VS Code files and the optional
 [RGB filename colors](cli-adapters.md#shared-file-colors) so the shell can
 follow the terminal palette. Point at the directory containing these folders,
@@ -85,10 +85,9 @@ Argument parsing errors exit with 2 in both modes.
 
 ## Merging configuration blocks
 
-The generator replaces one marked region in each existing
-`.config/starship.toml` and `.config/herdr/config.toml`. Add the following
-markers once per file, flush left on separate lines. Anything between them
-will be regenerated.
+The generator replaces one marked region in `.config/starship.toml`.
+Add the following markers once, flush left on separate lines. Anything
+between them will be regenerated.
 
 ```toml
 # BEGIN GENERATED iris-nocturne
@@ -98,9 +97,7 @@ will be regenerated.
 
 Put them after the last setting of a table, immediately before the next
 table header or at the end of the file. Keep the [Starship selector](applications.md#starship)
-and [Herdr base theme](applications.md#herdr) outside the generated region.
-A [fully commented Herdr override](../ports/herdr/README.md#disable-custom-overrides)
-stays disabled across builds.
+outside the generated region.
 
 - If a **file is missing**, the export contains a standalone marked block.
   An existing empty file still needs markers.
@@ -110,9 +107,9 @@ stays disabled across builds.
   key or before the next table header. The error identifies the affected line.
 
 Text outside the markers keeps its original line endings. New colors use the
-line ending of the BEGIN marker. By default both commands read existing
-configs from the output directory. Use `--source-root` to read from a
-different, existing directory. It supplies only these two configurations.
+line ending of the BEGIN marker. By default, the generator reads the
+Starship configuration from the output directory. Use `--source-root`
+to read `.config/starship.toml` from a different, existing directory.
 
 ## Preview a configuration mirror
 
@@ -149,8 +146,8 @@ python3 -B "$theme_project/build.py" --target dotfiles \
 rsync -rnic "${theme_export:?}/" "${config_mirror:?}/"
 ```
 
-Stop if either build command fails. Review the dry run and the merged files
-in `$theme_export`. The check above verifies the preview against the source.
+Stop if either build command fails. Review the dry run and the merged
+Starship configuration in `$theme_export`. The check compares the preview to the source.
 It does not compare the preview to what is installed. If the mirror changes
 during review, generate a fresh preview.
 
