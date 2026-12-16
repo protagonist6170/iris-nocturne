@@ -13,16 +13,24 @@ from generator import source
 class ThemeSourceTest(unittest.TestCase):
     def test_invalid_syntax_rules_are_rejected_before_rendering(self):
         token = {
-            "name": "keyword", "scopes": ["keyword"],
-            "role": "keyword", "style": "",
+            "name": "keyword",
+            "scopes": ["keyword"],
+            "role": "keyword",
+            "style": "",
         }
         invalid = [
-            None, {}, [None], [{}],
+            None,
+            {},
+            [None],
+            [{}],
             *[
                 [{**token, key: value}]
                 for key, value in (
-                    ("name", None), ("role", None), ("style", None),
-                    ("scopes", "keyword"), ("scopes", [1]),
+                    ("name", None),
+                    ("role", None),
+                    ("style", None),
+                    ("scopes", "keyword"),
+                    ("scopes", [1]),
                     ("role", "unknown"),
                 )
             ],
@@ -30,9 +38,7 @@ class ThemeSourceTest(unittest.TestCase):
         for tokens in invalid:
             with self.subTest(tokens=tokens):
                 with self.assertRaises(ValueError):
-                    source.resolve_token_rules(
-                        {"keyword": "#123456"}, tokens
-                    )
+                    source.resolve_token_rules({"keyword": "#123456"}, tokens)
 
     def test_shared_loader_keeps_rgb_and_ansi_validation(self):
         palette, _ = source.load_dark_theme()

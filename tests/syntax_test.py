@@ -46,7 +46,9 @@ class SyntaxTest(unittest.TestCase):
             "Decorators and attributes": "decorator",
             "Regular expressions": "regexp",
         }
-        by_name = {rule["name"]: rule["settings"] for rule in xml["settings"][1:]}
+        by_name = {
+            rule["name"]: rule["settings"] for rule in xml["settings"][1:]
+        }
         for name, role in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(by_name[name]["foreground"], colors[role])
@@ -54,9 +56,7 @@ class SyntaxTest(unittest.TestCase):
 
     def test_textmate_preserves_rule_order_and_empty_styles(self):
         palette, _ = source.load_dark_theme()
-        colors = palette["colors"] | {
-            "keyword": "#123456", "string": "#654321"
-        }
+        colors = palette["colors"] | {"keyword": "#123456", "string": "#654321"}
         rules = source.resolve_token_rules(
             colors,
             [

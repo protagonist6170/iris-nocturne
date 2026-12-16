@@ -1,4 +1,4 @@
-"""Map shared colors and syntax rules to the native theme and gradient stylesheet."""
+"""Map colors and syntax rules to the VS Code theme and gradient stylesheet."""
 
 import base64
 import re
@@ -151,7 +151,10 @@ _NATIVE_CHROME_ROLES = {
         "editor.linkedEditingBackground",
     ),
     "FIND_RANGE": ("editor.findRangeHighlightBackground",),
-    "FIND_MARKER": ("editorOverviewRuler.findMatchForeground", "minimap.findMatchHighlight"),
+    "FIND_MARKER": (
+        "editorOverviewRuler.findMatchForeground",
+        "minimap.findMatchHighlight",
+    ),
     "FIND_BORDER": (
         "editor.findMatchBorder",
         "editor.findMatchHighlightBorder",
@@ -231,19 +234,24 @@ def _hover_on(background: str) -> str:
         round((overlay * opacity + channel * remaining) / alpha)
         for channel, overlay in zip(base[:3], tint[:3], strict=True)
     )
-    return "#" + rgb.hex().upper() + (f"{round(alpha * 255):02X}" if alpha < 1 else "")
+    return (
+        "#"
+        + rgb.hex().upper()
+        + (f"{round(alpha * 255):02X}" if alpha < 1 else "")
+    )
 
 
-def workbench_colors(
-    colors: dict[str, str], ansi: list[str]
-) -> dict[str, str]:
+def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
     """Map native workbench roles; the stylesheet adds gradients separately."""
     roles = {
         "editor_current_line": ("editor.lineHighlightBackground",),
-        "editor_completion_selection": ("editorSuggestWidget.selectedBackground",),
+        "editor_completion_selection": (
+            "editorSuggestWidget.selectedBackground",
+        ),
         "editor_find_current": ("editor.findMatchBackground",),
         "editor_emphasis_text": (
-            "editor.findMatchHighlightForeground", "editorBracketMatch.foreground",
+            "editor.findMatchHighlightForeground",
+            "editorBracketMatch.foreground",
         ),
         "keyword": ("editorStickyScroll.border",),
         "background": (
@@ -577,6 +585,10 @@ def stylesheet(
     workbench: dict[str, str], template: str, background: bytes
 ) -> bytes:
     """Use the native workbench colors for matching CSS placeholders."""
-    image_url = "data:image/png;base64," + base64.b64encode(background).decode("ascii")
+    image_url = "data:image/png;base64," + base64.b64encode(background).decode(
+        "ascii"
+    )
     tokens = D_CHROME | workbench | {"BACKGROUND_IMAGE": image_url}
-    return re.sub(r"\{\{([\w.]+)\}\}", lambda match: tokens[match[1]], template).encode()
+    return re.sub(
+        r"\{\{([\w.]+)\}\}", lambda match: tokens[match[1]], template
+    ).encode()

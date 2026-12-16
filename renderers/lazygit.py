@@ -62,8 +62,9 @@ def lazygit_theme(
 ) -> str:
     """Build the terminal palette without changing Git or editor settings.
 
-    Native filename matches precede extensions and are case-sensitive. Cover
-    known spellings explicitly. Unmatched names retain lazygit's native fallback.
+    Native filename matches precede extensions and are case-sensitive.
+    Cover known spellings explicitly. Unmatched names retain lazygit's
+    native fallback.
     """
     c = colors
     theme = {

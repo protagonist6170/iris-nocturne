@@ -33,8 +33,10 @@ def package(
         "activationEvents": ["onStartupFinished"],
         "contributes": {
             "commands": [
-                {"command": "irisNocturne." + command,
-                 "title": "Iris Nocturne: " + title}
+                {
+                    "command": "irisNocturne." + command,
+                    "title": "Iris Nocturne: " + title,
+                }
                 for command, title in (
                     ("enableGradient", "Enable Gradient"),
                     ("disableGradient", "Disable Gradient"),
@@ -46,9 +48,14 @@ def package(
                 "title": "Iris Nocturne",
                 "properties": {
                     "irisNocturne.customCssImports": {
-                        "type": "array", "items": {"type": "string"},
-                        "default": [], "scope": "machine",
-                        "description": "CSS URLs migrated from the legacy loader. Run Reapply Background after changes.",
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "default": [],
+                        "scope": "machine",
+                        "description": (
+                            "CSS URLs migrated from the legacy loader. "
+                            "Run Reapply Background after changes."
+                        ),
                     },
                 },
             },
@@ -58,30 +65,40 @@ def package(
                     "uiTheme": "vs-dark",
                     "path": "./themes/iris-nocturne-color-theme.json",
                 }
-            ]
+            ],
         },
     }
-    vsix_manifest = f'''<?xml version="1.0" encoding="utf-8"?>
-<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
-  <Metadata>
-    <Identity Language="en-US" Id="iris-nocturne" Version="{VERSION}" Publisher="protagonist"/>
-    <DisplayName>Iris Nocturne</DisplayName>
-    <Description xml:space="preserve">A blue-violet dark theme inspired by Neon Noir.</Description>
-    <Tags>theme,dark</Tags><Categories>Themes</Categories>
-    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.90.0"/></Properties>
-    <License>extension/LICENSE</License>
-    <Icon>extension/images/icon.png</Icon>
-  </Metadata>
-  <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
-  <Dependencies/>
-  <Assets>
-    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
-    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/>
-    <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE" Addressable="true"/>
-    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/images/icon.png" Addressable="true"/>
-  </Assets>
-</PackageManifest>
-'''
+    vsix_manifest = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<PackageManifest Version="2.0.0" '
+        'xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">\n'
+        "  <Metadata>\n"
+        '    <Identity Language="en-US" Id="iris-nocturne" '
+        f'Version="{VERSION}" Publisher="protagonist"/>\n'
+        "    <DisplayName>Iris Nocturne</DisplayName>\n"
+        '    <Description xml:space="preserve">'
+        "A blue-violet dark theme inspired by Neon Noir.</Description>\n"
+        "    <Tags>theme,dark</Tags><Categories>Themes</Categories>\n"
+        '    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" '
+        'Value="^1.90.0"/></Properties>\n'
+        "    <License>extension/LICENSE</License>\n"
+        "    <Icon>extension/images/icon.png</Icon>\n"
+        "  </Metadata>\n"
+        '  <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/>'
+        "</Installation>\n"
+        "  <Dependencies/>\n"
+        "  <Assets>\n"
+        '    <Asset Type="Microsoft.VisualStudio.Code.Manifest" '
+        'Path="extension/package.json" Addressable="true"/>\n'
+        '    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" '
+        'Path="extension/README.md" Addressable="true"/>\n'
+        '    <Asset Type="Microsoft.VisualStudio.Services.Content.License" '
+        'Path="extension/LICENSE" Addressable="true"/>\n'
+        '    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" '
+        'Path="extension/images/icon.png" Addressable="true"/>\n'
+        "  </Assets>\n"
+        "</PackageManifest>\n"
+    )
     content_types = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="json" ContentType="application/json"/>
@@ -102,13 +119,17 @@ def package(
         **{
             "extension/background/" + name: (extension_dir / name).read_bytes()
             for name in (
-                "extension.js", "background.js", "settings-text.js",
+                "extension.js",
+                "background.js",
+                "settings-text.js",
                 "managed-appearance.json",
             )
         },
         "extension/background/settings.example.json": settings,
         "extension/images/icon.png": (extension_dir / "icon.png").read_bytes(),
-        "extension/README.md": (PROJECT_ROOT / "ports/vscode/README.md").read_bytes(),
+        "extension/README.md": (
+            PROJECT_ROOT / "ports/vscode/README.md"
+        ).read_bytes(),
         "extension/LICENSE": (PROJECT_ROOT / "LICENSE").read_bytes(),
     }
     buffer = io.BytesIO()

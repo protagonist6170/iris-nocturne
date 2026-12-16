@@ -21,29 +21,47 @@ class BuildTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             command = [
-                sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
-                "--output-root", "dist",
+                sys.executable,
+                "-B",
+                str(PROJECT_ROOT / "build.py"),
+                "--output-root",
+                "dist",
             ]
             subprocess.run(command, cwd=root, check=True, capture_output=True)
-            subprocess.run(command + ["--check"], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                command + ["--check"], cwd=root, check=True, capture_output=True
+            )
             output = root / "dist"
             self.assertEqual(list(output.iterdir()), [output / "vscode"])
             self.assertEqual(
                 {p.name for p in (output / "vscode").iterdir()},
-                {"iris-nocturne.vsix", "iris-nocturne-color-theme.json",
-                 "iris-nocturne.css", "settings.example.json"},
+                {
+                    "iris-nocturne.vsix",
+                    "iris-nocturne-color-theme.json",
+                    "iris-nocturne.css",
+                    "settings.example.json",
+                },
             )
             theme = output / "vscode/iris-nocturne-color-theme.json"
-            self.assertEqual(theme.read_bytes(), generate_ports()["vscode/themes/iris-nocturne-color-theme.json"])
+            self.assertEqual(
+                theme.read_bytes(),
+                generate_ports()[
+                    "vscode/themes/iris-nocturne-color-theme.json"
+                ],
+            )
             theme.write_bytes(b"changed")
-            result = subprocess.run(command + ["--check"], cwd=root, capture_output=True)
+            result = subprocess.run(
+                command + ["--check"], cwd=root, capture_output=True
+            )
             self.assertEqual(result.returncode, 1)
             self.assertIn(theme.name.encode(), result.stderr)
             self.assertEqual(theme.read_bytes(), b"changed")
 
     def test_terminal_ui_roles_affect_only_consuming_exports(self):
         with tempfile.TemporaryDirectory() as directory:
-            theme_dir = shutil.copytree(source.THEME_DIR, Path(directory) / "theme")
+            theme_dir = shutil.copytree(
+                source.THEME_DIR, Path(directory) / "theme"
+            )
             with mock.patch.object(source, "THEME_DIR", theme_dir):
                 original = generate_ports()
                 palette_path = theme_dir / "palette.json"
@@ -73,22 +91,31 @@ class BuildTest(unittest.TestCase):
 
     def test_terminal_fills_follow_workbench_layers(self):
         outputs = generate_ports()
-        workbench = json.loads(outputs["vscode/themes/iris-nocturne-color-theme.json"])
+        workbench = json.loads(
+            outputs["vscode/themes/iris-nocturne-color-theme.json"]
+        )
         vs = workbench["colors"]
 
         def over(key, base):
             *tint, alpha = bytes.fromhex(vs[key][1:])
             rgb = bytes.fromhex(base[1:])
-            return "#" + bytes(
-                round((a * alpha + b * (255 - alpha)) / 255)
-                for a, b in zip(tint, rgb, strict=True)
-            ).hex().upper()
+            return (
+                "#"
+                + bytes(
+                    round((a * alpha + b * (255 - alpha)) / 255)
+                    for a, b in zip(tint, rgb, strict=True)
+                )
+                .hex()
+                .upper()
+            )
 
         canvas = vs["editor.background"]
         selected = over("list.activeSelectionBackground", canvas)
         ghostty = dict(
             line.split(" = ", 1)
-            for line in outputs["ghostty/themes/iris-nocturne"].decode().splitlines()
+            for line in outputs["ghostty/themes/iris-nocturne"]
+            .decode()
+            .splitlines()
             if " = " in line
         )
         self.assertEqual(ghostty["selection-background"], selected)
@@ -106,23 +133,36 @@ class BuildTest(unittest.TestCase):
             "terminal_reference": "editor.wordHighlightBackground",
             "terminal_reference_write": "editor.wordHighlightStrongBackground",
         }.items():
-            self.assertEqual(palette[role], over(key, vs["editor.lineHighlightBackground"]), role)
-        self.assertEqual(palette["editor_find_current"], vs["editor.findMatchBackground"])
+            self.assertEqual(
+                palette[role],
+                over(key, vs["editor.lineHighlightBackground"]),
+                role,
+            )
+        self.assertEqual(
+            palette["editor_find_current"], vs["editor.findMatchBackground"]
+        )
         self.assertEqual(
             palette["editor_completion_selection"],
             vs["editorSuggestWidget.selectedBackground"],
         )
         xml = plistlib.loads(outputs["bat/iris-nocturne.tmTheme"])
         defaults = xml["settings"][0]["settings"]
-        self.assertEqual(defaults["lineHighlight"], vs["editor.lineHighlightBackground"])
-        self.assertEqual(defaults["findHighlight"], ghostty["search-selected-background"])
+        self.assertEqual(
+            defaults["lineHighlight"], vs["editor.lineHighlightBackground"]
+        )
+        self.assertEqual(
+            defaults["findHighlight"], ghostty["search-selected-background"]
+        )
         self.assertEqual(defaults["selection"], selected)
         self.assertEqual(xml["settings"][1:], workbench["tokenColors"])
 
-        claude = json.loads(outputs["claude-code/iris-nocturne.json"])["overrides"]
+        claude = json.loads(outputs["claude-code/iris-nocturne.json"])[
+            "overrides"
+        ]
         message = claude["userMessageBackground"]
         self.assertEqual(
-            claude["selectionBg"], over("list.activeSelectionBackground", message)
+            claude["selectionBg"],
+            over("list.activeSelectionBackground", message),
         )
         self.assertEqual(
             claude["userMessageBackgroundHover"],
@@ -130,7 +170,8 @@ class BuildTest(unittest.TestCase):
         )
         delta = outputs["delta/iris-nocturne.gitconfig"].decode()
         self.assertIn(
-            f'grep-match-word-style = "{ghostty["search-foreground"]} {ghostty["search-background"]}"',
+            f'grep-match-word-style = "{ghostty["search-foreground"]} '
+            f'{ghostty["search-background"]}"',
             delta,
         )
         for token, change, word in (
@@ -159,29 +200,35 @@ class BuildTest(unittest.TestCase):
         starship = outputs["starship/iris-nocturne.toml"].decode("utf-8")
         starship_colors = tomllib.loads(starship)["palettes"]["iris-nocturne"]
         colors = source.load_dark_theme()[0]["colors"]
-        neovim_palette = outputs[
-            "neovim/lua/iris_nocturne/palette.lua"
-        ].decode("utf-8")
+        neovim_palette = outputs["neovim/lua/iris_nocturne/palette.lua"].decode(
+            "utf-8"
+        )
         for role in (
-            "terminal_surface", "terminal_raised", "terminal_selection",
+            "terminal_surface",
+            "terminal_raised",
+            "terminal_selection",
             "terminal_border",
         ):
             self.assertIn(f'["{role}"] = "{colors[role]}"', neovim_palette)
         yazi_theme = tomllib.loads(
-            outputs["yazi/iris-nocturne.yazi/flavor.toml"].decode(
-                "utf-8"
-            )
+            outputs["yazi/iris-nocturne.yazi/flavor.toml"].decode("utf-8")
         )
         self.assertEqual(
             yazi_theme["tabs"]["inactive"]["bg"], colors["terminal_inactive"]
         )
-        self.assertEqual(yazi_theme["indicator"]["current"], {"bg": colors["terminal_raised"]})
-        self.assertEqual(yazi_theme["indicator"]["parent"], {"bg": colors["terminal_inactive"]})
-        self.assertEqual(yazi_theme["git"]["unstaged"]["fg"], colors["changed"])
-        self.assertEqual(yazi_theme["git"]["untracked"]["fg"], colors["warning"])
-        btop_theme = outputs["btop/iris-nocturne.theme"].decode(
-            "utf-8"
+        self.assertEqual(
+            yazi_theme["indicator"]["current"],
+            {"bg": colors["terminal_raised"]},
         )
+        self.assertEqual(
+            yazi_theme["indicator"]["parent"],
+            {"bg": colors["terminal_inactive"]},
+        )
+        self.assertEqual(yazi_theme["git"]["unstaged"]["fg"], colors["changed"])
+        self.assertEqual(
+            yazi_theme["git"]["untracked"]["fg"], colors["warning"]
+        )
+        btop_theme = outputs["btop/iris-nocturne.theme"].decode("utf-8")
         for field, role in {
             "meter_bg": "terminal_surface",
             "selected_bg": "terminal_raised",

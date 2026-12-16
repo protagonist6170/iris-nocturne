@@ -60,4 +60,3 @@ def claude_theme(colors: dict[str, str], ansi: list[str]) -> str:
         )
         + "\n"
     )
-

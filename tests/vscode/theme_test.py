@@ -25,7 +25,9 @@ class VscodeTest(unittest.TestCase):
             self.palette["colors"], self.palette["ansi"], self.rules
         )
 
-    def test_vsix_installs_the_same_theme_and_bundles_the_background_manager(self):
+    def test_vsix_installs_the_same_theme_and_bundles_the_background_manager(
+        self,
+    ):
         package = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.vsix"]
         self.assertEqual(
             package,
@@ -63,7 +65,9 @@ class VscodeTest(unittest.TestCase):
             self.assertEqual(manifest["main"], "./background/extension.js")
             self.assertEqual(manifest["extensionKind"], ["ui"])
             for filename in (
-                "extension.js", "background.js", "settings-text.js",
+                "extension.js",
+                "background.js",
+                "settings-text.js",
                 "managed-appearance.json",
             ):
                 self.assertEqual(
@@ -71,8 +75,13 @@ class VscodeTest(unittest.TestCase):
                     (EXTENSION_DIR / filename).read_bytes(),
                 )
             self.assertNotIn("browser", manifest)
-            self.assertEqual(manifest["activationEvents"], ["onStartupFinished"])
-            self.assertEqual(set(manifest["contributes"]), {"themes", "commands", "configuration"})
+            self.assertEqual(
+                manifest["activationEvents"], ["onStartupFinished"]
+            )
+            self.assertEqual(
+                set(manifest["contributes"]),
+                {"themes", "commands", "configuration"},
+            )
             self.assertEqual(len(manifest["contributes"]["commands"]), 4)
             icon_path = "extension/" + manifest["icon"]
             icon = archive.read(icon_path)
@@ -83,17 +92,21 @@ class VscodeTest(unittest.TestCase):
             self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(struct.unpack(">II", icon[16:24]), (256, 256))
             self.assertEqual(xml.findtext("{*}Metadata/{*}Icon"), icon_path)
-            self.assertTrue(any(
-                asset.attrib.get("Type")
-                == "Microsoft.VisualStudio.Services.Icons.Default"
-                and asset.attrib.get("Path") == icon_path
-                for asset in xml.findall("{*}Assets/{*}Asset")
-            ))
+            self.assertTrue(
+                any(
+                    asset.attrib.get("Type")
+                    == "Microsoft.VisualStudio.Services.Icons.Default"
+                    and asset.attrib.get("Path") == icon_path
+                    for asset in xml.findall("{*}Assets/{*}Asset")
+                )
+            )
             self.assertEqual(
                 archive.read("extension/background/iris-nocturne.css"),
                 self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"],
             )
-            settings = archive.read("extension/background/settings.example.json")
+            settings = archive.read(
+                "extension/background/settings.example.json"
+            )
             self.assertEqual(
                 settings,
                 self.outputs[f"{vscode.EXPORT_DIR}/settings.example.json"],
@@ -107,25 +120,36 @@ class VscodeTest(unittest.TestCase):
             content_types = element_tree.fromstring(
                 archive.read("[Content_Types].xml")
             )
-            self.assertTrue(any(
-                entry.attrib.get("Extension") == "css"
-                and entry.attrib.get("ContentType") == "text/css"
-                for entry in content_types
-            ))
-            self.assertTrue(any(
-                entry.attrib.get("Extension") == "png"
-                and entry.attrib.get("ContentType") == "image/png"
-                for entry in content_types
-            ))
+            self.assertTrue(
+                any(
+                    entry.attrib.get("Extension") == "css"
+                    and entry.attrib.get("ContentType") == "text/css"
+                    for entry in content_types
+                )
+            )
+            self.assertTrue(
+                any(
+                    entry.attrib.get("Extension") == "png"
+                    and entry.attrib.get("ContentType") == "image/png"
+                    for entry in content_types
+                )
+            )
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is required for background transactions")
+    @unittest.skipUnless(
+        shutil.which("node"), "Node.js is required for background transactions"
+    )
     def test_background_transactions_and_recovery(self):
         result = subprocess.run(
             [
-                "node", "--test", "background_test.cjs",
-                "extension_test.cjs", "settings_text_test.cjs",
+                "node",
+                "--test",
+                "background_test.cjs",
+                "extension_test.cjs",
+                "settings_text_test.cjs",
             ],
-            cwd=Path(__file__).resolve().parent, capture_output=True, text=True,
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -160,7 +184,14 @@ class VscodeTest(unittest.TestCase):
                 self.assertEqual(semantics[token]["foreground"], colors[role])
                 self.assertEqual(semantics[token]["fontStyle"], "")
         for role, tokens in {
-            "type_declaration": ("type", "class", "interface", "struct", "enum", "typeParameter"),
+            "type_declaration": (
+                "type",
+                "class",
+                "interface",
+                "struct",
+                "enum",
+                "typeParameter",
+            ),
             "member_declaration": ("enumMember",),
         }.items():
             for token in tokens:
@@ -211,13 +242,20 @@ class VscodeTest(unittest.TestCase):
             self.outputs[f"{vscode.EXPORT_DIR}/settings.example.json"]
         )
         self.assertEqual(settings["workbench.colorTheme"], "Iris Nocturne")
-        self.assertEqual(set(settings), {
-            "workbench.colorTheme", "window.titleBarStyle",
-            "workbench.colorCustomizations",
-        })
-        self.assertEqual(set(settings["workbench.colorCustomizations"]), {
-            "[Iris Nocturne]",
-        })
+        self.assertEqual(
+            set(settings),
+            {
+                "workbench.colorTheme",
+                "window.titleBarStyle",
+                "workbench.colorCustomizations",
+            },
+        )
+        self.assertEqual(
+            set(settings["workbench.colorCustomizations"]),
+            {
+                "[Iris Nocturne]",
+            },
+        )
         appearance = json.loads(
             (EXTENSION_DIR / "managed-appearance.json").read_text(
                 encoding="utf-8"
@@ -228,20 +266,31 @@ class VscodeTest(unittest.TestCase):
             settings,
             {"workbench.colorTheme": "Iris Nocturne", **appearance},
         )
-        self.assertEqual(set(appearance), {
-            "window.titleBarStyle", "workbench.colorCustomizations",
-        })
+        self.assertEqual(
+            set(appearance),
+            {
+                "window.titleBarStyle",
+                "workbench.colorCustomizations",
+            },
+        )
         self.assertEqual(
             set(appearance["workbench.colorCustomizations"]["[Iris Nocturne]"]),
             {
-                "terminal.background", "minimap.background",
-                "terminalStickyScroll.background", "terminalStickyScrollHover.background",
-                "editorGutter.background", "notebook.cellEditorBackground",
+                "terminal.background",
+                "minimap.background",
+                "terminalStickyScroll.background",
+                "terminalStickyScrollHover.background",
+                "editorGutter.background",
+                "notebook.cellEditorBackground",
                 "notebook.outputContainerBackgroundColor",
             },
         )
         self.assertEqual(
-            set(appearance["workbench.colorCustomizations"]["[Iris Nocturne]"].values()),
+            set(
+                appearance["workbench.colorCustomizations"][
+                    "[Iris Nocturne]"
+                ].values()
+            ),
             {"#00000000"},
         )
         theme = json.loads(
@@ -264,29 +313,48 @@ class VscodeTest(unittest.TestCase):
         )["colors"]
         for tint, names in {
             "#A8A2EC1C": (
-                "list.hoverBackground", "toolbar.hoverBackground",
-                "modernActivityBarItem.hoverBackground", "tab.hoverBackground",
-                "modernEditorTab.hoverBackground", "modernTab.hoverBackground",
-                "inputOption.hoverBackground", "settings.rowHoverBackground",
-                "statusBarItem.hoverBackground", "statusBarItem.prominentHoverBackground",
-                "notebook.cellHoverBackground", "notebook.cellStatusBarItemHoverBackground",
-                "editorStickyScrollHover.background", "terminalStickyScrollHover.background",
-                "editor.hoverHighlightBackground", "terminal.hoverHighlightBackground",
+                "list.hoverBackground",
+                "toolbar.hoverBackground",
+                "modernActivityBarItem.hoverBackground",
+                "tab.hoverBackground",
+                "modernEditorTab.hoverBackground",
+                "modernTab.hoverBackground",
+                "inputOption.hoverBackground",
+                "settings.rowHoverBackground",
+                "statusBarItem.hoverBackground",
+                "statusBarItem.prominentHoverBackground",
+                "notebook.cellHoverBackground",
+                "notebook.cellStatusBarItemHoverBackground",
+                "editorStickyScrollHover.background",
+                "terminalStickyScrollHover.background",
+                "editor.hoverHighlightBackground",
+                "terminal.hoverHighlightBackground",
             ),
             "#9DA9FF30": (
-                "list.activeSelectionBackground", "menu.selectionBackground",
+                "list.activeSelectionBackground",
+                "menu.selectionBackground",
                 "quickInputList.focusBackground",
-                "editorActionList.focusBackground", "peekViewResult.selectionBackground",
-                "tab.activeBackground", "tab.selectedBackground", "modernEditorTab.activeHoverBackground",
-                "modernActivityBarItem.activeBackground", "settings.focusedRowBackground",
-                "notebook.selectedCellBackground", "selection.background",
+                "editorActionList.focusBackground",
+                "peekViewResult.selectionBackground",
+                "tab.activeBackground",
+                "tab.selectedBackground",
+                "modernEditorTab.activeHoverBackground",
+                "modernActivityBarItem.activeBackground",
+                "settings.focusedRowBackground",
+                "notebook.selectedCellBackground",
+                "selection.background",
                 "terminal.selectionBackground",
             ),
             "#9DA9FF18": (
-                "list.inactiveSelectionBackground", "tab.unfocusedActiveBackground",
-                "editor.inactiveSelectionBackground", "terminal.inactiveSelectionBackground",
+                "list.inactiveSelectionBackground",
+                "tab.unfocusedActiveBackground",
+                "editor.inactiveSelectionBackground",
+                "terminal.inactiveSelectionBackground",
             ),
-            "#9DA9FF24": ("list.focusBackground", "notebook.focusedCellBackground"),
+            "#9DA9FF24": (
+                "list.focusBackground",
+                "notebook.focusedCellBackground",
+            ),
         }.items():
             for name in names:
                 with self.subTest(state=name):
@@ -298,29 +366,51 @@ class VscodeTest(unittest.TestCase):
         self.assertEqual(theme["welcomePage.tileHoverBackground"], "#494B72")
         for slider in ("scrollbarSlider", "minimapSlider"):
             self.assertEqual(theme[slider + ".hoverBackground"], "#A7B0E457")
-        self.assertEqual(theme["inputValidation.warningBackground"], self.palette["colors"]["search"])
-        self.assertEqual(theme["button.background"], self.palette["colors"]["selection"])
+        self.assertEqual(
+            theme["inputValidation.warningBackground"],
+            self.palette["colors"]["search"],
+        )
+        self.assertEqual(
+            theme["button.background"], self.palette["colors"]["selection"]
+        )
 
     def test_find_and_peek_distinguish_matches_without_outlines(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
         for name in (
-            "editor.findMatchBorder", "editor.findMatchHighlightBorder",
-            "editor.findRangeHighlightBorder", "peekViewEditor.matchHighlightBorder",
+            "editor.findMatchBorder",
+            "editor.findMatchHighlightBorder",
+            "editor.findRangeHighlightBorder",
+            "peekViewEditor.matchHighlightBorder",
             "searchEditor.findMatchBorder",
         ):
             self.assertEqual(theme[name], "#00000000", name)
         self.assertEqual(theme["editor.findMatchBackground"], "#FFD18A")
         self.assertEqual(theme["editor.findMatchForeground"], "#2C255B")
-        self.assertEqual(theme["editor.findMatchHighlightForeground"], "#FBF8FF")
-        self.assertEqual(theme["editor.findMatchHighlightBackground"], "#C9A1FE66")
+        self.assertEqual(
+            theme["editor.findMatchHighlightForeground"], "#FBF8FF"
+        )
+        self.assertEqual(
+            theme["editor.findMatchHighlightBackground"], "#C9A1FE66"
+        )
         self.assertEqual(theme["searchEditor.findMatchBackground"], "#C9A1FE33")
-        self.assertEqual(theme["editor.findRangeHighlightBackground"], "#C9A1FE13")
-        self.assertEqual(theme["peekViewEditor.matchHighlightBackground"], "#302357D9")
-        self.assertEqual(theme["peekViewResult.matchHighlightBackground"], "#C9A1FE50")
-        self.assertEqual(theme["editorOverviewRuler.findMatchForeground"], "#C9A1FEA6")
-        self.assertEqual(theme["minimap.findMatchHighlight"], theme["editorOverviewRuler.findMatchForeground"])
+        self.assertEqual(
+            theme["editor.findRangeHighlightBackground"], "#C9A1FE13"
+        )
+        self.assertEqual(
+            theme["peekViewEditor.matchHighlightBackground"], "#302357D9"
+        )
+        self.assertEqual(
+            theme["peekViewResult.matchHighlightBackground"], "#C9A1FE50"
+        )
+        self.assertEqual(
+            theme["editorOverviewRuler.findMatchForeground"], "#C9A1FEA6"
+        )
+        self.assertEqual(
+            theme["minimap.findMatchHighlight"],
+            theme["editorOverviewRuler.findMatchForeground"],
+        )
 
     def test_editor_emphasis_preserves_passive_matches_and_diff_lines(self):
         theme = json.loads(
@@ -349,22 +439,39 @@ class VscodeTest(unittest.TestCase):
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
         for reference, related in {
-            "searchEditor.findMatchBackground": ("editor.linkedEditingBackground",),
+            "searchEditor.findMatchBackground": (
+                "editor.linkedEditingBackground",
+            ),
             "input.placeholderForeground": ("editor.placeholder.foreground",),
             "tree.indentGuidesStroke": ("editorIndentGuide.background1",),
-            "focusBorder": ("inputOption.activeBorder", "radio.activeBorder", "list.dropBetweenBackground"),
+            "focusBorder": (
+                "inputOption.activeBorder",
+                "radio.activeBorder",
+                "list.dropBetweenBackground",
+            ),
             "foreground": (
-                "inputOption.activeForeground", "radio.activeForeground", "keybindingLabel.foreground",
-                "statusBarItem.offlineForeground", "statusBarItem.errorForeground", "statusBarItem.warningForeground",
+                "inputOption.activeForeground",
+                "radio.activeForeground",
+                "keybindingLabel.foreground",
+                "statusBarItem.offlineForeground",
+                "statusBarItem.errorForeground",
+                "statusBarItem.warningForeground",
             ),
             "input.border": ("keybindingLabel.border",),
             "widget.border": ("keybindingLabel.bottomBorder",),
-            "inputValidation.errorBackground": ("statusBarItem.errorBackground", "statusBarItem.offlineBackground"),
-            "inputValidation.warningBackground": ("statusBarItem.warningBackground",),
+            "inputValidation.errorBackground": (
+                "statusBarItem.errorBackground",
+                "statusBarItem.offlineBackground",
+            ),
+            "inputValidation.warningBackground": (
+                "statusBarItem.warningBackground",
+            ),
             "editorError.foreground": ("list.errorForeground",),
             "list.dropBackground": (
-                "editorGroup.dropBackground", "sideBar.dropBackground",
-                "panelSection.dropBackground", "terminal.dropBackground",
+                "editorGroup.dropBackground",
+                "sideBar.dropBackground",
+                "panelSection.dropBackground",
+                "terminal.dropBackground",
             ),
         }.items():
             for name in related:
@@ -373,11 +480,23 @@ class VscodeTest(unittest.TestCase):
         self.assertEqual(theme["editorInlayHint.foreground"], "#BBC0DA")
         self.assertEqual(theme["diffEditor.moveActive.border"], "#C9A1FEB3")
         self.assertEqual(theme["editor.inlineValuesBackground"], "#9DA9FF24")
-        self.assertEqual(theme["editor.stackFrameHighlightBackground"], "#7EDBD030")
-        self.assertEqual(theme["editorIndentGuide.activeBackground1"], theme["focusBorder"] + "99")
-        self.assertEqual(theme["keybindingLabel.background"], theme["focusBorder"] + "1C")
-        self.assertEqual(theme["list.dropBackground"], theme["focusBorder"] + "40")
-        self.assertEqual(theme["minimap.errorHighlight"], theme["editorError.foreground"] + "B3")
+        self.assertEqual(
+            theme["editor.stackFrameHighlightBackground"], "#7EDBD030"
+        )
+        self.assertEqual(
+            theme["editorIndentGuide.activeBackground1"],
+            theme["focusBorder"] + "99",
+        )
+        self.assertEqual(
+            theme["keybindingLabel.background"], theme["focusBorder"] + "1C"
+        )
+        self.assertEqual(
+            theme["list.dropBackground"], theme["focusBorder"] + "40"
+        )
+        self.assertEqual(
+            theme["minimap.errorHighlight"],
+            theme["editorError.foreground"] + "B3",
+        )
         for kind in ("added", "modified", "deleted"):
             with self.subTest(kind=kind):
                 self.assertEqual(
@@ -397,7 +516,8 @@ class VscodeTest(unittest.TestCase):
         css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
         self.assertRegex(
             css,
-            r"\.part\.auxiliarybar \.chat-viewpane \.interactive-session \.chat-input-container\s*\{"
+            r"\.part\.auxiliarybar \.chat-viewpane "
+            r"\.interactive-session \.chat-input-container\s*\{"
             r"\s*--vscode-input-background:\s*#404B71;\s*\}",
         )
         theme = json.loads(
@@ -412,24 +532,35 @@ class VscodeTest(unittest.TestCase):
         css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
         self.assertRegex(
             css,
-            r"\.extension-editor > \.header > \.details > \.title > \.preview\s*\{"
+            r"\.extension-editor > \.header > \.details "
+            r"> \.title > \.preview\s*\{"
             r"\s*background-color:\s*#6A6196;",
         )
         for name in (
-            "editorGroupHeader.tabsBackground", "editorGroupHeader.noTabsBackground",
-            "tab.activeBackground", "tab.inactiveBackground",
-            "tab.unfocusedActiveBackground", "tab.unfocusedInactiveBackground",
-            "scrollbarSlider.background", "scrollbarSlider.hoverBackground",
+            "editorGroupHeader.tabsBackground",
+            "editorGroupHeader.noTabsBackground",
+            "tab.activeBackground",
+            "tab.inactiveBackground",
+            "tab.unfocusedActiveBackground",
+            "tab.unfocusedInactiveBackground",
+            "scrollbarSlider.background",
+            "scrollbarSlider.hoverBackground",
             "scrollbarSlider.activeBackground",
-            "editorWidget.background", "editorSuggestWidget.background",
-            "editorHoverWidget.background", "quickInput.background",
-            "menu.background", "notifications.background",
-            "editorWidget.border", "editorSuggestWidget.border",
+            "editorWidget.background",
+            "editorSuggestWidget.background",
+            "editorHoverWidget.background",
+            "quickInput.background",
+            "menu.background",
+            "notifications.background",
+            "editorWidget.border",
+            "editorSuggestWidget.border",
             "editorHoverWidget.border",
         ):
             with self.subTest(surface=name):
                 variable = "--vscode-" + name.replace(".", "-")
-                match = re.search(re.escape(variable) + r":\s*(#[0-9a-fA-F]+)", css)
+                match = re.search(
+                    re.escape(variable) + r":\s*(#[0-9a-fA-F]+)", css
+                )
                 if match is None:
                     self.fail(
                         f"Missing hex color for {variable} in the stylesheet"
@@ -437,10 +568,13 @@ class VscodeTest(unittest.TestCase):
                 self.assertEqual(match[1], theme[name])
         for color, names in {
             "#3D4063": (
-                "editorWidget.background", "welcomePage.tileBackground",
+                "editorWidget.background",
+                "welcomePage.tileBackground",
                 "editorSuggestWidget.background",
-                "editorHoverWidget.background", "quickInput.background",
-                "menu.background", "notifications.background",
+                "editorHoverWidget.background",
+                "quickInput.background",
+                "menu.background",
+                "notifications.background",
                 "notificationCenterHeader.background",
                 "terminalStickyScroll.background",
                 "button.secondaryBackground",
@@ -448,16 +582,22 @@ class VscodeTest(unittest.TestCase):
             ),
             "#464A6C": ("textCodeBlock.background", "textPreformat.background"),
             "#303453": (
-                "input.background", "dropdown.background",
-                "settings.textInputBackground", "settings.dropdownBackground",
+                "input.background",
+                "dropdown.background",
+                "settings.textInputBackground",
+                "settings.dropdownBackground",
             ),
             "#5A5C7C": (
-                "input.border", "dropdown.border", "settings.textInputBorder",
+                "input.border",
+                "dropdown.border",
+                "settings.textInputBorder",
                 "settings.dropdownBorder",
             ),
             "#6E6A92": (
-                "editorWidget.border", "menu.border",
-                "editorHoverWidget.border", "editorSuggestWidget.border",
+                "editorWidget.border",
+                "menu.border",
+                "editorHoverWidget.border",
+                "editorSuggestWidget.border",
                 "multiDiffEditor.border",
             ),
         }.items():
@@ -476,10 +616,16 @@ class VscodeTest(unittest.TestCase):
         }.items():
             with self.subTest(surface=name):
                 self.assertEqual(theme[name], color)
-        for name in ("editorStickyScroll.background", "editorStickyScrollGutter.background"):
+        for name in (
+            "editorStickyScroll.background",
+            "editorStickyScrollGutter.background",
+        ):
             with self.subTest(surface=name):
                 self.assertEqual(theme[name], theme["editor.background"])
-        self.assertEqual(theme["editorStickyScroll.border"], self.palette["colors"]["keyword"])
+        self.assertEqual(
+            theme["editorStickyScroll.border"],
+            self.palette["colors"]["keyword"],
+        )
         self.assertEqual(theme["editorStickyScroll.shadow"], "#00000000")
 
     def test_tree_surfaces_have_solid_fallbacks(self):

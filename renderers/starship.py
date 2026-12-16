@@ -58,8 +58,10 @@ def starship_palette(colors: dict[str, str], ansi: list[str]) -> str:
     lines.extend(
         [
             f'magenta = "{ansi[5]}"  # ansi[5], alias of purple',
-            f'bright-magenta = "{ansi[13]}"'
-            "  # ansi[13], alias of bright-purple",
+            (
+                f'bright-magenta = "{ansi[13]}"'
+                "  # ansi[13], alias of bright-purple"
+            ),
             "",
             "# Compatibility aliases for existing Catppuccin style strings.",
         ]
@@ -68,4 +70,3 @@ def starship_palette(colors: dict[str, str], ansi: list[str]) -> str:
         f'{key} = "{colors[role]}"  # {role}' for key, role in aliases.items()
     )
     return "\n".join(lines) + "\n"
-

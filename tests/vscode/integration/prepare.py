@@ -20,7 +20,8 @@ def main() -> None:
     settings_path = root / "user-data/User/settings.json"
     if settings_path.exists() or workspace.exists():
         parser.error(
-            "use a fresh root; validation preparation never merges existing settings"
+            "use a fresh root; validation preparation never merges "
+            "existing settings"
         )
     settings = {"workbench.colorTheme": "Iris Nocturne"}
     settings.update(

@@ -22,8 +22,14 @@ Run the same read-only checks as CI.
 
 ```sh
 .venv/bin/ruff check .
+.venv/bin/ruff format --check .
 .venv/bin/ty check
 ```
+
+To apply the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html#3-python-style-rules)
+conventions used here, sort imports with `.venv/bin/ruff check --select I --fix .`
+and run `.venv/bin/ruff format .`. Split any remaining lines flagged by
+`E501` at 80 columns, including long strings and comments.
 
 Both tools target Python 3.11 and exclude the third-party checkout under
 `.ci/` and the syntax samples in `tests/fixtures/`. Some samples contain

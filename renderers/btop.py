@@ -51,4 +51,3 @@ def btop_theme(colors: dict[str, str]) -> str:
         f'theme[{key}]="{colors[role]}"' for key, role in roles.items()
     )
     return "\n".join(lines) + "\n"
-

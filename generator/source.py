@@ -55,7 +55,10 @@ def load_file_icons(colors: dict[str, str]) -> dict[str, list[FileIcon]]:
         (THEME_DIR / "icons/base.toml").read_text(encoding="utf-8")
     )
     icons: dict[str, dict[str, FileIcon]] = {
-        "dirs": {}, "files": {}, "exts": {}, "globs": {},
+        "dirs": {},
+        "files": {},
+        "exts": {},
+        "globs": {},
     }
     for category in ("files", "exts"):
         if not isinstance(source.get(category), list):
@@ -96,9 +99,7 @@ def load_file_icons(colors: dict[str, str]) -> dict[str, list[FileIcon]]:
             if not isinstance(names, list):
                 raise ValueError(f"{purpose}.{category} must be a list")
             for name in names:
-                icon = _file_icon(
-                    name, rule.get("text"), colors[rule["role"]]
-                )
+                icon = _file_icon(name, rule.get("text"), colors[rule["role"]])
                 key = icon["name"].lower()
                 icon["name"] = key
                 previous = overrides[category].get(key)

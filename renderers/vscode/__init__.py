@@ -36,7 +36,9 @@ def resources(
     appearance = json.loads(
         (_EXTENSION_DIR / "managed-appearance.json").read_text(encoding="utf-8")
     )
-    settings = vsix.json_bytes({"workbench.colorTheme": "Iris Nocturne", **appearance})
+    settings = vsix.json_bytes(
+        {"workbench.colorTheme": "Iris Nocturne", **appearance}
+    )
     return {
         f"{EXPORT_DIR}/iris-nocturne-color-theme.json": native,
         f"{EXPORT_DIR}/iris-nocturne.vsix": vsix.package(

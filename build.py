@@ -12,8 +12,14 @@ from generator.ports import generate_vscode
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", type=Path, required=True)
-    parser.add_argument("--check", action="store_true", help="report differences without writing")
-    parser.add_argument("--target", choices=("ports", "vscode"), default="vscode")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="report differences without writing",
+    )
+    parser.add_argument(
+        "--target", choices=("ports", "vscode"), default="vscode"
+    )
     args = parser.parse_args()
     root = args.output_root
     try:
