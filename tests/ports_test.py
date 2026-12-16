@@ -25,6 +25,7 @@ class PortsTest(unittest.TestCase):
                 *args,
             ],
             capture_output=True,
+            check=False,
             text=True,
             cwd=root.parent,
         )

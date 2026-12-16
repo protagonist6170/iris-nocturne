@@ -9,6 +9,7 @@ import select
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -212,6 +213,7 @@ class LazygitIntegrationTest(unittest.TestCase):
                 cwd=root,
                 env=env,
                 capture_output=True,
+                check=False,
                 text=True,
                 timeout=40,
             )
@@ -322,13 +324,15 @@ class LazygitIntegrationTest(unittest.TestCase):
                 slave, termios.TIOCSWINSZ, struct.pack("HHHH", 48, 160, 0, 0)
             )
             process = subprocess.Popen(
-                ["lazygit", "-p", str(repo)],
-                stdin=slave,
-                stdout=slave,
-                stderr=slave,
+                [
+                    sys.executable,
+                    "-I",
+                    str(Path(__file__).with_name("launch.py")),
+                    str(slave),
+                    str(repo),
+                ],
+                pass_fds=(slave,),
                 env=env,
-                start_new_session=True,
-                preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),
             )
             os.close(slave)
             output = bytearray()

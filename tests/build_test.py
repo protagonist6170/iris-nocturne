@@ -51,7 +51,10 @@ class BuildTest(unittest.TestCase):
             )
             theme.write_bytes(b"changed")
             result = subprocess.run(
-                command + ["--check"], cwd=root, capture_output=True
+                command + ["--check"],
+                cwd=root,
+                capture_output=True,
+                check=False,
             )
             self.assertEqual(result.returncode, 1)
             self.assertIn(theme.name.encode(), result.stderr)

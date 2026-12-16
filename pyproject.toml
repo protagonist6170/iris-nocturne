@@ -13,7 +13,7 @@ exclude = ["*.md"]
 [tool.ruff.lint]
 select = [
     "E4", "E501", "E7", "E9", "F", "I", "B", "UP",
-    "ISC004", "RUF100",
+    "ISC004", "PLW1509", "PLW1510", "RUF100", "SIM117",
 ]
 
 [tool.ruff.lint.isort]

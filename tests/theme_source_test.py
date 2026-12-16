@@ -36,9 +36,8 @@ class ThemeSourceTest(unittest.TestCase):
             ],
         ]
         for tokens in invalid:
-            with self.subTest(tokens=tokens):
-                with self.assertRaises(ValueError):
-                    source.resolve_token_rules({"keyword": "#123456"}, tokens)
+            with self.subTest(tokens=tokens), self.assertRaises(ValueError):
+                source.resolve_token_rules({"keyword": "#123456"}, tokens)
 
     def test_shared_loader_keeps_rgb_and_ansi_validation(self):
         palette, _ = source.load_dark_theme()

@@ -149,6 +149,7 @@ class VscodeTest(unittest.TestCase):
             ],
             cwd=Path(__file__).resolve().parent,
             capture_output=True,
+            check=False,
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
