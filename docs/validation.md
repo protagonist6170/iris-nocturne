@@ -46,7 +46,7 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 
 | Test file | Coverage |
 |---|---|
-| `theme_source_test.py` | Color values, ANSI palette, and syntax input validation |
+| `theme_source_test.py` | Palette structure, RGB and ANSI values, invalid syntax scopes, conflicting base icons, and rejection before either target writes |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
 | `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, standalone Starship palette |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and VS Code package contents |

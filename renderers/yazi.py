@@ -2,12 +2,10 @@
 
 import json
 
-from generator.source import FileIcon
+from generator.source import FileIcons
 
 
-def yazi_flavor(
-    colors: dict[str, str], icons: dict[str, list[FileIcon]]
-) -> str:
+def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
     """Build a local flavor for Yazi 26.9 and its TextMate code preview."""
     c = colors
 

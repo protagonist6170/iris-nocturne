@@ -22,7 +22,7 @@ if os.name == "posix":
 
 import build
 from generator.ports import generate_ports
-from generator.source import FileIcon
+from generator.source import FileIcons
 from generator.source import load_dark_theme
 from generator.source import load_file_icons
 from renderers import lazygit
@@ -96,7 +96,7 @@ class LazygitThemeTest(unittest.TestCase):
     def test_exact_names_precede_extensions_and_directories_win_name_conflicts(
         self,
     ):
-        shared: dict[str, list[FileIcon]] = {
+        shared: FileIcons = {
             "files": [{"name": "special.py", "text": "F", "fg": "#123456"}],
             "dirs": [{"name": "special.py", "text": "D", "fg": "#234567"}],
             "exts": [{"name": "py", "text": "P", "fg": "#345678"}],
