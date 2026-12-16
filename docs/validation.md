@@ -50,7 +50,7 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
 | `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, standalone Starship palette |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and VS Code package contents |
-| `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, settings limited to Iris, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
+| `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, rejection of invalid or unscoped appearance settings, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
 | `textmate_integration_test.py` | Actual Python, Markdown, JSON, YAML, and TOML syntax categories against palette roles in an isolated bat cache |
 | `cli_adapters_test.py` | delta blame backgrounds, lsd/fd attribute precedence and icons, fzf option preservation, Zsh styles, and invalid-input failure before writes |
 | `lazygit/theme_test.py` | Palette, shared icons and aliases, invalid-input failure before writes, native PTY/delta rendering, and isolated Snacks parent editing |

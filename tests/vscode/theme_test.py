@@ -7,7 +7,9 @@ import re
 import shutil
 import struct
 import subprocess
+import tempfile
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as element_tree
 import zipfile
 
@@ -153,6 +155,36 @@ class VscodeTest(unittest.TestCase):
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_package_rejects_unscoped_or_invalid_managed_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            extension = shutil.copytree(EXTENSION_DIR, Path(directory) / "ext")
+            path = extension / "managed-appearance.json"
+            valid = json.loads(path.read_text())
+            key = "workbench.colorCustomizations"
+            scope = "[Iris Nocturne]"
+            colors = valid[key][scope]
+            missing = colors.copy()
+            del missing["terminal.background"]
+            for data in (
+                [],
+                valid | {"workbench.colorTheme": "Another theme"},
+                valid | {"window.titleBarStyle": "native"},
+                valid | {key: {"[Another theme]": colors}},
+                valid | {key: {scope: missing}},
+                valid | {key: {scope: colors | {"terminal.background": 1}}},
+                valid
+                | {key: {scope: colors | {"editor.foreground": "#00000000"}}},
+            ):
+                path.write_text(json.dumps(data))
+                with (
+                    self.subTest(data=data),
+                    mock.patch.object(vscode, "_EXTENSION_DIR", extension),
+                    self.assertRaisesRegex(ValueError, "managed-appearance"),
+                ):
+                    vscode.resources(
+                        self.palette["colors"], self.palette["ansi"], self.rules
+                    )
 
     def test_semantic_rules_preserve_categories_and_declaration_roles(self):
         colors = {

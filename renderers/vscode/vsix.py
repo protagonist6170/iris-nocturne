@@ -15,9 +15,16 @@ def json_bytes(data: object) -> bytes:
 
 
 def package(
-    theme: bytes, stylesheet: bytes, settings: bytes, extension_dir: Path
+    theme: bytes,
+    stylesheet: bytes,
+    settings: bytes,
+    extension_dir: Path,
+    *,
+    appearance: bytes | None = None,
 ) -> bytes:
     """Package the theme and local background manager reproducibly."""
+    if appearance is None:
+        appearance = (extension_dir / "managed-appearance.json").read_bytes()
     manifest = {
         "name": "iris-nocturne",
         "displayName": "Iris Nocturne",
@@ -122,9 +129,9 @@ def package(
                 "extension.js",
                 "background.js",
                 "settings-text.js",
-                "managed-appearance.json",
             )
         },
+        "extension/background/managed-appearance.json": appearance,
         "extension/background/settings.example.json": settings,
         "extension/images/icon.png": (extension_dir / "icon.png").read_bytes(),
         "extension/README.md": (
