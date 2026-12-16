@@ -40,7 +40,7 @@ python3 -B build.py --target ports --output-root ports
 python3 -B build.py --target ports --output-root ports --check
 ```
 
-See [exports and releases](docs/export.md) for the VSIX and legacy home layout.
+See [exports and releases](docs/export.md) for native themes and the VSIX.
 
 Run the test suite from the project root after changing the theme or generator.
 

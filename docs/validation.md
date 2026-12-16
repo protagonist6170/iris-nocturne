@@ -22,8 +22,7 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 | `theme_source_test.py` | Color values, ANSI palette, and syntax input validation |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
 | `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, standalone Starship palette |
-| `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and configuration preservation |
-| `managed_blocks_test.py` | TOML table scope, missing files and empty configurations |
+| `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and VS Code package contents |
 | `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, settings limited to Iris, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
 | `textmate_integration_test.py` | Actual Python, Markdown, JSON, YAML, and TOML syntax categories against palette roles in an isolated bat cache |
 | `cli_adapters_test.py` | delta blame backgrounds, lsd/fd attribute precedence and icons, fzf option preservation, Zsh styles, and invalid-input failure before writes |
@@ -60,7 +59,7 @@ python3 -B build.py --target ports --output-root ports --check
 ```
 
 
-Build and compare the exports in an empty temporary directory:
+Build and compare the VS Code package in an empty temporary directory.
 
 ```sh
 (
@@ -74,9 +73,7 @@ Build and compare the exports in an empty temporary directory:
 
 The Python suite checks the delivery files and identical bat, Yazi and
 Codex CLI XML. The command above also verifies the written files in a clean
-directory. To check a deployed mirror or surrounding TOML settings, use the
-[mirror checks and exit codes](export.md#check-an-existing-mirror) or
-[preview with an explicit source](export.md#preview-a-configuration-mirror).
+directory. See [build outputs](export.md#build-the-theme).
 
 ## VS Code integration
 

@@ -7,10 +7,10 @@ and lazygit. We group data by who consumes it. Shared definitions live in
 `theme/`. Native lookup keys and filename spellings stay with the renderers
 that interpret them, preserving the upstream version and license information.
 
-The root `build.py` remains callable from a configuration mirror without a
-package installation. The generator assembles the selected exports before
-the command writes anything, so a malformed input or an unsafe TOML merge
-cannot leave a partially updated mirror.
+The root `build.py` remains callable from outside the checkout without a
+package installation. The generator validates all inputs for the selected
+target before writing its files. Theme generation no longer reads or merges
+personal configuration.
 
 VS Code has its own packaging step because the extension and standalone
 exports must contain identical resources. The native theme and stylesheet

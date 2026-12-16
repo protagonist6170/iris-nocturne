@@ -1,4 +1,3 @@
-# BEGIN GENERATED iris-nocturne
 [palettes.iris-nocturne]
 # Shared semantic colors.
 background = "#2C255B"
@@ -93,4 +92,3 @@ overlay2 = "#B1B6D0"  # muted
 subtext0 = "#ADB4CE"  # comment
 subtext1 = "#B1B6D0"  # muted
 text = "#F4F2F9"  # foreground
-# END GENERATED iris-nocturne

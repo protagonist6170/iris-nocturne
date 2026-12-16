@@ -20,11 +20,11 @@ if os.name == "posix":
     import termios
 
 import build
-from generator.exports import generate
+from generator.ports import generate_ports
 from generator.source import load_dark_theme, load_file_icons
 from renderers import lazygit
 
-THEME_PATH = ".config/lazygit/themes/iris-nocturne.yml"
+THEME_PATH = "lazygit/iris-nocturne.yml"
 SNACKS_PATH = Path(os.environ.get(
     "IRIS_SNACKS_PATH",
     str(Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
@@ -39,7 +39,7 @@ def terminal_rgb(color: str) -> bytes:
 
 class LazygitThemeTest(unittest.TestCase):
     def test_selected_palette(self):
-        output = generate()[THEME_PATH].decode()
+        output = generate_ports()[THEME_PATH].decode()
         colors = load_dark_theme()[0]["colors"]
         self.assertIn(
             f'activeBorderColor: ["{colors["accent"]}", "bold"]', output
@@ -104,7 +104,7 @@ class LazygitThemeTest(unittest.TestCase):
                 with (
                     self.subTest(value=value),
                     mock.patch.object(lazygit, "FILENAMES_PATH", spellings),
-                    mock.patch("sys.argv", ["build.py", "--output-root", str(output_root)]),
+                    mock.patch("sys.argv", ["build.py", "--target", "ports", "--output-root", str(output_root)]),
                     redirect_stderr(errors),
                 ):
                     self.assertEqual(build.main(), 1)
@@ -153,7 +153,7 @@ class LazygitIntegrationTest(unittest.TestCase):
                 cwd=repo, env=env, check=True,
             )
             (repo / "README.md").write_text("updated\n", encoding="utf-8")
-            (root / "theme.yml").write_bytes(generate()[THEME_PATH])
+            (root / "theme.yml").write_bytes(generate_ports()[THEME_PATH])
             (root / "base.yml").write_text(
                 "disableStartupPopups: true\n"
                 "gui:\n  language: en\n  colorScheme: dark\n"
@@ -214,15 +214,15 @@ class LazygitIntegrationTest(unittest.TestCase):
                 "hello updated world\n", encoding="utf-8"
             )
             (repo / "Cargo.toml").write_text("updated\n", encoding="utf-8")
-            outputs = generate()
+            outputs = generate_ports()
             (root / "theme.yml").write_bytes(outputs[THEME_PATH])
             bat_source = root / "bat-source"
             (bat_source / "themes").mkdir(parents=True)
             (bat_source / "themes/iris-nocturne.tmTheme").write_bytes(
-                outputs[".config/bat/themes/iris-nocturne.tmTheme"]
+                outputs["bat/iris-nocturne.tmTheme"]
             )
             (root / "delta.gitconfig").write_bytes(
-                outputs[".config/git/themes/iris-nocturne.gitconfig"]
+                outputs["delta/iris-nocturne.gitconfig"]
             )
             (root / ".gitconfig").write_text(
                 f'[include]\n  path = "{root}/delta.gitconfig"\n'

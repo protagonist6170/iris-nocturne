@@ -34,7 +34,7 @@ jobs:
         env:
           IRIS_SNACKS_PATH: ${{ github.workspace }}/.ci/snacks.nvim
         run: python3 -B -m unittest discover -s tests -p '*_test.py' -v
-      - name: Check the legacy export and VSIX
+      - name: Check the VSIX and bundled theme
         run: |
           python3 -B build.py --output-root dist
           python3 -B build.py --output-root dist --check

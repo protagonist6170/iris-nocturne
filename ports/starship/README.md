@@ -1,7 +1,7 @@
 # Starship
 
 Copy [the palette table](iris-nocturne.toml) to the end of your `starship.toml`.
-To update, replace the marked block once. Select it at the top of the file,
+To update, replace the `[palettes.iris-nocturne]` table. Select it at the top of the file,
 before any table header:
 
 ```toml
@@ -10,7 +10,7 @@ palette = "iris-nocturne"
 
 Keep your prompt layout, modules, and other palettes unchanged. Set the Git status module's modified style to `changed` and its
 untracked style to `warning` to match the file tools. The `teal` alias uses
-`hint`. See the [managed-block workflow](../../docs/export.md#merging-configuration-blocks).
+`hint`.
 
 ## Updates and removal
 

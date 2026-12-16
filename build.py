@@ -1,101 +1,49 @@
-"""Export theme resources to an explicit directory using Python 3.11+."""
+"""Generate native themes or package the VS Code extension with Python 3.11+."""
 
 import argparse
-import os
-import pathlib
-import subprocess
+from pathlib import Path
 import sys
 
-from generator.exports import generate
-from generator.ports import check_layout, generate_ports
-
-
-def show_dotfiles_diff(path: pathlib.Path, relative: str, expected: bytes) -> None:
-    """Compare the current file with the rendered bytes on standard input."""
-    exists = path.exists()
-    if exists and not path.is_file():
-        raise ValueError(f"expected a regular file: {path}")
-    if not exists:
-        print(f"Missing: home/{relative}", flush=True)
-    result = subprocess.run(
-        [
-            "diff", "-u", "-L", f"home/{relative}", "-L", f"generated/{relative}",
-            path if exists else os.devnull, "-",
-        ],
-        input=expected,
-    )
-    if result.returncode not in (0, 1):
-        raise OSError(f"diff failed for {relative}")
+from generator.ports import check_layout, generate_ports, generate_vscode
 
 
 def main() -> int:
-    """Check or export only within an explicitly named destination."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--output-root",
-        type=pathlib.Path,
-        required=True,
-        help="export root for home-relative configs and theme packages",
-    )
-    parser.add_argument(
-        "--source-root",
-        type=pathlib.Path,
-        help="read the existing Starship config here (default: output root)",
-    )
-    parser.add_argument(
-        "--check", action="store_true", help="compare without writing"
-    )
-    parser.add_argument(
-        "--target", choices=("all", "dotfiles", "ports"), default="all",
-        help="resources to export or check (default: all)",
-    )
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--check", action="store_true", help="report differences without writing")
+    parser.add_argument("--target", choices=("ports", "vscode"), default="vscode")
     args = parser.parse_args()
-    if args.target == "ports" and args.source_root is not None:
-        parser.error("--target ports does not accept personal configuration (--source-root)")
-    if args.target == "ports" and args.output_root.is_symlink():
-        parser.error(f"refusing linked port root: {args.output_root}")
-    dotfiles = args.target == "dotfiles"
-    output_root = args.output_root.resolve()
+    root = args.output_root
     try:
-        source_root = (args.source_root or output_root).resolve()
-        if not source_root.is_dir() and (
-            args.source_root is not None or (dotfiles and args.check)
-        ):
-            raise ValueError(f"source root is not a directory: {source_root}")
+        if root.is_symlink():
+            raise ValueError(f"refusing linked output root: {root}")
         if args.target == "ports":
             outputs = generate_ports()
-            check_layout(output_root, outputs)
+            check_layout(root, outputs)
         else:
-            outputs = generate(source_root, dotfiles_only=dotfiles)
+            outputs = generate_vscode()
         different = []
-        for relative, data in outputs.items():
-            target = output_root / relative
-            if target.is_file() and target.read_bytes() == data:
-                continue
-            different.append(relative)
+        for name, data in outputs.items():
+            path = root
+            for part in Path(name).parts:
+                path = path / part
+                if path.is_symlink():
+                    raise ValueError(f"refusing linked output path: {path}")
+            if not path.is_file() or path.read_bytes() != data:
+                different.append(name)
         if args.check:
-            if dotfiles:
-                for relative in sorted(different):
-                    show_dotfiles_diff(output_root / relative, relative, outputs[relative])
-                print(f"{len(different)} of {len(outputs)} dotfiles theme exports differ.")
-                return int(bool(different))
-            if different:
-                print(
-                    "Theme output differs:\n  " + "\n  ".join(different),
-                    file=sys.stderr,
-                )
-                return 1
-            print(f"Theme outputs match ({len(outputs)} files).")
-            return 0
-        for relative in different:
-            target = output_root / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(outputs[relative])
-        print(f"Generated {len(different)} changed files in {output_root}.")
+            for name in different:
+                print(f"Missing or changed: {name}", file=sys.stderr)
+            return int(bool(different))
+        for name in different:
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(outputs[name])
+        print(f"Generated {len(different)} changed files in {root}.")
         return 0
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Theme build failed: {error}", file=sys.stderr)
-        return 2 if dotfiles and args.check else 1
+        return 1
 
 
 if __name__ == "__main__":

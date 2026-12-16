@@ -1,48 +1,100 @@
-"""Map the native exports to independently installable, tracked resources."""
+"""Assemble and validate all theme resources before writing any files."""
 
 from pathlib import Path
+import tomllib
 
-from .exports import generate
+from renderers import (
+    btop,
+    claude,
+    delta,
+    fzf,
+    ghostty,
+    lazygit,
+    ls_colors,
+    lsd,
+    neovim,
+    starship,
+    textmate,
+    vscode,
+    yazi,
+    zsh,
+)
 
-_PORT_PATHS = {
-    ".config/ghostty/themes/iris-nocturne": "ghostty/themes/iris-nocturne",
-    ".config/nvim/lua/iris_nocturne/palette.lua": "neovim/lua/iris_nocturne/palette.lua",
-    ".config/bat/themes/iris-nocturne.tmTheme": "bat/iris-nocturne.tmTheme",
-    ".config/git/themes/iris-nocturne.gitconfig": "delta/iris-nocturne.gitconfig",
-    ".config/btop/themes/iris-nocturne.theme": "btop/iris-nocturne.theme",
-    ".config/lazygit/themes/iris-nocturne.yml": "lazygit/iris-nocturne.yml",
-    ".config/starship.toml": "starship/iris-nocturne.toml",
-    ".config/yazi/flavors/iris-nocturne.yazi/flavor.toml": "yazi/iris-nocturne.yazi/flavor.toml",
-    ".config/yazi/flavors/iris-nocturne.yazi/tmtheme.xml": "yazi/iris-nocturne.yazi/tmtheme.xml",
-    ".config/lsd/icons.yaml": "lsd/icons.yaml",
-    ".config/lsd/colors.yaml": "lsd/colors.yaml",
-    ".config/ls-colors/iris-nocturne.sh": "ls-colors/iris-nocturne.sh",
-    ".config/fzf/iris-nocturne.sh": "fzf/iris-nocturne.sh",
-    ".config/zsh/themes/iris-nocturne.zsh": "zsh/iris-nocturne.zsh",
-    ".codex/themes/iris-nocturne.tmTheme": "codex/iris-nocturne.tmTheme",
-    ".claude/themes/iris-nocturne.json": "claude-code/iris-nocturne.json",
-    "vscode/iris-nocturne-color-theme.json": "vscode/themes/iris-nocturne-color-theme.json",
-}
+from . import source
+
+
+def _editor_colors(colors: dict[str, str]) -> dict[str, str]:
+    return {key: value for key, value in colors.items() if not key.startswith("terminal_")}
+
+
+def generate_vscode() -> dict[str, bytes]:
+    palette, rules = source.load_dark_theme()
+    return vscode.resources(_editor_colors(palette["colors"]), palette["ansi"], rules)
 
 
 def generate_ports() -> dict[str, bytes]:
-    # Never read a personal TOML file when producing the public Starship palette.
-    exports = generate(package_vscode=False)
-    unexpected = exports.keys() - _PORT_PATHS.keys()
-    if unexpected:
-        raise ValueError(f"missing port destinations for {sorted(unexpected)}")
-    return {dest: exports[src] for src, dest in _PORT_PATHS.items()}
+    palette, rules = source.load_dark_theme()
+    terminal_colors = palette["colors"]
+    # Add application-specific colors only to the exports that consume them.
+    colors = {
+        role: color
+        for role, color in terminal_colors.items()
+        if not role.startswith(("terminal_", "editor_"))
+    }
+    file_icons = source.load_file_icons(colors)
+    ansi = palette["ansi"]
+    xml = textmate.textmate_theme(terminal_colors, rules)
+    text_outputs = {
+        "zsh/iris-nocturne.zsh": zsh.shell_styles(colors),
+        "fzf/iris-nocturne.sh": fzf.shell_colors(terminal_colors),
+        "lsd/colors.yaml": lsd.color_theme(colors),
+        "lsd/icons.yaml": lsd.icon_theme(file_icons),
+        "lazygit/iris-nocturne.yml": lazygit.lazygit_theme(
+            terminal_colors, file_icons
+        ),
+        "claude-code/iris-nocturne.json": claude.claude_theme(
+            terminal_colors, ansi
+        ),
+        "ghostty/themes/iris-nocturne": ghostty.ghostty_theme(
+            terminal_colors, ansi
+        ),
+        "neovim/lua/iris_nocturne/palette.lua": neovim.neovim_palette(
+            {
+                role: color
+                for role, color in terminal_colors.items()
+                if not role.startswith("terminal_blame_")
+            },
+            ansi,
+        ),
+        "yazi/iris-nocturne.yazi/flavor.toml": (
+            yazi.yazi_flavor(terminal_colors, file_icons)
+        ),
+        "btop/iris-nocturne.theme": btop.btop_theme(
+            terminal_colors
+        ),
+        "delta/iris-nocturne.gitconfig": delta.delta_feature(
+            terminal_colors
+        ),
+        "ls-colors/iris-nocturne.sh": ls_colors.shell_colors(colors),
+        "starship/iris-nocturne.toml": starship.starship_palette(colors, ansi),
+    }
+    for relative, config in text_outputs.items():
+        if relative.endswith(".toml"):
+            tomllib.loads(config)
+    outputs = {
+        name: text.encode("utf-8") for name, text in text_outputs.items()
+    }
+    outputs["bat/iris-nocturne.tmTheme"] = xml
+    outputs["yazi/iris-nocturne.yazi/tmtheme.xml"] = xml
+    outputs["codex/iris-nocturne.tmTheme"] = xml
+    outputs["vscode/themes/iris-nocturne-color-theme.json"] = vscode.color_theme(
+        _editor_colors(terminal_colors), ansi, rules
+    )
+    return outputs
 
 
 def check_layout(root: Path, outputs: dict[str, bytes]) -> None:
-    """Reject stale theme files and links before writing. Never prune user files."""
-    for name in outputs:
-        path = root
-        for part in Path(name).parts:
-            path = path / part
-            if path.is_symlink():
-                raise ValueError(f"refusing linked port path: {path}")
-
+    """Reject stale files in the mixed generated and hand-written tree."""
     for path in sorted(root.rglob("*")):
         if not path.is_file():
             continue

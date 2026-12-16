@@ -1,4 +1,4 @@
-"""Check the build command, cross-application exports and configuration preservation."""
+"""Check the build command, cross-application exports and VSIX packaging."""
 
 import json
 import plistlib
@@ -12,101 +12,67 @@ from pathlib import Path
 from unittest import mock
 
 from generator import PROJECT_ROOT, source
-from generator.exports import generate
-from generator.managed_blocks import BEGIN, END
+from generator.ports import generate_ports
 
 
 class BuildTest(unittest.TestCase):
-    def test_build_from_another_directory_uses_the_requested_config_mirror(self):
+    def test_build_from_another_directory_packages_only_vscode(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "mirror/.config/starship.toml"
-            config.parent.mkdir(parents=True)
-            original = f'format = "custom"\n{BEGIN}\n{END}\n'.encode()
-            config.write_bytes(original)
             command = [
                 sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
-                "--source-root", "mirror", "--output-root", "exports",
+                "--output-root", "dist",
             ]
             subprocess.run(command, cwd=root, check=True, capture_output=True)
-            subprocess.run(
-                command + ["--check"], cwd=root, check=True, capture_output=True
+            subprocess.run(command + ["--check"], cwd=root, check=True, capture_output=True)
+            output = root / "dist"
+            self.assertEqual(list(output.iterdir()), [output / "vscode"])
+            self.assertEqual(
+                {p.name for p in (output / "vscode").iterdir()},
+                {"iris-nocturne.vsix", "iris-nocturne-color-theme.json",
+                 "iris-nocturne.css", "settings.example.json"},
             )
-
-            self.assertEqual(config.read_bytes(), original)
-            output = root / "exports"
-            self.assertTrue((output / "vscode/iris-nocturne.vsix").is_file())
-            self.assertTrue((output / ".config/ls-colors/iris-nocturne.sh").is_file())
-            starship = tomllib.loads(
-                (output / ".config/starship.toml").read_text(encoding="utf-8")
-            )
-            self.assertEqual(starship["format"], "custom")
-            self.assertIn("iris-nocturne", starship["palettes"])
-
-    def test_dotfiles_target_checks_only_home_exports_without_writing(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            command = [
-                sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
-                "--output-root", directory, "--target", "dotfiles",
-            ]
-            subprocess.run(command, check=True, capture_output=True)
-            self.assertFalse((root / "vscode").exists())
-            self.assertFalse((root / ".config/ls-colors/iris-nocturne.sh").exists())
-            subprocess.run(command + ["--check"], check=True, capture_output=True)
-
-            relative = ".config/lsd/colors.yaml"
-            changed = root / relative
-            changed.write_bytes(b"local: edit\n")
-            missing = ".claude/themes/iris-nocturne.json"
-            (root / missing).unlink()
-            result = subprocess.run(command + ["--check"], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1, result.stderr)
-            self.assertIn(f"--- home/{relative}", result.stdout)
-            self.assertIn(f"+++ generated/{relative}", result.stdout)
-            self.assertIn("-local: edit", result.stdout)
-            self.assertIn(f"Missing: home/{missing}", result.stdout)
-            self.assertEqual(changed.read_bytes(), b"local: edit\n")
-            self.assertFalse((root / missing).exists())
-
-            (root / ".config/starship.toml").write_text("# missing markers\n")
-            result = subprocess.run(command + ["--check"], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 2)
-            self.assertIn(".config/starship.toml", result.stderr)
+            theme = output / "vscode/iris-nocturne-color-theme.json"
+            self.assertEqual(theme.read_bytes(), generate_ports()["vscode/themes/iris-nocturne-color-theme.json"])
+            theme.write_bytes(b"changed")
+            result = subprocess.run(command + ["--check"], cwd=root, capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(theme.name.encode(), result.stderr)
+            self.assertEqual(theme.read_bytes(), b"changed")
 
     def test_terminal_ui_roles_affect_only_consuming_exports(self):
         with tempfile.TemporaryDirectory() as directory:
             theme_dir = shutil.copytree(source.THEME_DIR, Path(directory) / "theme")
             with mock.patch.object(source, "THEME_DIR", theme_dir):
-                original = generate()
+                original = generate_ports()
                 palette_path = theme_dir / "palette.json"
                 palette = json.loads(palette_path.read_text(encoding="utf-8"))
                 for role in palette["colors"]:
                     if role.startswith("terminal_"):
                         palette["colors"][role] = "#123456"
                 palette_path.write_text(json.dumps(palette), encoding="utf-8")
-                updated = generate()
+                updated = generate_ports()
         for name in (
-            ".config/bat/themes/iris-nocturne.tmTheme",
-            ".config/ghostty/themes/iris-nocturne",
-            ".config/fzf/iris-nocturne.sh",
-            ".config/nvim/lua/iris_nocturne/palette.lua",
-            ".config/lazygit/themes/iris-nocturne.yml",
-            ".config/yazi/flavors/iris-nocturne.yazi/flavor.toml",
+            "bat/iris-nocturne.tmTheme",
+            "ghostty/themes/iris-nocturne",
+            "fzf/iris-nocturne.sh",
+            "neovim/lua/iris_nocturne/palette.lua",
+            "lazygit/iris-nocturne.yml",
+            "yazi/iris-nocturne.yazi/flavor.toml",
         ):
             with self.subTest(name=name):
                 self.assertNotEqual(original[name], updated[name])
         for name in (
-            "vscode/iris-nocturne-color-theme.json",
-            ".config/zsh/themes/iris-nocturne.zsh",
-            ".config/starship.toml",
+            "vscode/themes/iris-nocturne-color-theme.json",
+            "zsh/iris-nocturne.zsh",
+            "starship/iris-nocturne.toml",
         ):
             with self.subTest(name=name):
                 self.assertEqual(original[name], updated[name])
 
     def test_terminal_fills_follow_workbench_layers(self):
-        outputs = generate()
-        workbench = json.loads(outputs["vscode/iris-nocturne-color-theme.json"])
+        outputs = generate_ports()
+        workbench = json.loads(outputs["vscode/themes/iris-nocturne-color-theme.json"])
         vs = workbench["colors"]
 
         def over(key, base):
@@ -121,7 +87,7 @@ class BuildTest(unittest.TestCase):
         selected = over("list.activeSelectionBackground", canvas)
         ghostty = dict(
             line.split(" = ", 1)
-            for line in outputs[".config/ghostty/themes/iris-nocturne"].decode().splitlines()
+            for line in outputs["ghostty/themes/iris-nocturne"].decode().splitlines()
             if " = " in line
         )
         self.assertEqual(ghostty["selection-background"], selected)
@@ -145,14 +111,14 @@ class BuildTest(unittest.TestCase):
             palette["editor_completion_selection"],
             vs["editorSuggestWidget.selectedBackground"],
         )
-        xml = plistlib.loads(outputs[".config/bat/themes/iris-nocturne.tmTheme"])
+        xml = plistlib.loads(outputs["bat/iris-nocturne.tmTheme"])
         defaults = xml["settings"][0]["settings"]
         self.assertEqual(defaults["lineHighlight"], vs["editor.lineHighlightBackground"])
         self.assertEqual(defaults["findHighlight"], ghostty["search-selected-background"])
         self.assertEqual(defaults["selection"], selected)
         self.assertEqual(xml["settings"][1:], workbench["tokenColors"])
 
-        claude = json.loads(outputs[".claude/themes/iris-nocturne.json"])["overrides"]
+        claude = json.loads(outputs["claude-code/iris-nocturne.json"])["overrides"]
         message = claude["userMessageBackground"]
         self.assertEqual(
             claude["selectionBg"], over("list.activeSelectionBackground", message)
@@ -161,7 +127,7 @@ class BuildTest(unittest.TestCase):
             claude["userMessageBackgroundHover"],
             over("chat.requestBubbleHoverBackground", message),
         )
-        delta = outputs[".config/git/themes/iris-nocturne.gitconfig"].decode()
+        delta = outputs["delta/iris-nocturne.gitconfig"].decode()
         self.assertIn(
             f'grep-match-word-style = "{ghostty["search-foreground"]} {ghostty["search-background"]}"',
             delta,
@@ -174,78 +140,12 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(claude[token], line)
             self.assertEqual(claude[token + "Word"], word)
 
-    def test_generation_preserves_source_configuration(self):
-        with tempfile.TemporaryDirectory() as directory:
-            home = Path(directory)
-            config = home / ".config/starship.toml"
-            config.parent.mkdir()
-            prefix = f'palette = "previous"\n{BEGIN}\r\n'.encode()
-            suffix = (
-                f"{END}\r\n# my prompt\n"
-                '[character]\r\nsuccess_symbol = "keep"'
-            ).encode()
-            original = prefix + suffix
-            config.write_bytes(original)
-            outputs = generate(home)
-            self.assertEqual(config.read_bytes(), original)
-            starship = outputs[".config/starship.toml"]
-            self.assertTrue(starship.startswith(prefix))
-            self.assertTrue(starship.endswith(suffix))
-            body = starship[len(prefix) : -len(suffix)]
-            self.assertNotIn(b"\n", body.replace(b"\r\n", b""))
-            config.write_bytes(starship)
-            self.assertEqual(
-                generate(home)[".config/starship.toml"], starship
-            )
-
-    def test_export_rejects_markers_that_move_a_following_setting(self):
-        relative = ".config/starship.toml"
-        for before, after in (
-            ("", 'palette = "iris-nocturne"'),
-            ("[character]\n", 'success_symbol = "keep"'),
-        ):
-            with (
-                self.subTest(after=after),
-                tempfile.TemporaryDirectory() as directory,
-            ):
-                root = Path(directory)
-                config = root / "source" / relative
-                config.parent.mkdir(parents=True)
-                original = (
-                    f"{before}{BEGIN}\n{END}\n\n# keep\n{after}\n"
-                )
-                config.write_text(original, encoding="utf-8")
-                output = root / "output"
-                command = [
-                    sys.executable, "-B",
-                    str(PROJECT_ROOT / "build.py"),
-                    "--source-root", str(root / "source"),
-                    "--output-root", str(output),
-                ]
-                for options in ([], ["--check"]):
-                    result = subprocess.run(
-                        command + options, capture_output=True, text=True
-                    )
-                    self.assertEqual(result.returncode, 1)
-                    self.assertIn(relative, result.stderr)
-                    self.assertIn("Move the markers", result.stderr)
-                    self.assertFalse(output.exists())
-                self.assertEqual(config.read_text(encoding="utf-8"), original)
-
     def test_exports_share_syntax_and_have_valid_formats(self):
-        outputs = generate()
-        self.assertTrue(
-            {
-                "vscode/iris-nocturne.vsix",
-                "vscode/iris-nocturne-color-theme.json",
-                "vscode/iris-nocturne.css",
-                "vscode/settings.example.json",
-            }.issubset(outputs),
-        )
-        xml = outputs[".config/bat/themes/iris-nocturne.tmTheme"]
-        self.assertEqual(outputs[".codex/themes/iris-nocturne.tmTheme"], xml)
+        outputs = generate_ports()
+        xml = outputs["bat/iris-nocturne.tmTheme"]
+        self.assertEqual(outputs["codex/iris-nocturne.tmTheme"], xml)
         self.assertEqual(
-            outputs[".config/yazi/flavors/iris-nocturne.yazi/tmtheme.xml"],
+            outputs["yazi/iris-nocturne.yazi/tmtheme.xml"],
             xml,
         )
         for name, data in outputs.items():
@@ -254,12 +154,12 @@ class BuildTest(unittest.TestCase):
                     tomllib.loads(data.decode("utf-8"))
 
     def test_representative_exports_use_palette_roles(self):
-        outputs = generate()
-        starship = outputs[".config/starship.toml"].decode("utf-8")
+        outputs = generate_ports()
+        starship = outputs["starship/iris-nocturne.toml"].decode("utf-8")
         starship_colors = tomllib.loads(starship)["palettes"]["iris-nocturne"]
         colors = source.load_dark_theme()[0]["colors"]
         neovim_palette = outputs[
-            ".config/nvim/lua/iris_nocturne/palette.lua"
+            "neovim/lua/iris_nocturne/palette.lua"
         ].decode("utf-8")
         for role in (
             "terminal_surface", "terminal_raised", "terminal_selection",
@@ -267,7 +167,7 @@ class BuildTest(unittest.TestCase):
         ):
             self.assertIn(f'["{role}"] = "{colors[role]}"', neovim_palette)
         yazi_theme = tomllib.loads(
-            outputs[".config/yazi/flavors/iris-nocturne.yazi/flavor.toml"].decode(
+            outputs["yazi/iris-nocturne.yazi/flavor.toml"].decode(
                 "utf-8"
             )
         )
@@ -278,7 +178,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(yazi_theme["indicator"]["parent"], {"bg": colors["terminal_inactive"]})
         self.assertEqual(yazi_theme["git"]["unstaged"]["fg"], colors["changed"])
         self.assertEqual(yazi_theme["git"]["untracked"]["fg"], colors["warning"])
-        btop_theme = outputs[".config/btop/themes/iris-nocturne.theme"].decode(
+        btop_theme = outputs["btop/iris-nocturne.theme"].decode(
             "utf-8"
         )
         for field, role in {

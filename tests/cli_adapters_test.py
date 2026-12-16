@@ -13,7 +13,7 @@ from unittest import mock
 
 import build
 from generator import source
-from generator.exports import generate
+from generator.ports import generate_ports
 
 
 def terminal_rgb(color: str) -> str:
@@ -34,7 +34,7 @@ class DeltaBlameTest(unittest.TestCase):
             home = pathlib.Path(directory)
             config = home / ".gitconfig"
             config.write_bytes(
-                generate()[".config/git/themes/iris-nocturne.gitconfig"]
+                generate_ports()["delta/iris-nocturne.gitconfig"]
                 + b"\n[delta]\n  features = iris-nocturne\n"
             )
             env = os.environ | {
@@ -79,16 +79,16 @@ class FileThemeTest(unittest.TestCase):
     def test_file_states_override_suffix_colors_and_icons_use_shared_glyphs(
         self,
     ):
-        outputs = generate()
+        outputs = generate_ports()
         colors = source.load_dark_theme()[0]["colors"]
         with tempfile.TemporaryDirectory() as directory:
             home = pathlib.Path(directory)
             for relative in (
-                ".config/ls-colors/iris-nocturne.sh",
-                ".config/lsd/colors.yaml",
-                ".config/lsd/icons.yaml",
+                "ls-colors/iris-nocturne.sh",
+                "lsd/colors.yaml",
+                "lsd/icons.yaml",
             ):
-                target = home / relative
+                target = home / ".config" / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(outputs[relative])
             (home / ".config/lsd/config.yaml").write_text(
@@ -193,7 +193,7 @@ class ExportValidationTest(unittest.TestCase):
             with (
                 mock.patch.object(source, "THEME_DIR", theme_dir),
                 mock.patch(
-                    "sys.argv", ["build.py", "--output-root", str(root / "output")]
+                    "sys.argv", ["build.py", "--target", "ports", "--output-root", str(root / "output")]
                 ),
                 redirect_stderr(errors),
             ):
@@ -209,7 +209,7 @@ class FzfThemeTest(unittest.TestCase):
     def test_color_fragment_is_consumable_without_changing_existing_options(
         self,
     ):
-        data = generate()[".config/fzf/iris-nocturne.sh"]
+        data = generate_ports()["fzf/iris-nocturne.sh"]
         with tempfile.TemporaryDirectory() as directory:
             fragment = pathlib.Path(directory) / "fzf.sh"
             fragment.write_bytes(data)
@@ -247,7 +247,7 @@ class FzfThemeTest(unittest.TestCase):
 @unittest.skipUnless(shutil.which("zsh"), "zsh required")
 class ZshThemeTest(unittest.TestCase):
     def test_fragment_handles_missing_plugin_and_existing_theme_prefixes(self):
-        data = generate()[".config/zsh/themes/iris-nocturne.zsh"]
+        data = generate_ports()["zsh/iris-nocturne.zsh"]
         colors = source.load_dark_theme()[0]["colors"]
         with tempfile.TemporaryDirectory() as directory:
             fragment = pathlib.Path(directory) / "theme.zsh"

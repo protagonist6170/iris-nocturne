@@ -40,8 +40,7 @@ Keep `icons.theme: fancy` to use the `icons.yaml` override.
 ### Shared file colors
 
 To follow the terminal palette, use ANSI color codes in your shell's
-`LS_COLORS` and completion settings. The `dotfiles` target leaves these
-settings to the shell.
+`LS_COLORS` and completion settings.
 
 For fixed Iris Nocturne colors, install [the RGB table](../ports/ls-colors/README.md) and source it before running lsd/fd or initializing completion.
 
