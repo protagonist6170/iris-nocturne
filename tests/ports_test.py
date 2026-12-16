@@ -1,11 +1,11 @@
 """A clean checkout should be usable without a private configuration tree."""
 
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
-from pathlib import Path
 
 from generator import PROJECT_ROOT
 from generator.ports import generate_ports
@@ -14,9 +14,20 @@ from generator.ports import generate_ports
 class PortsTest(unittest.TestCase):
     def build(self, root, *args, ok=True):
         result = subprocess.run(
-            [sys.executable, "-B", str(PROJECT_ROOT / "build.py"),
-             "--target", "ports", "--output-root", str(root), *args],
-            capture_output=True, text=True, cwd=root.parent,
+            [
+                sys.executable,
+                "-B",
+                str(PROJECT_ROOT / "build.py"),
+                "--target",
+                "ports",
+                "--output-root",
+                str(root),
+                *args,
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+            cwd=root.parent,
         )
         self.assertEqual(result.returncode == 0, ok, result.stderr)
         return result
@@ -47,7 +58,9 @@ class PortsTest(unittest.TestCase):
             self.assertEqual(readme.read_bytes(), b"manual notes\n")
             stale = root / "ghostty/themes/old-name"
             stale.write_bytes(b"obsolete")
-            self.assertIn("old-name", self.build(root, "--check", ok=False).stderr)
+            self.assertIn(
+                "old-name", self.build(root, "--check", ok=False).stderr
+            )
             self.assertTrue(stale.exists())
 
     def test_never_import_personal_settings_or_follow_output_links(self):
@@ -66,7 +79,9 @@ class PortsTest(unittest.TestCase):
             self.assertFalse((root / "ghostty").exists())
 
     def test_public_starship_snippet_only_contains_the_palette(self):
-        data = tomllib.loads(generate_ports()["starship/iris-nocturne.toml"].decode())
+        data = tomllib.loads(
+            generate_ports()["starship/iris-nocturne.toml"].decode()
+        )
         self.assertEqual(list(data), ["palettes"])
         self.assertEqual(list(data["palettes"]), ["iris-nocturne"])
 

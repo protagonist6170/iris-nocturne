@@ -2,16 +2,18 @@
 
 import json
 import pathlib
-import tomllib
 
-from generator.source import FileIcon, icons_by_basename
+from generator.source import FileIcon
+from generator.source import FileIcons
+from generator.source import icons_by_basename
+from generator.source import load_toml
 
 FILENAMES_PATH = pathlib.Path(__file__).with_name("lazygit-filenames.toml")
 
 
 def _load_filename_spellings() -> list[str]:
     """Load explicit native and common filename spellings for lazygit."""
-    source = tomllib.loads(FILENAMES_PATH.read_text(encoding="utf-8"))
+    source = load_toml(FILENAMES_PATH)
     names = source.get("filenames")
     if (
         set(source) != {"filenames"}
@@ -31,7 +33,7 @@ def _load_filename_spellings() -> list[str]:
 
 
 def custom_icons(
-    file_icons: dict[str, list[FileIcon]],
+    file_icons: FileIcons,
     filename_spellings: list[str],
 ) -> dict[str, dict[str, dict[str, str]]]:
     """Map shared icons to lazygit's exact basenames and dotted extensions."""
@@ -57,12 +59,13 @@ def custom_icons(
 
 def lazygit_theme(
     colors: dict[str, str],
-    file_icons: dict[str, list[FileIcon]],
+    file_icons: FileIcons,
 ) -> str:
     """Build the terminal palette without changing Git or editor settings.
 
-    Native filename matches precede extensions and are case-sensitive. Cover
-    known spellings explicitly. Unmatched names retain lazygit's native fallback.
+    Native filename matches precede extensions and are case-sensitive.
+    Cover known spellings explicitly. Unmatched names retain lazygit's
+    native fallback.
     """
     c = colors
     theme = {

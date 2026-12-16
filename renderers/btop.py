@@ -41,7 +41,9 @@ def btop_theme(colors: dict[str, str]) -> str:
         roles.update(
             {
                 f"{metric}_{position}": role
-                for position, role in zip(("start", "mid", "end"), gradient)
+                for position, role in zip(
+                    ("start", "mid", "end"), gradient, strict=True
+                )
             }
         )
     lines = ["# Iris Nocturne dark. Generated from theme/palette.json."]
@@ -49,4 +51,3 @@ def btop_theme(colors: dict[str, str]) -> str:
         f'theme[{key}]="{colors[role]}"' for key, role in roles.items()
     )
     return "\n".join(lines) + "\n"
-

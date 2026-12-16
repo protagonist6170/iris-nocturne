@@ -9,6 +9,7 @@ import select
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -21,20 +22,28 @@ if os.name == "posix":
 
 import build
 from generator.ports import generate_ports
-from generator.source import load_dark_theme, load_file_icons
+from generator.source import FileIcons
+from generator.source import load_dark_theme
+from generator.source import load_file_icons
 from renderers import lazygit
 
 THEME_PATH = "lazygit/iris-nocturne.yml"
-SNACKS_PATH = Path(os.environ.get(
-    "IRIS_SNACKS_PATH",
-    str(Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-        / "nvim/lazy/snacks.nvim"),
-))
+SNACKS_PATH = Path(
+    os.environ.get(
+        "IRIS_SNACKS_PATH",
+        str(
+            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+            / "nvim/lazy/snacks.nvim"
+        ),
+    )
+)
 
 
 def terminal_rgb(color: str) -> bytes:
     """Format a palette RGB color as terminal escape parameters."""
-    return ";".join(str(channel) for channel in bytes.fromhex(color[1:])).encode()
+    return ";".join(
+        str(channel) for channel in bytes.fromhex(color[1:])
+    ).encode()
 
 
 class LazygitThemeTest(unittest.TestCase):
@@ -48,14 +57,16 @@ class LazygitThemeTest(unittest.TestCase):
             f'inactiveBorderColor: ["{colors["terminal_border"]}"]', output
         )
         self.assertIn(
-            f'searchingActiveBorderColor: ["{colors["keyword"]}", "bold"]', output
+            f'searchingActiveBorderColor: ["{colors["keyword"]}", "bold"]',
+            output,
         )
         self.assertIn('selectedLineFgColor: ["bold"]', output)
         self.assertIn(
             f'selectedLineBgColor: ["{colors["terminal_raised"]}"]', output
         )
         self.assertIn(
-            f'inactiveViewSelectedLineBgColor: ["{colors["terminal_inactive"]}"]',
+            "inactiveViewSelectedLineBgColor: ["
+            f'"{colors["terminal_inactive"]}"]',
             output,
         )
         self.assertIn('nerdFontsVersion: "3"', output)
@@ -73,14 +84,19 @@ class LazygitThemeTest(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertEqual(
-                    icons["filenames"][name], {"icon": glyph, "color": colors[role]}
+                    icons["filenames"][name],
+                    {"icon": glyph, "color": colors[role]},
                 )
         self.assertEqual(icons["extensions"][".py"]["icon"], "\ue606")
         self.assertEqual(icons["extensions"][".cs"]["icon"], "\U000f031b")
-        self.assertTrue(all(name.startswith(".") for name in icons["extensions"]))
+        self.assertTrue(
+            all(name.startswith(".") for name in icons["extensions"])
+        )
 
-    def test_exact_names_precede_extensions_and_directories_win_name_conflicts(self):
-        shared = {
+    def test_exact_names_precede_extensions_and_directories_win_name_conflicts(
+        self,
+    ):
+        shared: FileIcons = {
             "files": [{"name": "special.py", "text": "F", "fg": "#123456"}],
             "dirs": [{"name": "special.py", "text": "D", "fg": "#234567"}],
             "exts": [{"name": "py", "text": "P", "fg": "#345678"}],
@@ -104,7 +120,16 @@ class LazygitThemeTest(unittest.TestCase):
                 with (
                     self.subTest(value=value),
                     mock.patch.object(lazygit, "FILENAMES_PATH", spellings),
-                    mock.patch("sys.argv", ["build.py", "--target", "ports", "--output-root", str(output_root)]),
+                    mock.patch(
+                        "sys.argv",
+                        [
+                            "build.py",
+                            "--target",
+                            "ports",
+                            "--output-root",
+                            str(output_root),
+                        ],
+                    ),
                     redirect_stderr(errors),
                 ):
                     self.assertEqual(build.main(), 1)
@@ -140,17 +165,30 @@ class LazygitIntegrationTest(unittest.TestCase):
                 "COLORTERM": "truecolor",
                 "LANG": "en_US.UTF-8",
             }
-            shutil.copytree(SNACKS_PATH, root / "snacks",
-                            ignore=shutil.ignore_patterns(".git"))
+            shutil.copytree(
+                SNACKS_PATH,
+                root / "snacks",
+                ignore=shutil.ignore_patterns(".git"),
+            )
             subprocess.run(
                 ["git", "init", "-q", str(repo)], env=env, check=True
             )
             (repo / "README.md").write_text("original\n", encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
             subprocess.run(
-                ["git", "-c", "user.name=Iris", "-c",
-                 "user.email=iris@example.invalid", "commit", "-qm", "fixture"],
-                cwd=repo, env=env, check=True,
+                [
+                    "git",
+                    "-c",
+                    "user.name=Iris",
+                    "-c",
+                    "user.email=iris@example.invalid",
+                    "commit",
+                    "-qm",
+                    "fixture",
+                ],
+                cwd=repo,
+                env=env,
+                check=True,
             )
             (repo / "README.md").write_text("updated\n", encoding="utf-8")
             (root / "theme.yml").write_bytes(generate_ports()[THEME_PATH])
@@ -162,21 +200,36 @@ class LazygitIntegrationTest(unittest.TestCase):
                 encoding="utf-8",
             )
             result = subprocess.run(
-                ["nvim", "--headless", "-u", "NONE", "-l",
-                 str(Path(__file__).with_name("neovim_test.lua")),
-                 str(root), str(root / "snacks")],
-                cwd=root, env=env, capture_output=True, text=True, timeout=40,
+                [
+                    "nvim",
+                    "--headless",
+                    "-u",
+                    "NONE",
+                    "-l",
+                    str(Path(__file__).with_name("neovim_test.lua")),
+                    str(root),
+                    str(root / "snacks"),
+                ],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                check=False,
+                text=True,
+                timeout=40,
             )
             output = result.stdout + result.stderr
             self.assertEqual(result.returncode, 0, output)
             self.assertIn("parent editing passed", output)
 
-    @unittest.skipUnless(shutil.which("bat") and shutil.which("delta"),
-                         "bat and delta required for native diff rendering")
+    @unittest.skipUnless(
+        shutil.which("bat") and shutil.which("delta"),
+        "bat and delta required for native diff rendering",
+    )
     def test_native_theme_icons_search_and_renderer_switch(self):
         colors = load_dark_theme()[0]["colors"]
         background_rgb16 = "/".join(
-            f"{channel:02x}" * 2 for channel in bytes.fromhex(colors["background"][1:])
+            f"{channel:02x}" * 2
+            for channel in bytes.fromhex(colors["background"][1:])
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -199,16 +252,29 @@ class LazygitIntegrationTest(unittest.TestCase):
                 ["git", "init", "-q", str(repo)], env=env, check=True
             )
             for name in (
-                "README.md", "Cargo.toml", "src/main.py", "tests/test.py"
+                "README.md",
+                "Cargo.toml",
+                "src/main.py",
+                "tests/test.py",
             ):
                 path = repo / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("hello original world\n", encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
             subprocess.run(
-                ["git", "-c", "user.name=Iris", "-c",
-                 "user.email=iris@example.invalid", "commit", "-qm", "fixture"],
-                cwd=repo, env=env, check=True,
+                [
+                    "git",
+                    "-c",
+                    "user.name=Iris",
+                    "-c",
+                    "user.email=iris@example.invalid",
+                    "commit",
+                    "-qm",
+                    "fixture",
+                ],
+                cwd=repo,
+                env=env,
+                check=True,
             )
             (repo / "README.md").write_text(
                 "hello updated world\n", encoding="utf-8"
@@ -226,7 +292,8 @@ class LazygitIntegrationTest(unittest.TestCase):
             )
             (root / ".gitconfig").write_text(
                 f'[include]\n  path = "{root}/delta.gitconfig"\n'
-                '[delta]\n  features = iris-nocturne\n', encoding="utf-8",
+                "[delta]\n  features = iris-nocturne\n",
+                encoding="utf-8",
             )
             env.update(
                 GIT_CONFIG_GLOBAL=str(root / ".gitconfig"),
@@ -235,7 +302,9 @@ class LazygitIntegrationTest(unittest.TestCase):
             )
             subprocess.run(
                 ["bat", "cache", "--build", "--source", str(bat_source)],
-                env=env, check=True, capture_output=True,
+                env=env,
+                check=True,
+                capture_output=True,
             )
             (root / "base.yml").write_text(
                 "disableStartupPopups: true\n"
@@ -255,9 +324,15 @@ class LazygitIntegrationTest(unittest.TestCase):
                 slave, termios.TIOCSWINSZ, struct.pack("HHHH", 48, 160, 0, 0)
             )
             process = subprocess.Popen(
-                ["lazygit", "-p", str(repo)], stdin=slave, stdout=slave,
-                stderr=slave, env=env, start_new_session=True,
-                preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),
+                [
+                    sys.executable,
+                    "-I",
+                    str(Path(__file__).with_name("launch.py")),
+                    str(slave),
+                    str(repo),
+                ],
+                pass_fds=(slave,),
+                env=env,
             )
             os.close(slave)
             output = bytearray()
@@ -275,7 +350,10 @@ class LazygitIntegrationTest(unittest.TestCase):
                         output.extend(chunk)
                         if b"\x1b]11;?" in chunk:
                             os.write(
-                                master, f"\x1b]11;rgb:{background_rgb16}\x1b\\".encode()
+                                master,
+                                (
+                                    f"\x1b]11;rgb:{background_rgb16}\x1b\\"
+                                ).encode(),
                             )
                         if expected in output:
                             return
@@ -290,7 +368,10 @@ class LazygitIntegrationTest(unittest.TestCase):
                 wait_for(b"Filter: matches")
                 wait_for(terminal_rgb(colors["keyword"]))
                 wait_for(b"48;2;" + terminal_rgb(colors["terminal_diff_add"]))
-                wait_for(b"48;2;" + terminal_rgb(colors["terminal_diff_add_emphasis"]))
+                wait_for(
+                    b"48;2;"
+                    + terminal_rgb(colors["terminal_diff_add_emphasis"])
+                )
                 os.write(master, b"|")
                 wait_for(b"{+updated+}")
                 self.assertIn(b"[-original-]", output)

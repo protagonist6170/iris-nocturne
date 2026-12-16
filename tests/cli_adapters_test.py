@@ -47,7 +47,12 @@ class DeltaBlameTest(unittest.TestCase):
             env.pop("BAT_THEME", None)
             env.pop("GIT_CONFIG_GLOBAL", None)
             result = subprocess.run(
-                ["delta", "--paging=never", "--true-color=always", "--color-only"],
+                [
+                    "delta",
+                    "--paging=never",
+                    "--true-color=always",
+                    "--color-only",
+                ],
                 cwd=home,
                 env=env,
                 input=fixture,
@@ -62,6 +67,7 @@ class DeltaBlameTest(unittest.TestCase):
                 ("terminal_blame_cool", "second"),
                 ("terminal_blame_warm", "third"),
             ],
+            strict=True,
         ):
             with self.subTest(content=content):
                 rgb = terminal_rgb(colors[role])
@@ -144,7 +150,9 @@ class FileThemeTest(unittest.TestCase):
                 "broken.png": "error",
             }.items():
                 with self.subTest(name=name):
-                    self.assertIn("38;2;" + terminal_rgb(colors[role]), lines[name])
+                    self.assertIn(
+                        "38;2;" + terminal_rgb(colors[role]), lines[name]
+                    )
             self.assertIn("\ue606", lines["plain.py"])
             self.assertIn("\ueaea", lines["picture.png"])
             self.assertIn("\ueaef", lines["archive.tar"])
@@ -193,7 +201,14 @@ class ExportValidationTest(unittest.TestCase):
             with (
                 mock.patch.object(source, "THEME_DIR", theme_dir),
                 mock.patch(
-                    "sys.argv", ["build.py", "--target", "ports", "--output-root", str(root / "output")]
+                    "sys.argv",
+                    [
+                        "build.py",
+                        "--target",
+                        "ports",
+                        "--output-root",
+                        str(root / "output"),
+                    ],
                 ),
                 redirect_stderr(errors),
             ):
@@ -225,7 +240,7 @@ class FzfThemeTest(unittest.TestCase):
                     "-c",
                     (
                         'source "$1"; '
-                        '[[ $FZF_DEFAULT_OPTS == '
+                        "[[ $FZF_DEFAULT_OPTS == "
                         '"--layout=reverse --no-sort" ]] || exit 1; '
                         'export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS '
                         '$IRIS_NOCTURNE_FZF_COLORS"; '
@@ -287,7 +302,7 @@ done
                 records[key] = value
             self.assertEqual(records["without_plugin.exists"], "0")
             self.assertEqual(
-                records["without_plugin.suggestion"], f'fg={colors["subtle"]}'
+                records["without_plugin.suggestion"], f"fg={colors['subtle']}"
             )
             self.assertEqual(records["with_plugin.theme"], "custom")
             self.assertEqual(records["style.customsecondary"], "iris-nocturne")
@@ -303,15 +318,24 @@ done
             }
             for prefix in ("", "custom", "free", "iris-nocturne"):
                 for key in (
-                    "command", "builtin", "function", "alias", "suffix-alias",
-                    "global-alias", "precommand", "hashed-command", "subcommand",
+                    "command",
+                    "builtin",
+                    "function",
+                    "alias",
+                    "suffix-alias",
+                    "global-alias",
+                    "precommand",
+                    "hashed-command",
+                    "subcommand",
                 ):
                     expected[prefix + key] = "function_reference"
                 expected[prefix + "reserved-word"] = "keyword"
                 expected[prefix + "path"] = "member"
             for key, role in expected.items():
                 with self.subTest(key=key):
-                    self.assertEqual(records["style." + key], f"fg={colors[role]}")
+                    self.assertEqual(
+                        records["style." + key], f"fg={colors[role]}"
+                    )
             self.assertEqual(
                 list(pathlib.Path(directory).iterdir()), [fragment]
             )

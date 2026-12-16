@@ -1,18 +1,17 @@
 """Render the yazi theme format from shared colors."""
 
-
 import json
 
-from generator.source import FileIcon
+from generator.source import FileIcons
 
 
-def yazi_flavor(
-    colors: dict[str, str], icons: dict[str, list[FileIcon]]
-) -> str:
+def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
     """Build a local flavor for Yazi 26.9 and its TextMate code preview."""
     c = colors
 
-    def style(fg: str | None = None, bg: str | None = None, **attributes: bool) -> str:
+    def style(
+        fg: str | None = None, bg: str | None = None, **attributes: bool
+    ) -> str:
         parts = [f'fg = "{c[fg]}"'] if fg else []
         if bg:
             background = "reset" if bg == "reset" else c[bg]
@@ -42,7 +41,7 @@ def yazi_flavor(
             "border_style": style("terminal_border"),
         },
         "indicator": {
-            # Keep each filename's foreground instead of reversing it into the row.
+            # Preserve each filename's foreground when highlighting the row.
             "parent": style(bg="terminal_inactive"),
             "current": style(bg="terminal_raised"),
             "preview": "{ underline = true }",
@@ -162,8 +161,10 @@ def yazi_flavor(
         ('mime = "**/image/*"', "preprocessor"),
         ('mime = "**/{audio,video}/*"', "warning"),
         (
-            'mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,'
-            'lzma,compress,archive,cpio,arj,xar,ms-cab*}"',
+            (
+                'mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,'
+                'lzma,compress,archive,cpio,arj,xar,ms-cab*}"'
+            ),
             "constant",
         ),
         ('mime = "**/application/{pdf,doc,rtf}"', "added"),
@@ -186,8 +187,7 @@ def yazi_flavor(
             name = json.dumps(icon["name"], ensure_ascii=False)
             text = json.dumps(icon["text"], ensure_ascii=False)
             lines.append(
-                f'  {{ {key} = {name}, text = {text}, '
-                f'fg = "{icon["fg"]}" }},'
+                f'  {{ {key} = {name}, text = {text}, fg = "{icon["fg"]}" }},'
             )
         lines.append("]")
     lines.append("conds = [")
@@ -210,4 +210,3 @@ def yazi_flavor(
         )
     lines.append("]")
     return "\n".join(lines) + "\n"
-

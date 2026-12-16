@@ -8,6 +8,33 @@ and deploys no themes. The [Neovim mapping checks](#neovim-integration)
 and [installed VS Code scenarios](vscode-validation.md#prepare-an-isolated-application)
 require separate environments and manual setup.
 
+## Python static checks
+
+Only static checks require Ruff and ty. From the repository root, install
+the pinned [`lint` group](../pyproject.toml) with pip 25.1 or later.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --group lint
+```
+
+Run the same read-only checks as CI.
+
+```sh
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/ty check
+```
+
+To apply the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html#3-python-style-rules)
+conventions used here, sort imports with `.venv/bin/ruff check --select I --fix .`
+and run `.venv/bin/ruff format .`. Split any remaining lines flagged by
+`E501` at 80 columns, including long strings and comments.
+
+Both tools target Python 3.11 and exclude the third-party checkout under
+`.ci/` and the syntax samples in `tests/fixtures/`. Some samples contain
+incomplete code, and highlighting tests depend on their exact line numbers.
+
 ## Python test suite
 
 Run the following command with Python 3.11 or later. The Python code uses
@@ -19,11 +46,11 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 
 | Test file | Coverage |
 |---|---|
-| `theme_source_test.py` | Color values, ANSI palette, and syntax input validation |
+| `theme_source_test.py` | Palette structure, RGB and ANSI values, invalid syntax scopes, conflicting base icons, and rejection before either target writes |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
 | `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, standalone Starship palette |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and VS Code package contents |
-| `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, settings limited to Iris, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
+| `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, rejection of invalid or unscoped appearance settings, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
 | `textmate_integration_test.py` | Actual Python, Markdown, JSON, YAML, and TOML syntax categories against palette roles in an isolated bat cache |
 | `cli_adapters_test.py` | delta blame backgrounds, lsd/fd attribute precedence and icons, fzf option preservation, Zsh styles, and invalid-input failure before writes |
 | `lazygit/theme_test.py` | Palette, shared icons and aliases, invalid-input failure before writes, native PTY/delta rendering, and isolated Snacks parent editing |

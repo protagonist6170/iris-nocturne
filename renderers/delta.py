@@ -31,7 +31,11 @@ def delta_feature(colors: dict[str, str]) -> str:
             f"{c['terminal_find_match_text']} {c['terminal_find_match']}"
         ),
         "blame-palette": " ".join(
-            (c["terminal_surface"], c["terminal_blame_cool"], c["terminal_blame_warm"])
+            (
+                c["terminal_surface"],
+                c["terminal_blame_cool"],
+                c["terminal_blame_warm"],
+            )
         ),
     }
     lines = [
@@ -42,4 +46,3 @@ def delta_feature(colors: dict[str, str]) -> str:
     ]
     lines.extend(f'    {key} = "{value}"' for key, value in styles.items())
     return "\n".join(lines) + "\n"
-

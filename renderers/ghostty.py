@@ -2,7 +2,7 @@
 
 
 def ghostty_theme(colors: dict[str, str], ansi: list[str]) -> str:
-    """Render the terminal background, selection, cursor, search, and ANSI palette."""
+    """Render background, selection, cursor, search, and ANSI colors."""
     values = {
         "background": colors["background"],
         "foreground": colors["foreground"],
@@ -22,4 +22,3 @@ def ghostty_theme(colors: dict[str, str], ansi: list[str]) -> str:
         f"palette = {index}={value}" for index, value in enumerate(ansi)
     )
     return "\n".join(lines) + "\n"
-

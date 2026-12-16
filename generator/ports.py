@@ -3,33 +3,37 @@
 from pathlib import Path
 import tomllib
 
-from renderers import (
-    btop,
-    claude,
-    delta,
-    fzf,
-    ghostty,
-    lazygit,
-    ls_colors,
-    lsd,
-    neovim,
-    starship,
-    textmate,
-    vscode,
-    yazi,
-    zsh,
-)
+from renderers import btop
+from renderers import claude
+from renderers import delta
+from renderers import fzf
+from renderers import ghostty
+from renderers import lazygit
+from renderers import ls_colors
+from renderers import lsd
+from renderers import neovim
+from renderers import starship
+from renderers import textmate
+from renderers import vscode
+from renderers import yazi
+from renderers import zsh
 
 from . import source
 
 
 def _editor_colors(colors: dict[str, str]) -> dict[str, str]:
-    return {key: value for key, value in colors.items() if not key.startswith("terminal_")}
+    return {
+        key: value
+        for key, value in colors.items()
+        if not key.startswith("terminal_")
+    }
 
 
 def generate_vscode() -> dict[str, bytes]:
     palette, rules = source.load_dark_theme()
-    return vscode.resources(_editor_colors(palette["colors"]), palette["ansi"], rules)
+    return vscode.resources(
+        _editor_colors(palette["colors"]), palette["ansi"], rules
+    )
 
 
 def generate_ports() -> dict[str, bytes]:
@@ -69,12 +73,8 @@ def generate_ports() -> dict[str, bytes]:
         "yazi/iris-nocturne.yazi/flavor.toml": (
             yazi.yazi_flavor(terminal_colors, file_icons)
         ),
-        "btop/iris-nocturne.theme": btop.btop_theme(
-            terminal_colors
-        ),
-        "delta/iris-nocturne.gitconfig": delta.delta_feature(
-            terminal_colors
-        ),
+        "btop/iris-nocturne.theme": btop.btop_theme(terminal_colors),
+        "delta/iris-nocturne.gitconfig": delta.delta_feature(terminal_colors),
         "ls-colors/iris-nocturne.sh": ls_colors.shell_colors(colors),
         "starship/iris-nocturne.toml": starship.starship_palette(colors, ansi),
     }
@@ -87,8 +87,8 @@ def generate_ports() -> dict[str, bytes]:
     outputs["bat/iris-nocturne.tmTheme"] = xml
     outputs["yazi/iris-nocturne.yazi/tmtheme.xml"] = xml
     outputs["codex/iris-nocturne.tmTheme"] = xml
-    outputs["vscode/themes/iris-nocturne-color-theme.json"] = vscode.color_theme(
-        _editor_colors(terminal_colors), ansi, rules
+    outputs["vscode/themes/iris-nocturne-color-theme.json"] = (
+        vscode.color_theme(_editor_colors(terminal_colors), ansi, rules)
     )
     return outputs
 
@@ -103,12 +103,22 @@ def check_layout(root: Path, outputs: dict[str, bytes]) -> None:
             continue
         if path.suffix == ".md" or path.name.startswith("LICENSE"):
             continue
-        if relative.startswith("neovim/") and path.suffix in {".lua", ".scm"} and path.name != "palette.lua":
+        if (
+            relative.startswith("neovim/")
+            and path.suffix in {".lua", ".scm"}
+            and path.name != "palette.lua"
+        ):
             continue
         if relative.startswith("vscode/extension/") and path.suffix in {
-            ".js", ".json", ".css", ".png", ".svg"
+            ".js",
+            ".json",
+            ".css",
+            ".png",
+            ".svg",
         }:
             continue
         if relative == "yazi/iris-nocturne.yazi/preview.png":
             continue
-        raise ValueError(f"unexpected port file: {relative} (remove stale exports manually)")
+        raise ValueError(
+            f"unexpected port file: {relative} (remove stale exports manually)"
+        )
