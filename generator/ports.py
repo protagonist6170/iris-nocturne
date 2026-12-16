@@ -3,22 +3,20 @@
 from pathlib import Path
 import tomllib
 
-from renderers import (
-    btop,
-    claude,
-    delta,
-    fzf,
-    ghostty,
-    lazygit,
-    ls_colors,
-    lsd,
-    neovim,
-    starship,
-    textmate,
-    vscode,
-    yazi,
-    zsh,
-)
+from renderers import btop
+from renderers import claude
+from renderers import delta
+from renderers import fzf
+from renderers import ghostty
+from renderers import lazygit
+from renderers import ls_colors
+from renderers import lsd
+from renderers import neovim
+from renderers import starship
+from renderers import textmate
+from renderers import vscode
+from renderers import yazi
+from renderers import zsh
 
 from . import source
 

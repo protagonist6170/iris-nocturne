@@ -62,6 +62,7 @@ class DeltaBlameTest(unittest.TestCase):
                 ("terminal_blame_cool", "second"),
                 ("terminal_blame_warm", "third"),
             ],
+            strict=True,
         ):
             with self.subTest(content=content):
                 rgb = terminal_rgb(colors[role])

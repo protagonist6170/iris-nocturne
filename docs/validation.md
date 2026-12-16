@@ -8,6 +8,27 @@ and deploys no themes. The [Neovim mapping checks](#neovim-integration)
 and [installed VS Code scenarios](vscode-validation.md#prepare-an-isolated-application)
 require separate environments and manual setup.
 
+## Python static checks
+
+Only static checks require Ruff and ty. From the repository root, install
+the pinned [`lint` group](../pyproject.toml) with pip 25.1 or later.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --group lint
+```
+
+Run the same read-only checks as CI.
+
+```sh
+.venv/bin/ruff check .
+.venv/bin/ty check
+```
+
+Both tools target Python 3.11 and exclude the third-party checkout under
+`.ci/` and the syntax samples in `tests/fixtures/`. Some samples contain
+incomplete code, and highlighting tests depend on their exact line numbers.
+
 ## Python test suite
 
 Run the following command with Python 3.11 or later. The Python code uses

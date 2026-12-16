@@ -1,6 +1,7 @@
 """Check the build command, cross-application exports and VSIX packaging."""
 
 import json
+from pathlib import Path
 import plistlib
 import shutil
 import subprocess
@@ -8,10 +9,10 @@ import sys
 import tempfile
 import tomllib
 import unittest
-from pathlib import Path
 from unittest import mock
 
-from generator import PROJECT_ROOT, source
+from generator import PROJECT_ROOT
+from generator import source
 from generator.ports import generate_ports
 
 

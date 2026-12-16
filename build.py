@@ -4,7 +4,9 @@ import argparse
 from pathlib import Path
 import sys
 
-from generator.ports import check_layout, generate_ports, generate_vscode
+from generator.ports import check_layout
+from generator.ports import generate_ports
+from generator.ports import generate_vscode
 
 
 def main() -> int:

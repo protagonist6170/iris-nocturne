@@ -25,7 +25,8 @@ def colored_lines(output):
         index = 0
         while index < len(codes):
             if codes[index:index + 2] == [38, 2]:
-                color = "#%02X%02X%02X" % tuple(codes[index + 2:index + 5])
+                red, green, blue = codes[index + 2:index + 5]
+                color = f"#{red:02X}{green:02X}{blue:02X}"
                 index += 4
             elif codes[index] in (0, 39):
                 color = None

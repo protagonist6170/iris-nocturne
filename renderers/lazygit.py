@@ -4,7 +4,8 @@ import json
 import pathlib
 import tomllib
 
-from generator.source import FileIcon, icons_by_basename
+from generator.source import FileIcon
+from generator.source import icons_by_basename
 
 FILENAMES_PATH = pathlib.Path(__file__).with_name("lazygit-filenames.toml")
 

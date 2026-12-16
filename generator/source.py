@@ -3,8 +3,8 @@
 import json
 import re
 import tomllib
-import unicodedata
 from typing import TypedDict
+import unicodedata
 
 from . import PROJECT_ROOT
 
@@ -136,7 +136,7 @@ class TokenRule(TypedDict):
 
 
 def resolve_token_rules(
-    colors: dict[str, str], tokens: list[dict]
+    colors: dict[str, str], tokens: object
 ) -> list[TokenRule]:
     """Resolve roles while preserving rule order and explicit empty styles."""
     if not isinstance(tokens, list):

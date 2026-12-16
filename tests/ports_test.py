@@ -1,11 +1,11 @@
 """A clean checkout should be usable without a private configuration tree."""
 
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
-from pathlib import Path
 
 from generator import PROJECT_ROOT
 from generator.ports import generate_ports

@@ -54,6 +54,8 @@ class VscodeTest(unittest.TestCase):
                 archive.read("extension.vsixmanifest")
             )
             identity = xml.find("{*}Metadata/{*}Identity")
+            if identity is None:
+                self.fail("VSIX manifest is missing its Identity element")
             self.assertEqual(identity.attrib["Version"], manifest["version"])
             self.assertEqual(
                 identity.attrib["Publisher"], manifest["publisher"]
@@ -80,7 +82,7 @@ class VscodeTest(unittest.TestCase):
             )
             self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(struct.unpack(">II", icon[16:24]), (256, 256))
-            self.assertEqual(xml.find("{*}Metadata/{*}Icon").text, icon_path)
+            self.assertEqual(xml.findtext("{*}Metadata/{*}Icon"), icon_path)
             self.assertTrue(any(
                 asset.attrib.get("Type")
                 == "Microsoft.VisualStudio.Services.Icons.Default"
@@ -428,7 +430,10 @@ class VscodeTest(unittest.TestCase):
             with self.subTest(surface=name):
                 variable = "--vscode-" + name.replace(".", "-")
                 match = re.search(re.escape(variable) + r":\s*(#[0-9a-fA-F]+)", css)
-                self.assertIsNotNone(match)
+                if match is None:
+                    self.fail(
+                        f"Missing hex color for {variable} in the stylesheet"
+                    )
                 self.assertEqual(match[1], theme[name])
         for color, names in {
             "#3D4063": (

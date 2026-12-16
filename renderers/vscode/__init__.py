@@ -5,7 +5,8 @@ import json
 from generator import PROJECT_ROOT
 from generator.source import TokenRule
 
-from . import theme, vsix
+from . import theme
+from . import vsix
 
 VERSION = vsix.VERSION
 EXPORT_DIR = "vscode"

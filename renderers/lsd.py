@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 import tomllib
 
-from generator.source import FileIcon, icons_by_basename, is_icon_glyph
+from generator.source import FileIcon
+from generator.source import icons_by_basename
+from generator.source import is_icon_glyph
 
 
 def color_theme(colors: dict[str, str]) -> str:
