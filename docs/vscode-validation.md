@@ -127,18 +127,20 @@ with it disabled:
 |---|---|
 | Editor groups | Single and split views share gradient progress; switching focus moves the inactive veil without intercepting input |
 | Native trees and section headers | Primary sidebar, secondary sidebar, and panel share transparent ordinary rows and section headers; hover uses `#A8A2EC1C`, active selection `#9DA9FF30`, inactive selection `#9DA9FF18`, and keyboard-only focus `#9DA9FF24` with the iris focus outline. Hover must not replace selection |
-| Tree Sticky Scroll | SCM Changes and Explorer folder headers, including multiple pinned ancestors, paint the same opaque viewport-aligned gradient as their region (`0 0 / 100% 100vh fixed no-repeat`). No deep solid stripe, scrolling text bleed, or dark shadow; a thin `#A7A1CF3B` separator remains. Repeat in the secondary sidebar and with the tree moved to the panel |
-| Tree drag and drop | Target feedback uses one `#9DA9FF40` layer, including selected targets and list/container targets, with iris insertion lines. Pinned targets retain their opaque gradient; active/inactive indentation guides use `#B1B6D040`/`#B1B6D01F` |
-| Editor Sticky Scroll | Pinned code and line numbers align with the editor gradient. Move and resize a floating editor and scroll Peek Definition and Peek References. Each preview follows its own canvas. Overlapping scopes cover the scrolling text even on hover |
-| Other interaction states | Check Explorer tints on toolbars, the activity bar, tabs, menu items, Quick Input, suggestions, Peek, Settings, Notebook, and editor and terminal selections. Check for a single fill on connected tabs. Hovered and selected extension rows both use Explorer hover in gradient mode |
-| Multi-file Diff | The editor gradient runs continuously through files and pinned headers. Scroll between files and check that code stays below the headers, borders and hover/focus states remain visible, and inserted and deleted lines retain their colors |
-| Floating content | Settings JSON, Settings UI, modal editors, Peek, suggestions, hovers, find, command input, action lists, menus, notifications, inline-chat affordances, editor/terminal voice widgets, and the browser pause message cover underlying content |
-| Welcome page | Walkthrough tiles match the opaque editor widget background and brighten on hover. The onboarding card and its nested editor backgrounds use the same color over the native `#0006` overlay and 8px blur |
+| Tree Sticky Scroll | SCM Changes and Explorer folder headers, including stacked ancestors, use opaque `#23345F` with a thin `#A7A1CF3B` separator. Check both sidebars and the panel for text bleed and double highlights |
+| Tree drag and drop | Target feedback uses one `#9DA9FF40` layer, including selected targets and list/container targets, with iris insertion lines. Pinned targets retain their solid fill and active/inactive indentation guides use `#B1B6D040`/`#B1B6D01F` |
+| Editor Sticky Scroll | Pinned code and line numbers use `#2C255B`, including in floating editors. Peek Definition and Peek References share `#3B3664` across the title, results, preview, and pinned rows. Check overlapping rows on hover |
+| Other interaction states | Check Explorer tints on toolbars, the activity bar, tabs, Settings, Notebook, and terminal selections. Expect `#4D4C81` on the current menu, Quick Input, Quick Fix, or Peek row and `#56568F` on the selected completion. Check for a single fill on connected tabs. Hovered and selected extension rows both use Explorer hover in gradient mode |
+| Multi-file Diff | The editor gradient continues behind files. Translated headers use opaque `#303C63` without moving or resizing the code. Check borders, hover, focus and inserted and deleted lines |
+| Information popups | Hover Git Blame, a symbol, and a diagnostic. Check parameter hints, completion details, token inspection, editor messages, toasts, tour tips, voice indicators, and browser pause messages. Expect `#3B3664` with no image or glass, including pointers, sidebar and panel menus, Peek and floating editors |
+| Quick Input | Open the Command Palette, then delete and retype `>` to switch between Quick Open and the Command Palette. Check the opaque `#3B3664` fill through the input, with no matches and after moving the picker |
+| Other panels | Settings, modal editors, Accessible View and onboarding each fit the original window gradient to their bounds without a tint. Completion, Quick Fix, menus, dialogs, Find, Rename, filters, debug toolbar, Inline Chat and the notification center retain their solid fill after resizing |
+| Welcome page | Walkthrough tiles match the opaque editor widget background and brighten on hover. The onboarding card and its nested editors share one gradient over the native `#0006` overlay and 8px blur |
 | Code | Python, C++, TS/TSX, Markdown, and configuration files preserve shared syntax categories and readable diagnostics and diffs |
-| Terminal | Pin a command with long output. Its background follows the panel or editor gradient. Hover adds one tint across both the prompt margin and the command text. ANSI backgrounds and selection remain legible |
-| Notebook and Output Sticky Scroll | Notebook headings follow the editor gradient. Output scopes follow the panel or sidebar gradient, including the gutter. Check nested rows and hover while scrolling |
+| Terminal | Pin a command with long output. Check the `#3D4063` backing and a single hover tint across the prompt margin and text. ANSI backgrounds and selection remain legible |
+| Notebook and Output Sticky Scroll | Notebook headings use `#2C255B`. Output scopes and their gutters use `#23345F` in the panel or sidebars. Check nested rows on hover |
 | Window changes | Resizing, changing panel height/visibility, scrolling, and relocating views preserve gradient alignment and usable controls |
-| Solid fallback | With the gradient disabled, side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |
+| Solid fallback | With the gradient disabled, popups use `#3B3664`. Side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |
 
 A successful installation or byte comparison does not verify rendering. Repeat
 visual review after VS Code upgrades because DOM selectors are not a stable
@@ -152,8 +154,8 @@ native fallback does not require CSS injection.
 
 Native Modern UI may also paint popup backgrounds in a frosted-glass `::before`
 layer while the popup element itself is transparent. Inspect that backing layer
-and the theme color separately in solid mode. Gradient mode keeps its existing
-opaque popup surfaces.
+and the theme color separately in solid mode. With the gradient enabled,
+verify the background image and glass layer as well as the base color.
 
 ## Workbench surface regression checks
 
@@ -170,6 +172,10 @@ If Playwright is bundled outside the checkout, set `NODE_PATH` to that environme
 `node_modules` directory. It is an optional validation dependency and is not
 packaged with Iris. Omit `--require-onboarding` to check only the inert fixtures
 after the welcome card has been dismissed.
+
+With the prepared macOS window focused and the welcome card dismissed,
+pass `--check-pickers` to exercise Quick Open, the Command Palette, and symbol
+search in the same input. These checks use the default keyboard shortcuts.
 
 With the welcome card dismissed and the vertical Activity Bar beside Explorer
 in the floating layout, pass `--check-sidebar-border` to check the screenshot
@@ -190,13 +196,14 @@ markers to the row and its containers to verify that the drop color is painted
 once. It records expected and computed styles in `tree-rows.json` under
 `--output`. Drag gestures and pinned rows are covered by visual acceptance.
 
-The script checks the real welcome card and its backdrop. It also constructs
+The script decodes the local PNG referenced by the workbench and checks the
+real welcome card and its backdrop. It also constructs
 inert native-class fixtures inside the running workbench, so VS Code's installed
 CSS and the generated Iris CSS determine their actual computed backgrounds.
 These cover dictation, inline chat, terminal voice, action lists, browser pause
 messages, sticky rows in editors, Peek, Notebook, Output and Terminal, and
 the multi-file diff canvas and pinned headers. A translated file header must
-clip the code beneath it without shifting the diff. Check the rendered terminal
+cover the code beneath it without shifting the diff. Check the rendered terminal
 separately because xterm also draws a canvas behind pinned text.
 No microphone capture, account sign-in, or assistant request is started. These
 fixtures validate styling, not those features' interaction flows. The ordinary
@@ -216,7 +223,8 @@ shared lock location, not the settings or workbench backup store.
 
 The settings text tests exercise escaped keys,
 comments, CRLF and nested theme colors directly on JSONC strings.
-Background checks cover idempotence, conditional
+Background checks cover the upgrade from inline CSS, PNG repair, ownership
+conflicts, recovery after interrupted image writes, idempotence, conditional
 restoration, CSS migration/order, resource failures, application locks, version
 reapplication and read-only inspection. Fault injection exercises progress
 checkpoints, uncertain edits, partial file rollback and retries that must preserve

@@ -1,6 +1,6 @@
 """Map colors and syntax rules to the VS Code theme and gradient stylesheet."""
 
-import base64
+import hashlib
 import re
 
 from generator.source import TokenRule
@@ -34,8 +34,8 @@ D_CHROME = {
     "EXTENSION_NOTICE_BORDER": "#A7A1CF52",
     "CHAT_INPUT": "#404B71",
     "FLOATING_SURFACE": "#3D4063",
-    "FLOATING_TINT_TOP": "#C9A1FE2E",
-    "FLOATING_TINT_BOTTOM": "#9DA9FF2E",
+    "POPUP_BACKGROUND": "#3B3664",
+    "POPUP_SELECTION": "#4D4C81",
     "FLOATING_TITLE_TOP": "#C9A1FE26",
     "FLOATING_TITLE_BOTTOM": "#9DA9FF14",
     "FLOATING_TITLE_BORDER": "#B4B6E23B",
@@ -102,10 +102,6 @@ _NATIVE_CHROME_ROLES = {
     ),
     "SELECTION": (
         "list.activeSelectionBackground",
-        "menu.selectionBackground",
-        "quickInputList.focusBackground",
-        "editorActionList.focusBackground",
-        "peekViewResult.selectionBackground",
         "settings.focusedRowBackground",
         "toolbar.activeBackground",
         "actionBar.toggledBackground",
@@ -171,8 +167,9 @@ _NATIVE_CHROME_ROLES = {
         "sideBarStickyScroll.border",
         "panelStickyScroll.border",
     ),
-    "FLOATING_SURFACE": (
-        "welcomePage.tileBackground",
+    # Popups share Neovim's fallback and current row. Keep ordinary controls
+    # and large panels on the workbench surface.
+    "POPUP_BACKGROUND": (
         "editorWidget.background",
         "editorSuggestWidget.background",
         "editorHoverWidget.background",
@@ -186,12 +183,21 @@ _NATIVE_CHROME_ROLES = {
         "peekViewEditor.background",
         "peekViewResult.background",
         "peekViewTitle.background",
-        "button.secondaryBackground",
-        "terminalStickyScroll.background",
         "editorActionList.background",
         "editorMarkerNavigation.background",
         "listFilterWidget.background",
         "debugToolBar.background",
+    ),
+    "POPUP_SELECTION": (
+        "menu.selectionBackground",
+        "quickInputList.focusBackground",
+        "editorActionList.focusBackground",
+        "peekViewResult.selectionBackground",
+    ),
+    "FLOATING_SURFACE": (
+        "welcomePage.tileBackground",
+        "button.secondaryBackground",
+        "terminalStickyScroll.background",
         "statusBarItem.prominentBackground",
     ),
     "FLOATING_INPUT": (
@@ -585,10 +591,22 @@ def stylesheet(
     workbench: dict[str, str], template: str, background: bytes
 ) -> bytes:
     """Use the native workbench colors for matching CSS placeholders."""
-    image_url = "data:image/png;base64," + base64.b64encode(background).decode(
-        "ascii"
+    tokens = (
+        D_CHROME
+        | workbench
+        | {
+            "BACKGROUND_HASH": hashlib.sha256(background).hexdigest(),
+            "PINNED_HOVER": _hover_on(
+                workbench["editorStickyScroll.background"]
+            ),
+            "PEEK_PINNED_HOVER": _hover_on(
+                workbench["peekViewEditor.background"]
+            ),
+            "OUTPUT_PINNED_HOVER": _hover_on(
+                workbench["panelStickyScroll.background"]
+            ),
+        }
     )
-    tokens = D_CHROME | workbench | {"BACKGROUND_IMAGE": image_url}
     return re.sub(
         r"\{\{([\w.]+)\}\}", lambda match: tokens[match[1]], template
     ).encode()

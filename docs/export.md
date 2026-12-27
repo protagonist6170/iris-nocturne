@@ -36,7 +36,8 @@ python3 -B build.py --output-root dist --check
 ```
 
 Install `dist/vscode/iris-nocturne.vsix` using the [VS Code guide](../ports/vscode/README.md).
-The other files in `dist/vscode/` are the color theme, CSS and example settings.
+The other files in `dist/vscode/` are the color theme, CSS, local background
+PNG and example settings. The CSS resolves the PNG relative to its own folder.
 The check returns 0 for a match and 1 on drift or a build error. It never writes files.
 Unrelated files left by previous builds are ignored. Install other applications' native
 themes directly from [ports](../ports/).

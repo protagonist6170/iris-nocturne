@@ -179,6 +179,7 @@ async function activate(context) {
     const workbench = path.join(vscode.env.appRoot, 'out/vs/code/electron-browser/workbench/workbench.html');
     const css = await fs.readFile(context.asAbsolutePath('background/iris-nocturne.css'), 'utf8');
     background = new Background({workbench, identity: `${vscode.version}:${product.commit}`,
+      imageSource: context.asAbsolutePath('background/iris-nocturne-dark.png'),
       profile: context.globalStorageUri.fsPath, storage: context.globalStorageUri.fsPath, css, settings: settings(),
       variables: {execPath: process.env.VSCODE_EXEC_PATH ?? process.execPath,
         workspaceFolder: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? ''}});

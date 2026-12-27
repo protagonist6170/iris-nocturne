@@ -145,6 +145,7 @@ async function activate(context) {
       await reviewedCommand('irisNocturne.restoreAppearance');
       const restored = await fs.readFile(workbench);
       assert.equal(digest(restored), context.globalState.get('originalWorkbenchHash'));
+      await assert.rejects(fs.stat(path.join(path.dirname(workbench), 'iris-nocturne-dark.png')), {code: 'ENOENT'});
       await writeReport('restoration', {originalWorkbenchRestored: true, themePickerOpened: true});
     },
     'irisValidation.migration': async () => {
@@ -278,7 +279,12 @@ async function activate(context) {
     terminal.sendText("printf '\\033[2J\\033[H\\033[38;2;138;191;255mIris Nocturne\\033[0m  ·  isolated validation\\n\\033[48;2;37;72;57m\\033[38;2;176;235;190m PASS \\033[0m  native theme + gradient\\n'", true);
     const html = await fs.readFile(workbench, 'utf8');
     const phase = html.includes('--iris-background') ? 'gradient' : 'solid';
-    if (phase === 'gradient') assert.ok(html.includes(backgroundCss), 'Inject the complete bundled CSS');
+    if (phase === 'gradient') {
+      assert.ok(html.includes(backgroundCss), 'Inject the complete bundled CSS');
+      const image = 'iris-nocturne-dark.png';
+      assert.deepEqual(await fs.readFile(path.join(path.dirname(workbench), image)),
+        await fs.readFile(path.join(extension.extensionPath, 'background', image)));
+    }
     await writeReport('native-' + phase, {
       version: vscode.version, appRoot, extensionPath: extension.extensionPath,
       themeVersion: manifest.version, backgroundSource: backgroundUri.fsPath,

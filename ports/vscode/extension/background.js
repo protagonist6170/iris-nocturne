@@ -23,6 +23,15 @@ async function optional(file) {
     throw error;
   }
 }
+async function readImage(file) {
+  try {
+    if (!(await fs.lstat(file)).isFile()) throw new Error('Expected a regular Iris background image file.');
+    return await fs.readFile(file);
+  } catch (error) {
+    if (error.code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
 async function atomic(file, content) {
   const temporary = file + '.' + crypto.randomUUID() + '.tmp';
   try {
@@ -102,8 +111,9 @@ class Background {
   // Queue admission follows completed reviews, not unrelated read-only work.
   get reviewRevision() { return this.#reviewRevision; }
 
-  constructor({workbench, identity, profile, css, settings, variables = {}, storage}) {
-    Object.assign(this, {workbench, identity, profile, css, settings, variables});
+  constructor({workbench, identity, profile, css, imageSource, settings, variables = {}, storage}) {
+    Object.assign(this, {workbench, identity, profile, css, imageSource, settings, variables});
+    this.imageFile = path.join(path.dirname(workbench), 'iris-nocturne-dark.png');
     this.directory = path.join(path.dirname(workbench), '.iris-nocturne');
     this.storage = storage ?? this.directory;
     this.stateFile = path.join(this.storage, 'background-state.json');
@@ -119,7 +129,9 @@ class Background {
     const state = await this.state();
     if (!state) return {status: 'unmanaged'};
     const current = await fs.readFile(this.workbench, 'utf8');
-    const changed = state.identity !== this.identity || state.expected !== hash(current);
+    const image = state.imageHash && await readImage(this.imageFile);
+    const changed = state.identity !== this.identity || state.expected !== hash(current) ||
+      (state.imageHash && (!image || hash(image) !== state.imageHash));
     return {status: changed ? 'changed' : 'ready', gradient: state.gradient};
   }
   async recover() {
@@ -179,11 +191,13 @@ class Background {
     if (![hash(journal.beforeHtml), journal.afterHash].includes(hash(current))) {
       throw new Error('The workbench changed during an unfinished transaction. Restore a clean application; Iris will not overwrite it.');
     }
+    if (journal.image?.before) await this.#syncImage(journal, true);
     if (!journal.rollback.html) {
       await atomic(this.workbench, journal.beforeHtml);
       journal.rollback.html = true;
       await atomic(this.journalFile, json(journal));
     }
+    if (journal.image && !journal.image.before) await this.#syncImage(journal, true);
     if (!journal.rollback.state) {
       if (journal.beforeState === undefined) await fs.rm(this.stateFile, {force: true});
       else await atomic(this.stateFile, journal.beforeState);
@@ -191,15 +205,51 @@ class Background {
       await atomic(this.journalFile, json(journal));
     }
   }
+  // The workbench resolves the CSS URL beside its HTML. The journal owns
+  // a temporary copy of the previous bytes only when replacing or removing it.
+  async #imageChange(journal) {
+    const state = journal.afterState;
+    const owner = journal.beforeState && JSON.parse(journal.beforeState).imageHash;
+    if (!state.gradient && !owner) return;
+    const current = await readImage(this.imageFile);
+    const before = current && hash(current);
+    if (current && before !== owner) {
+      if (!state.gradient) return; // Leave a third-party replacement alone.
+      throw new Error('The background image was created or changed outside Iris. Move it aside before reapplying.');
+    }
+    if (before !== state.imageHash) {
+      return {before, backup: current?.toString('base64')};
+    }
+  }
+  async #syncImage(journal, undo = false) {
+    const {before, backup} = journal.image;
+    const after = journal.afterState.imageHash;
+    const target = undo ? before : after;
+    const current = await readImage(this.imageFile);
+    const actual = current && hash(current);
+    if (actual === target) return;
+    if (actual !== (undo ? after : before)) {
+      throw new Error('The background image changed during the operation. Iris will not overwrite it.');
+    }
+    if (!target) return fs.unlink(this.imageFile);
+    const image = undo ? Buffer.from(backup, 'base64') : await fs.readFile(this.imageSource);
+    if (hash(image) !== target) throw new Error('The Iris image no longer matches this transaction.');
+    await atomic(this.imageFile, image);
+  }
   async #commit(journal) {
     try {
       const current = hash(await fs.readFile(this.workbench, 'utf8'));
       if (![hash(journal.beforeHtml), journal.afterHash].includes(current)) {
         throw new Error('The workbench changed during the operation. Nothing was overwritten.');
       }
+      // Recheck ownership after the user has reviewed the settings. Keep
+      // an interrupted commit's original image snapshot when resuming it.
+      journal.image ??= await this.#imageChange(journal);
       journal.rollback = {html: false, state: false};
       await atomic(this.journalFile, json(journal));
+      if (journal.image && journal.afterState.gradient) await this.#syncImage(journal);
       await atomic(this.workbench, journal.afterHtml);
+      if (journal.image && !journal.afterState.gradient) await this.#syncImage(journal);
       await atomic(this.stateFile, json(journal.afterState));
       await fs.rm(this.journalFile);
     } catch (error) {
@@ -260,6 +310,8 @@ class Background {
       afterHtml: html, afterState: state, intent,
       changes: changes.map((change) => ({...change, progress: 'pending'})),
       rollback: {html: false, state: false}};
+    // Detect conflicting files before presenting any settings edits.
+    if (changes.length) await this.#imageChange(journal);
     // Validation is unconditional; only producing a draft depends on the delta.
     const documents = await this.settings.plan(changes, this.#settingsInputs(journal), snapshot);
     const review = changes.length ? documents.map(({source}) => ({source})) : undefined;
@@ -365,6 +417,11 @@ class Background {
       }
       const html = render(state.base, state.imports, true, this.css);
       state.gradient = true;
+      state.imageHash = hash(await fs.readFile(this.imageSource));
+      if (this.css.includes('iris-nocturne-dark.png?v=') &&
+          !this.css.includes('iris-nocturne-dark.png?v=' + state.imageHash)) {
+        throw new Error('The bundled background image and stylesheet do not match. Reinstall Iris.');
+      }
       state.expected = hash(html);
       return this.transaction(state, html, changes, hash(current), reapply ? 'reapply' : 'enable', snapshot);
     }, reapply ? 'reapply' : 'enable', unsavedResources);
@@ -388,6 +445,7 @@ class Background {
       }
       const html = render(state.base, state.imports, false, this.css);
       state.gradient = false;
+      delete state.imageHash;
       state.expected = hash(html);
       state.saved = [];
       return this.transaction(state, html, changes, hash(current), intent, snapshot);

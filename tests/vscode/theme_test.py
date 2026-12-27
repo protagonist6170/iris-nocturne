@@ -1,5 +1,6 @@
 """Check VS Code's package contract and shared syntax/semantic behavior."""
 
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -105,6 +106,10 @@ class VscodeTest(unittest.TestCase):
             self.assertEqual(
                 archive.read("extension/background/iris-nocturne.css"),
                 self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"],
+            )
+            self.assertEqual(
+                archive.read("extension/background/iris-nocturne-dark.png"),
+                self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-dark.png"],
             )
             settings = archive.read(
                 "extension/background/settings.example.json"
@@ -261,14 +266,22 @@ class VscodeTest(unittest.TestCase):
                 self.palette["ansi"][index],
             )
 
-    def test_optional_background_is_self_contained_and_keeps_native_fallback(
+    def test_optional_background_uses_the_shared_local_png_and_native_fallback(
         self,
     ):
         stylesheet = self.outputs[
             f"{vscode.EXPORT_DIR}/iris-nocturne.css"
         ].decode()
         self.assertNotIn("{{", stylesheet)
-        self.assertIn("data:image/png;base64,", stylesheet)
+        image = (
+            PROJECT_ROOT / "assets/backgrounds/iris-nocturne-dark.png"
+        ).read_bytes()
+        self.assertEqual(
+            self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-dark.png"], image
+        )
+        digest = hashlib.sha256(image).hexdigest()
+        self.assertIn(f'url("./iris-nocturne-dark.png?v={digest}")', stylesheet)
+        self.assertNotIn("data:image/", stylesheet)
         self.assertNotIn("https://", stylesheet)
         self.assertIn(".editor-group-container:not(.active)::after", stylesheet)
         settings = json.loads(
@@ -365,10 +378,6 @@ class VscodeTest(unittest.TestCase):
             ),
             "#9DA9FF30": (
                 "list.activeSelectionBackground",
-                "menu.selectionBackground",
-                "quickInputList.focusBackground",
-                "editorActionList.focusBackground",
-                "peekViewResult.selectionBackground",
                 "tab.activeBackground",
                 "tab.selectedBackground",
                 "modernEditorTab.activeHoverBackground",
@@ -377,6 +386,12 @@ class VscodeTest(unittest.TestCase):
                 "notebook.selectedCellBackground",
                 "selection.background",
                 "terminal.selectionBackground",
+            ),
+            self.palette["colors"]["terminal_float_selection"]: (
+                "menu.selectionBackground",
+                "quickInputList.focusBackground",
+                "editorActionList.focusBackground",
+                "peekViewResult.selectionBackground",
             ),
             "#9DA9FF18": (
                 "list.inactiveSelectionBackground",
@@ -600,15 +615,21 @@ class VscodeTest(unittest.TestCase):
                     )
                 self.assertEqual(match[1], theme[name])
         for color, names in {
-            "#3D4063": (
+            self.palette["colors"]["terminal_float"]: (
                 "editorWidget.background",
-                "welcomePage.tileBackground",
+                "editorActionList.background",
+                "peekViewEditor.background",
+                "peekViewTitle.background",
+                "peekViewResult.background",
                 "editorSuggestWidget.background",
                 "editorHoverWidget.background",
                 "quickInput.background",
                 "menu.background",
                 "notifications.background",
                 "notificationCenterHeader.background",
+            ),
+            "#3D4063": (
+                "welcomePage.tileBackground",
                 "terminalStickyScroll.background",
                 "button.secondaryBackground",
                 "statusBarItem.prominentBackground",
@@ -660,6 +681,36 @@ class VscodeTest(unittest.TestCase):
             self.palette["colors"]["keyword"],
         )
         self.assertEqual(theme["editorStickyScroll.shadow"], "#00000000")
+
+    def test_fixed_popups_and_pinned_rows_do_not_repaint_the_canvas(self):
+        css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        theme = json.loads(
+            self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
+        )["colors"]
+        # The workbench and the four large panels own the two image rules.
+        self.assertEqual(css.count("var(--iris-background)"), 2)
+        self.assertNotIn("position-anchor:", css)
+        self.assertNotIn("anchor-scope:", css)
+        self.assertNotIn("background-image: inherit", css)
+        self.assertNotIn(":hover) > .context-view", css)
+        self.assertNotIn("var(--iris-region-background)", css)
+        for selector, role in (
+            (".browser-overlay-paused-message", "editorWidget.background"),
+            (".terminal-sticky-scroll", "terminalStickyScroll.background"),
+            (
+                ".notebook-sticky-scroll-container",
+                "editorStickyScroll.background",
+            ),
+            (".multiDiffEntry > .header", "multiDiffEditor.headerBackground"),
+        ):
+            with self.subTest(surface=selector):
+                self.assertRegex(
+                    css,
+                    re.escape(selector)
+                    + r"\s*\)?\s*\{[^}]*background:\s*"
+                    + theme[role]
+                    + r" !important;",
+                )
 
     def test_tree_surfaces_have_solid_fallbacks(self):
         theme = json.loads(

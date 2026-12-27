@@ -39,6 +39,7 @@ class BuildTest(unittest.TestCase):
                     "iris-nocturne.vsix",
                     "iris-nocturne-color-theme.json",
                     "iris-nocturne.css",
+                    "iris-nocturne-dark.png",
                     "settings.example.json",
                 },
             )

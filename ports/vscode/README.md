@@ -5,10 +5,9 @@ and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.18** includes the theme, iris icon, embedded background, background
+**Version 0.1.26** includes the theme, iris icon, local background PNG, background
 manager, settings example, this guide, and the MIT license. Share only
-`iris-nocturne.vsix`: no source checkout, build tools, image download, or separate
-CSS loader is needed.
+`iris-nocturne.vsix`. No separate image download or CSS loader is needed.
 
 ## Compatibility
 
@@ -184,6 +183,15 @@ and backs up the current version; it never restores an older workbench over a
 newer application. Internal UI selectors can change, so recheck the visual
 result after updates. If the gradient is enabled, run Reapply Background after
 installing a VSIX with updated Iris assets.
+When upgrading from 0.1.24, run **Reapply Background** and reload the window
+to replace the inline image with the packaged PNG.
+
+Iris places `iris-nocturne-dark.png` beside `workbench.html` when enabling the
+gradient. Its relative URL includes the image hash so updates refresh the
+cached background. Reapply restores a missing PNG. Disable and Restore remove
+the copy only if it still matches the recorded hash. If another file occupies
+that path, move it aside before reapplying.
+
 When upgrading from 0.1.15 or earlier, review and save the two Terminal Sticky Scroll
 colors if prompted, then run **Reapply Background** again and reload the window.
 
@@ -260,7 +268,7 @@ search only the current match should be gold. Try `2yy` and preview
 Inspect single and split editors, switch focus, and open Python, C++, TSX, the
 terminal, and a Notebook with existing output. Sidebars and editor groups should
 progress from purple to blue, with a subtle veil over inactive editor groups.
-Lists, menus, toolbars, tabs, Notebook cells, and terminal selections share the
+Explorer lists, toolbars, tabs, Notebook cells, and terminal selections share the
 Explorer tints. Hover uses `#A8A2EC1C`, selection uses `#9DA9FF30`, inactive
 selection uses `#9DA9FF18`, and keyboard focus uses `#9DA9FF24`. Buttons,
 tiles, and sliders blend the hover tint with their own base color.
@@ -280,27 +288,28 @@ use a blue tint, and the current execution line uses a separate teal tint.
 The Source Control graph uses sky blue, lavender, and teal for its first three
 lanes and iris blue for the base reference. Reference labels share these colors.
 
-In gradient mode, code completions and their documentation, hover help,
-diagnostics, parameter hints, and Quick Fix menus cover the code with the
-editor gradient at their screen position. The selected completion keeps
-the same fill as Neovim (`#56568F`) throughout the window.
+Popups use the opaque Neovim float color `#3B3664` in every region, including
+inside floating editors. This covers the Command Palette, Quick Open, Git Blame,
+documentation, diagnostics, completion, Quick Fix, Find, Rename, Inline Chat,
+menus and notifications. Peek titles, results, previews and pinned lines share
+that fill. Inputs reveal the same surface through their borders. Moving a popup
+or scrolling the code beneath it leaves its color unchanged.
 
-Floating editors, Settings, Peek, and onboarding each have their own opaque
-violet-to-blue background. Quick Input, custom menus and dialogs, and the
-notification center retain 72% of the gradient. Workbench tooltips, Find,
-Rename, and notification toasts retain 50%.
-Native macOS menus and dialogs keep their system appearance.
+Menu, picker, Quick Fix, and Peek selections use `#4D4C81`. The selected
+completion keeps `#56568F`. Popup borders use `#6E6A92`, with iris-blue title
+accents. Native macOS menus and dialogs keep their system appearance.
 
-Pinned code and line numbers follow their editor's gradient, including in
-Peek and floating editors. Notebook headings, Output scopes, and terminal
-commands follow the surrounding background as you scroll. Multi-file diffs
-share the editor gradient across files and pinned headers. Older VS Code builds
-without scoped CSS anchors keep the solid diff background.
+In gradient mode, floating editors, Settings, onboarding and Accessible View
+each fit the original window gradient to their own bounds without an extra tint.
+Pinned rows use fixed fills to cover scrolling content. Code, line numbers and
+Notebook headings use `#2C255B`. Sidebar and panel trees and Output scopes use
+`#23345F`. Terminal commands use `#3D4063` behind xterm's transparent canvas.
+Multi-file diff headers use `#303C63` above the continuous editor gradient.
 
 Extension updates have an inset notice. In gradient mode, the Preview badge in
 extension details uses the current Find match fill, and hovered and selected
-extensions both use Explorer's hover tint. Input fields and dropdowns share
-the same muted blue-violet fill (`#303453`). In gradient mode, the Chat input
+extensions both use Explorer's hover tint. Ordinary input fields and dropdowns
+use a muted blue-violet fill (`#303453`). In gradient mode, the Chat input
 in the secondary sidebar uses a softer blue (`#404B71`). Chat and filter
 placeholders stay at `#929FC1`. Inline code in hovers and Settings uses a lighter
 violet-gray background (`#464A6C`). Inlay hints use a lighter blue-gray (`#BBC0DA`).
@@ -322,9 +331,10 @@ offline and error icons use coral. Their labels keep the light foreground.
 ## Package and development
 
 The generator packages this guide verbatim as the installed README. A source
-checkout builds four files under `dist/vscode/`: `iris-nocturne.vsix`,
-`iris-nocturne-color-theme.json`, `iris-nocturne.css`, and `settings.example.json`.
-Only the VSIX needs to be distributed.
+checkout builds five files under `dist/vscode/`. Keep `iris-nocturne.css` and
+`iris-nocturne-dark.png` together when inspecting the standalone exports.
+The other files are `iris-nocturne-color-theme.json`, `settings.example.json`
+and `iris-nocturne.vsix`. Only the VSIX needs to be distributed.
 
 The native theme reuses shared TextMate rules, semantic categories, and all
 16 terminal ANSI colors. The extension icon is a 256 by 256 PNG. Its editable

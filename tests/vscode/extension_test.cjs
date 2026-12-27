@@ -233,7 +233,9 @@ async function fixture(t, theme = 'Iris Nocturne') {
       showErrorMessage: async (message) => { messages.push(message); },
     },
   };
-  const context = {globalStorageUri: {fsPath: path.join(root, 'storage')}, asAbsolutePath: () => css, subscriptions: []};
+  const context = {globalStorageUri: {fsPath: path.join(root, 'storage')}, subscriptions: [],
+    asAbsolutePath: (name) => name === 'background/iris-nocturne-dark.png'
+      ? path.resolve(__dirname, '../../assets/backgrounds/iris-nocturne-dark.png') : css};
   const localRequire = createRequire(ENTRY);
   const exports = {};
   const activate = async () => {

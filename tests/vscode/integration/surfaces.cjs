@@ -14,7 +14,45 @@ const {values} = parseArgs({options: {
   'require-onboarding': {type: 'boolean', default: false},
   'check-sidebar-border': {type: 'boolean', default: false},
   'check-tree-rows': {type: 'boolean', default: false},
+  'check-pickers': {type: 'boolean', default: false},
 }});
+
+// Quick Open and the Command Palette reuse the same widget, even mid-query.
+async function checkPickers(page) {
+  const widget = page.locator('.quick-input-widget:visible');
+  const input = widget.locator('.quick-input-box input');
+  const check = async (name, prefix) => {
+    await input.waitFor({timeout: 5000});
+    const sample = await input.evaluate(field => {
+      const style = getComputedStyle(field.closest('.quick-input-widget'));
+      return {value: field.value, fill: style.backgroundColor, image: style.backgroundImage,
+        input: getComputedStyle(field.closest('.monaco-inputbox')).backgroundColor};
+    });
+    console.log(name, sample);
+    assert.equal(sample.value, prefix, name);
+    assert.equal(sample.fill, 'rgb(59, 54, 100)', name);
+    assert.equal(sample.image, 'none', name);
+    assert.equal(sample.input, 'rgba(0, 0, 0, 0)', name);
+  };
+  await page.keyboard.press('Meta+p');
+  try {
+    await check('Quick Open', '');
+    await input.press('Shift+Period');
+    await check('Command Palette', '>');
+    await input.fill('>iris-no-such-command-93725');
+    await check('Empty command results', '>iris-no-such-command-93725');
+    await input.fill('>');
+    await input.press('Backspace');
+    await check('Return to files', '');
+    await input.press('Shift+Digit2');
+    await check('Go to Symbol', '@');
+    await input.press('Escape');
+    await page.keyboard.press('Meta+Shift+p');
+    await check('Command Palette shortcut', '>');
+  } finally {
+    await page.keyboard.press('Escape');
+  }
+}
 
 async function explorerRowColors(page) {
   const tree = page.locator('.explorer-folders-view [role="tree"]');
@@ -169,8 +207,9 @@ async function main() {
     });
     assert.ok(page, 'The running workbench must be inside --root, never the daily application');
     await page.locator('.monaco-workbench').waitFor();
+    if (values['check-pickers']) await checkPickers(page);
     if (values['require-onboarding']) await page.locator('.onboarding-a-card').waitFor();
-    const result = await page.evaluate(() => {
+    const result = await page.evaluate(async () => {
       const workbench = document.querySelector('.monaco-workbench');
       const host = document.createElement('div');
       host.dataset.irisSurfaceProbe = '';
@@ -179,6 +218,13 @@ async function main() {
       // workbench cascade without signing in or starting microphone capture.
       // Read the reference color outside the probe fixtures.
       const native = getComputedStyle(workbench);
+      if (native.backgroundImage === 'none') throw new Error('Enable the Iris gradient before checking popups');
+      const source = native.backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+      const local = new URL('./iris-nocturne-dark.png', document.baseURI);
+      if (!source?.startsWith(local.href + '?v=')) throw new Error('Expected the local Iris PNG');
+      const image = new Image();
+      image.src = source;
+      await image.decode();
       const nativeColor = (variable) => {
         const style = document.createElement('span').style;
         style.color = native.getPropertyValue(variable).trim();
@@ -186,52 +232,73 @@ async function main() {
         return style.color;
       };
       const floatingSurface = nativeColor('--vscode-welcomePage-tileBackground');
+      const popup = nativeColor('--vscode-editorWidget-background');
       const clear = 'rgba(0, 0, 0, 0)';
       const selected = 'rgba(157, 169, 255, 0.19)';
-      // Let Chromium normalize the alpha values in the same way as the theme.
-      const canvas = (veil) => {
-        const style = document.createElement('span').style;
-        const tint = 'linear-gradient(#C9A1FE2E, #9DA9FF2E)';
-        const overlay = veil ? `linear-gradient(${veil}, ${veil}), ` : '';
-        style.backgroundImage = overlay + tint + ', ' + native.backgroundImage;
-        return style.backgroundImage;
-      };
-      const images = {editor: native.backgroundImage, panel: canvas(), list: canvas('#3D406347'), hint: canvas('#3D406380')};
+      // Panels fit the unmodified window image to their own bounds.
+      const editorPinned = nativeColor('--vscode-editorStickyScroll-background');
+      const treePinned = nativeColor('--vscode-sideBarStickyScroll-background');
+      const diffPinned = nativeColor('--vscode-multiDiffEditor-headerBackground');
       const fixtures = [
-        ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], floatingSurface, 'hint'],
-        ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], floatingSurface, 'list'],
-        ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], floatingSurface, 'hint'],
-        ['action-list', ['action-widget'], floatingSurface, 'list'],
-        ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], floatingSurface, 'hint'],
+        ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], popup],
+        ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], popup],
+        ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], popup],
+        ['action-list', ['action-widget'], popup],
+        ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], popup],
         ['diff-canvas', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard'], clear],
-        ['diff-header', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header'], clear],
+        ['diff-header', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header'], diffPinned],
         ['diff-header-content', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header', 'header-content'], clear],
         ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], floatingSurface, 'panel'],
         ['onboarding-card', ['onboarding-a-card'], floatingSurface, 'panel'],
-        ['peek', ['part editor', 'monaco-editor', 'peekview-widget'], floatingSurface, 'panel'],
-        ['peek-results', ['part editor', 'peekview-widget', 'body', 'ref-tree', 'monaco-list-rows'], clear],
-        ['quick-input', ['quick-input-widget'], floatingSurface, 'list'],
-        ['suggestions', ['part editor', 'monaco-editor', 'editor-widget suggest-widget'], floatingSurface, 'editor'],
-        ['suggestion-details', ['part editor', 'monaco-editor', 'suggest-details-container', 'suggest-details'], floatingSurface, 'editor'],
-        ['quick-fix', ['part editor', 'monaco-editor', 'context-view', 'action-widget action-widget-animated'], floatingSurface, 'editor'],
-        ['workbench-suggestions', ['workbench-suggest-widget'], floatingSurface, 'list'],
-        ['modal-suggestions', ['part editor modal-editor-part', 'monaco-editor', 'suggest-widget'], floatingSurface, 'list'],
-        ['peek-hover', ['part editor', 'peekview-widget', 'monaco-editor', 'monaco-resizable-hover'], floatingSurface, 'hint'],
-        ['menu', ['monaco-menu-container'], floatingSurface, 'list'],
-        ['dropdown', ['monaco-select-box-dropdown-container'], floatingSurface, 'list'],
-        ['dialog', ['monaco-dialog-modal-block', 'dialog-shadow', 'monaco-dialog-box'], floatingSurface, 'list'],
-        ['notification-center', ['notifications-center'], floatingSurface, 'list'],
-        ['toast', ['notifications-toasts', 'notification-toast notification-fade-in-done'], floatingSurface, 'hint'],
+        ['accessible-view', ['accessible-view'], floatingSurface, 'panel'],
+        ['peek', ['part editor', 'monaco-editor', 'peekview-widget'], popup],
+        ['peek-title', ['part editor', 'peekview-widget', 'head'], clear],
+        ['settings-hover', ['part editor', 'editor-instance', 'settings-editor', 'monaco-hover'], popup],
+        ['onboarding-menu', ['onboarding-a-card', 'monaco-menu-container'], popup],
+        ['accessible-hover', ['accessible-view', 'monaco-hover'], popup],
+        ['modal-peek', ['part editor modal-editor-part', 'monaco-editor', 'peekview-widget'], popup],
+        ['quick-input', ['quick-input-widget'], popup],
+        ['suggestions', ['part editor', 'monaco-editor', 'editor-widget suggest-widget'], popup],
+        ['suggestion-details', ['part editor', 'monaco-editor', 'suggest-details-container', 'suggest-details'], popup],
+        ['workbench-details', ['workbench-suggest-widget', 'suggest-details'], popup],
+        ['quick-fix', ['part editor', 'monaco-editor', 'context-view', 'action-widget action-widget-animated'], popup],
+        ['workbench-suggestions', ['workbench-suggest-widget'], popup],
+        ['modal-suggestions', ['part editor modal-editor-part', 'monaco-editor', 'suggest-widget'], popup],
+        ['peek-hover', ['part editor', 'peekview-widget', 'monaco-editor', 'monaco-resizable-hover'], popup],
+        ['modal-hover', ['part editor modal-editor-part', 'monaco-editor', 'monaco-resizable-hover'], popup],
+        ['menu', ['monaco-menu-container'], popup],
+        ['dropdown', ['monaco-select-box-dropdown-container'], popup],
+        ['sidebar-tooltip', ['part sidebar', 'monaco-hover workbench-hover'], popup],
+        ['aux-menu', ['part auxiliarybar', 'monaco-menu-container'], popup],
+        ['panel-hover', ['part panel', 'monaco-hover workbench-hover'], popup],
+        ['comment', ['part editor', 'monaco-editor', 'comment-thread-floating-widget'], popup],
+        ['feedback', ['agent-feedback-widget-item'], popup],
+        ['color-picker', ['standalone-colorpicker'], popup],
+        ['inline-hints', ['monaco-editor', 'inlineSuggestionsHints withBorder'], popup],
+        ['dialog', ['monaco-dialog-modal-block', 'dialog-shadow', 'monaco-dialog-box'], popup],
+        ['notification-center', ['notifications-center'], popup],
+        ['notification-title', ['notifications-center', 'notifications-center-header'], clear],
+        ['keybinding', ['defineKeybindingWidget'], popup],
+        ['tree-filter', ['monaco-list', 'monaco-tree-type-filter'], popup],
+        ['find-options', ['findOptionsWidget'], popup],
+        ['simple-find', ['simple-find-part'], popup],
+        ['replace', ['simple-fr-find-part-wrapper'], popup],
+        ['toast', ['notifications-toasts', 'notification-toast notification-fade-in-done'], popup],
         ['toast-list', ['notification-toast', 'notifications-list-container'], clear],
-        ['hover', ['monaco-hover workbench-hover'], floatingSurface, 'hint'],
-        ['editor-hover', ['part editor', 'monaco-editor', 'monaco-resizable-hover'], floatingSurface, 'editor'],
+        ['workbench-hover', ['workbench-hover-container', 'monaco-hover workbench-hover'], popup],
+        ['editor-hover', ['part editor', 'monaco-editor', 'monaco-resizable-hover'], popup],
         ['hover-content', ['part editor', 'monaco-editor', 'monaco-resizable-hover', 'monaco-hover'], clear],
-        ['rename', ['part editor', 'monaco-editor', 'monaco-editor rename-box'], floatingSurface, 'hint'],
-        ['find', ['part editor', 'monaco-editor', 'editor-widget find-widget'], floatingSurface, 'hint'],
-        ['parameters', ['part editor', 'monaco-editor', 'editor-widget parameter-hints-widget'], floatingSurface, 'editor'],
+        ['rename', ['part editor', 'monaco-editor', 'monaco-editor rename-box'], popup],
+        ['rename-input', ['part editor', 'monaco-editor rename-box', 'rename-input-with-button', 'rename-input'], clear],
+        ['find', ['part editor', 'monaco-editor', 'editor-widget find-widget visible'], popup],
+        ['debug-toolbar', ['debug-toolbar'], popup],
+        ['parameters', ['part editor', 'monaco-editor', 'editor-widget parameter-hints-widget'], popup],
+        ['token-inspection', ['part editor', 'monaco-editor', 'token-inspect-widget'], popup],
+        ['editor-message', ['part editor', 'monaco-editor', 'monaco-editor-overlaymessage', 'message'], popup],
+        ['callout', ['spotlight-callout'], popup],
         ['extension-notice', ['extensions-viewlet', 'header', 'notification-container view-notification'], 'rgb(54, 57, 96)'],
         ['extension-selection', ['extensions-viewlet', 'extensions-list', 'monaco-list-row selected'], 'rgba(168, 162, 236, 0.11)'],
-        ['quick-fix-current', ['part editor', 'monaco-editor', 'action-widget', 'monaco-list', 'monaco-list-row action focused'], selected],
+        ['quick-fix-current', ['part editor', 'monaco-editor', 'action-widget', 'monaco-list', 'monaco-list-row action focused'], 'rgb(77, 76, 129)'],
         ['notebook-markdown', ['notebookOverlay', 'monaco-list', 'monaco-list-row markdown-cell-row selected focused'], selected],
         ['notebook-code', ['notebookOverlay', 'monaco-list', 'monaco-list-row code-cell-row selected focused', 'cell-focus-indicator cell-focus-indicator-left'], selected],
         ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], clear],
@@ -259,10 +326,9 @@ async function main() {
           return element;
         };
         // VS Code pins a file header by translating it over the diff.
-        // Only the visible area should shrink. The code must stay in place.
+        // The header must cover code without resizing the diff.
         const diff = fixture('part editor', 'monaco-component multiDiffEditor multiDiffEditor-compact multiDiffEditor-card',
           'multiDiffEntry', 'editorParent', 'editorContainer', 'monaco-diff-editor');
-        const viewport = diff.parentElement;
         const entry = diff.closest('.multiDiffEntry');
         entry.style.cssText = 'position:absolute;top:0;width:460px;height:260px';
         diff.style.cssText = 'position:relative;height:220px';
@@ -274,30 +340,61 @@ async function main() {
         header.classList.add('shadow');
         header.style.transform = 'translateY(80px)';
         const after = diff.getBoundingClientRect();
-        if (viewport.getBoundingClientRect().top !== header.getBoundingClientRect().bottom ||
-            getComputedStyle(viewport).overflowY !== 'clip' ||
-            ['top', 'left', 'width', 'height'].some(key => after[key] !== before[key])) {
-          throw new Error('Pinned file headers must clip the underlying diff without moving or resizing its code');
+        function assertSolid(node, expected) {
+          const style = getComputedStyle(node);
+          if (style.backgroundColor !== expected || style.backgroundImage !== 'none' ||
+              getComputedStyle(node, '::before').backgroundImage !== 'none') {
+            throw new Error(`${node.className} expected solid ${expected}, got ${style.background}`);
+          }
+        }
+        assertSolid(header, diffPinned);
+        if (['top', 'left', 'width', 'height'].some(key => after[key] !== before[key])) {
+          throw new Error('Pinned file headers must not move or resize code');
         }
         const columns = [
           ['sticky-widget-line-numbers', 'sticky-line-number'],
-          ['sticky-widget-lines-scrollable', 'sticky-line-content'],
+          ['sticky-widget-lines-scrollable', 'sticky-widget-lines', 'sticky-line-content'],
         ];
-        // The nearest floating surface determines the gradient's size and origin.
+        // Only the large panels own a local canvas.
         const modal = ['monaco-modal-editor-block', 'part editor modal-editor-part'];
-        for (const surface of [modal, ['part editor', 'peekview-widget'], [...modal, 'peekview-widget']]) {
-          const peek = surface.at(-1) === 'peekview-widget';
-          for (const [column, row] of columns) {
-            const line = fixture(...surface, 'monaco-editor', peek ? 'sticky-widget peek' : 'sticky-widget', column, row);
-            const panel = line.closest('.modal-editor-part, .peekview-widget');
-            panel.style.cssText = 'position:relative;left:37px;top:61px;width:480px;height:320px';
-            const bounds = panel.getBoundingClientRect();
-            const backing = getComputedStyle(line, '::before');
-            if (backing.backgroundImage !== images.panel ||
-                ['left', 'top', 'width', 'height'].some(key => parseFloat(backing[key]) !== bounds[key])) {
-              throw new Error(`${row} must align its gradient with ${panel.className}`);
+        const settings = fixture('part editor', 'editor-instance', 'settings-editor').parentElement;
+        const settingsStyle = getComputedStyle(settings);
+        if (settingsStyle.backgroundImage !== native.backgroundImage || settingsStyle.backgroundSize !== '100% 100%') {
+          throw new Error('Settings must fit the untinted window image to its own bounds');
+        }
+        // The preview and results share the opaque background of the Peek widget.
+        for (const parent of [['part editor'], modal]) {
+          for (const path of [['preview', 'monaco-editor', 'monaco-editor-background'],
+                              ['preview', 'monaco-editor', 'margin'], ['ref-tree', 'monaco-list-rows']]) {
+            const child = fixture(...parent, 'peekview-widget', 'body', ...path);
+            const peek = child.closest('.peekview-widget');
+            for (let node = child; node !== peek; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.backgroundImage !== 'none' || style.backgroundColor !== clear) {
+                throw new Error(`Unexpected background on Peek ${node.className}: ${style.background}`);
+              }
             }
           }
+        }
+        function checkPinned(prefix, peek, expected) {
+          for (const column of columns) {
+            const line = fixture(...prefix, 'monaco-editor', peek ? 'sticky-widget peek' : 'sticky-widget', ...column);
+            const widget = line.closest('.sticky-widget');
+            for (let node = line; node !== widget.parentElement; node = node.parentElement) {
+              assertSolid(node, expected);
+            }
+            const tint = document.createElement('span').style;
+            tint.color = getComputedStyle(widget).getPropertyValue('--vscode-editorStickyScrollHover-background');
+            if (!tint.color.startsWith('rgb(') || tint.color === expected) {
+              throw new Error('Pinned line hover must stay opaque and visible');
+            }
+          }
+        }
+        for (const parent of [['part editor'], modal]) {
+          checkPinned(parent, false, editorPinned);
+          checkPinned([...parent, 'peekview-widget'], true, popup);
+          assertSolid(fixture(...parent, 'notebookOverlay', 'notebook-sticky-scroll-container'), editorPinned);
+          assertSolid(fixture(...parent, 'terminal-sticky-scroll'), floatingSurface);
         }
         // xterm draws its own canvas before VS Code adds the hover overlay.
         for (const role of ['terminalStickyScroll', 'terminalStickyScrollHover']) {
@@ -312,17 +409,30 @@ async function main() {
         if (!chrome.backgroundImage) throw new Error('Missing Iris title gradient');
         if (!sidebar.backgroundImage) throw new Error('Missing Iris sidebar gradient');
         for (const region of ['sidebar', 'auxiliarybar', 'panel', 'editor']) {
-          const widget = ['monaco-editor', 'sticky-widget'];
-          if (region !== 'editor') widget.unshift('content', 'pane-body output-view');
-          const pinned = [['terminal-sticky-scroll'], widget, ...columns.map(c => [...widget, ...c])];
-          if (region === 'editor') pinned.push(['notebookOverlay', 'notebook-sticky-scroll-container']);
-          for (const classes of pinned) {
-            const header = fixture(`part ${region}`, ...classes);
-            const style = getComputedStyle(header);
-            const base = region === 'editor' ? native : getComputedStyle(header.closest('.part'));
-            if (style.backgroundImage === 'none' || !base.backgroundImage.startsWith(style.backgroundImage) ||
-                style.backgroundAttachment !== 'fixed' || style.backgroundSize.split(' ')[1] !== `${innerHeight}px`) {
-              throw new Error(`${region} ${classes.at(-1)} must follow its region's viewport gradient`);
+          if (region !== 'editor') {
+            const part = 'part ' + region;
+            const fill = region === 'panel' ? nativeColor('--vscode-panelStickyScroll-background') : treePinned;
+            checkPinned([part, 'content', 'pane-body output-view'], false, fill);
+            assertSolid(fixture(part, 'terminal-sticky-scroll'), floatingSurface);
+            const tree = fixture(part, 'monaco-list', 'monaco-scrollable-element');
+            const append = (parent, className) => {
+              const node = document.createElement('div');
+              node.className = className;
+              parent.appendChild(node);
+              return node;
+            };
+            append(append(append(tree, 'monaco-list-rows'), 'monaco-list-row'), 'monaco-tl-row');
+            const row = append(append(tree, 'monaco-tree-sticky-container'), 'monaco-list-row monaco-tree-sticky-row');
+            append(row, 'monaco-tl-row');
+            assertSolid(row.parentElement, fill);
+            assertSolid(row, fill);
+            row.classList.add('selected');
+            assertSolid(row, fill);
+            const tint = document.createElement('span').style;
+            tint.color = '#9DA9FF18'; // The native variable rounds alpha to two decimals.
+            const actual = getComputedStyle(row.firstElementChild).backgroundColor;
+            if (actual !== tint.color) {
+              throw new Error(`${region} pinned tint ${actual} expected ${tint.color}`);
             }
           }
           const element = region === 'editor'
@@ -350,7 +460,14 @@ async function main() {
             throw new Error(`${kind} expected a ${role} icon and light text, got ${foreground} and ${text}`);
           }
         }
-        for (const [name, classes, expected, variant] of fixtures) {
+        for (const name of ['workbench-hover-pointer', 'spotlight-callout-pointer']) {
+          const pointer = getComputedStyle(fixture(name), '::after');
+          if (pointer.backgroundColor !== popup || pointer.backgroundImage !== 'none' ||
+              pointer.backdropFilter !== 'none') {
+            throw new Error(`${name} must use the Neovim fallback`);
+          }
+        }
+        for (const [name, classes, expected, variant = expected === popup ? 'popup' : undefined] of fixtures) {
           const element = fixture(...classes);
           const sample = {name, expected, ...color(element)};
           if (element.classList.contains('tab-fill')) {
@@ -359,17 +476,12 @@ async function main() {
           if (variant) {
             const style = getComputedStyle(element);
             sample.variant = variant;
-            sample.hasCanvas = native.backgroundImage !== 'none' && style.backgroundImage === images[variant];
-            sample.size = style.backgroundSize;
-            if (variant === 'editor') {
-              const scales = element.getAnimations().some(({effect}) =>
-                effect.getKeyframes().some((frame) => 'transform' in frame));
-              sample.aligned = style.backgroundAttachment === 'fixed' && style.backgroundPosition === '50% 50%' &&
-                style.backgroundSize === `${innerWidth}px ${innerHeight}px` && !scales;
-            }
+            sample.matchesImage = style.backgroundImage === (variant === 'panel' ? native.backgroundImage : 'none');
             const glass = getComputedStyle(element, '::before');
-            sample.covered = glass.content !== 'none' && (glass.backgroundColor !== clear || glass.backdropFilter !== 'none');
-          } else if (expected === clear) {
+            sample.covered = glass.content !== 'none' &&
+              (glass.backgroundColor !== clear || glass.backgroundImage !== 'none' || glass.backdropFilter !== 'none');
+            sample.size = style.backgroundSize;
+          } else if (expected === clear || expected === diffPinned) {
             sample.hasImage = getComputedStyle(element).backgroundImage !== 'none';
           }
           samples.push(sample);
@@ -392,18 +504,13 @@ async function main() {
     const failures = result.samples.filter(({background, expected}) => background !== expected);
     assert.deepEqual(failures, [], 'Floating surfaces must cover content; editor canvases must stay transparent');
     for (const sample of result.samples.filter((entry) => entry.hasImage !== undefined)) {
-      assert.equal(sample.hasImage, false, `${sample.name} must reveal its parent canvas`);
+      assert.equal(sample.hasImage, false, `${sample.name} must not draw an image`);
     }
     for (const sample of result.samples.filter((entry) => entry.variant)) {
-      assert.equal(sample.hasCanvas, true, `${sample.name} must use the ${sample.variant} gradient`);
+      assert.equal(sample.matchesImage, true, `${sample.name} must use the ${sample.variant} background`);
       assert.equal(sample.covered, false, `${sample.name} must not have a glass overlay`);
-      if (sample.variant === 'editor') {
-        assert.equal(sample.aligned, true, `${sample.name} must follow the editor viewport`);
-        continue;
-      }
-      for (const layer of sample.size.split(', ')) {
-        assert.equal(layer, '100% 100%', `${sample.name} must span its own bounds`);
-      }
+      if (sample.variant !== 'panel') continue;
+      assert.equal(sample.size, '100% 100%', `${sample.name} must span its own bounds`);
     }
     if (values['require-onboarding']) {
       assert.equal(result.backdrop.background, 'rgba(0, 0, 0, 0.4)');

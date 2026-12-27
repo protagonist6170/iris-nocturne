@@ -3,9 +3,7 @@
  * Use Iris Nocturne: Disable Gradient before uninstalling the extension.
  */
 .monaco-workbench {
-  --iris-background: url("{{BACKGROUND_IMAGE}}");
-  --iris-region-background: var(--iris-background) center / 100vw 100vh fixed no-repeat;
-  --iris-floating-background: linear-gradient({{FLOATING_TINT_TOP}}, {{FLOATING_TINT_BOTTOM}}), var(--iris-background);
+  --iris-background: url("./iris-nocturne-dark.png?v={{BACKGROUND_HASH}}");
   --iris-sidebar: linear-gradient(180deg, #2e2957, #103355);
   --iris-chrome-gradient: linear-gradient(180deg, rgb(201 161 254 / 18%), rgb(157 169 255 / 9%));
   --iris-rail-background: var(--iris-chrome-gradient), var(--iris-sidebar);
@@ -40,18 +38,16 @@
   background: var(--iris-background) center / 100% 100% no-repeat !important;
 }
 
-/* Regions share viewport coordinates, so each starts at its actual height. */
+/* Keep the gradients on the stationary panes. Pinned rows use opaque fills. */
 .monaco-workbench .part:is(.sidebar, .auxiliarybar) {
-  --iris-region-gradient: var(--iris-sidebar);
+  --iris-pane: var(--iris-sidebar) 0 0 / 100% 100vh fixed no-repeat;
+  --iris-tree-fill: {{sideBarStickyScroll.background}};
+  background: var(--iris-pane) !important;
 }
 
 .monaco-workbench .part.panel {
-  --iris-region-gradient: var(--iris-panel);
-}
-
-.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) {
-  --iris-region-background: var(--iris-region-gradient) 0 0 / 100% 100vh fixed no-repeat;
-  background: var(--iris-region-background) !important;
+  --iris-tree-fill: {{panelStickyScroll.background}};
+  background: var(--iris-panel) 0 0 / 100% 100vh fixed no-repeat !important;
 }
 
 .monaco-workbench .part.activitybar {
@@ -71,7 +67,7 @@
 .monaco-workbench.floating-panels:not(.modern-ui-compact, .nosidebar, .noactivitybar) {
   /* Keep the rail visible in the 1px inset above the divider's curved tip. */
   & .part.sidebar {
-    background: var(--iris-region-background) content-box, var(--iris-rail-background) !important;
+    background: var(--iris-pane) content-box, var(--iris-rail-background) !important;
   }
 
   & .part:is(.activitybar.left, .sidebar.right) {
@@ -180,13 +176,16 @@
   }
 
   & > .monaco-scrollable-element > .monaco-tree-sticky-container {
-    background: var(--iris-region-gradient) 0 0 / 100% 100vh fixed no-repeat !important;
+    background: var(--iris-tree-fill) !important;
     border-bottom: 1px solid {{TREE_STICKY_BORDER}} !important;
   }
 
   & > .monaco-scrollable-element > .monaco-tree-sticky-container > .monaco-tree-sticky-row {
-    background: linear-gradient(var(--iris-row-state), var(--iris-row-state)),
-      var(--iris-region-gradient) 0 0 / 100% 100vh fixed no-repeat !important;
+    background: var(--iris-tree-fill) !important;
+
+    & > .monaco-tl-row {
+      background-color: var(--iris-row-state) !important;
+    }
   }
 
   & > .monaco-scrollable-element > .monaco-tree-sticky-container > .monaco-tree-sticky-container-shadow {
@@ -368,21 +367,29 @@
 .monaco-workbench .part.editor.modal-editor-part,
 .monaco-workbench .part.editor:not(.modal-editor-part) .editor-instance:has(> .settings-editor),
 .monaco-workbench .onboarding-a-card,
-.monaco-workbench .accessible-view,
-.monaco-workbench .part.editor .peekview-widget {
+.monaco-workbench .accessible-view {
   background-color: {{FLOATING_SURFACE}} !important;
-  background-image: var(--iris-floating-background) !important;
+  background-image: var(--iris-background) !important;
   background-size: 100% 100% !important;
 
   /* Nested controls in Settings and onboarding reuse the editor color. */
   &:is(.modal-editor-part, .editor-instance, .onboarding-a-card) {
-    --vscode-editor-background: {{editorWidget.background}} !important;
+    --vscode-editor-background: {{FLOATING_SURFACE}} !important;
   }
 }
 
-.monaco-workbench .modal-editor-part > .modal-editor-header,
 .monaco-workbench .part.editor .peekview-widget > .head,
 .monaco-workbench .notifications-center .notifications-center-header {
+  background: transparent !important;
+  border-bottom-color: {{FLOATING_TITLE_BORDER}};
+}
+
+.monaco-workbench :is(.quick-input-title, .notifications-center-header-title, .peekview-title .filename) {
+  color: {{pickerGroup.foreground}} !important;
+  font-weight: 600;
+}
+
+.monaco-workbench .modal-editor-part > .modal-editor-header {
   --vscode-titleBar-activeForeground: {{FLOATING_TITLE_FOREGROUND}};
   background: linear-gradient({{FLOATING_TITLE_TOP}}, {{FLOATING_TITLE_BOTTOM}}) !important;
   border-bottom-color: {{FLOATING_TITLE_BORDER}};
@@ -409,122 +416,77 @@
   background-color: {{editorActionList.focusBackground}} !important;
 }
 
-/* Let the editor and result tree share a continuous Peek background. */
-.monaco-workbench .part.editor .peekview-widget > .body,
-.monaco-workbench .part.editor .peekview-widget :is(.ref-tree, .call-hierarchy .tree, .type-hierarchy .tree, .test-output-peek-tree, .monaco-list-rows) {
-  background-color: transparent !important;
-}
-
+/* Monaco paints overlapping rows by inheriting the two column colors.
+ * Give both columns an opaque base, including when the row is hovered. */
 .monaco-workbench :is(.part.editor, .output-view) .monaco-editor .sticky-widget {
-  --vscode-editorStickyScroll-background: transparent;
-  --vscode-editorStickyScrollGutter-background: transparent;
-  --iris-sticky-hover: linear-gradient({{editorStickyScrollHover.background}}, {{editorStickyScrollHover.background}});
-}
+  --iris-pinned: {{editorStickyScroll.background}};
+  --vscode-editorStickyScrollHover-background: {{PINNED_HOVER}};
 
-/* Pin the canvas image to the viewport so stacked scope rows cover code
- * and each other while showing the same slice as the surrounding editor. */
-.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor .sticky-widget:not(.peek),
-.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .sticky-widget {
-  &, & .sticky-line-number, & .sticky-line-content {
-    background: var(--iris-region-background);
+  &.peek {
+    --iris-pinned: {{peekViewEditor.background}};
+    --vscode-editorStickyScrollHover-background: {{PEEK_PINNED_HOVER}};
   }
 
-  & .sticky-line-content:hover {
-    background: var(--iris-sticky-hover), var(--iris-region-background);
+  &, & .sticky-widget-line-numbers, & .sticky-widget-lines-scrollable {
+    background: var(--iris-pinned) !important;
   }
 }
 
-/* Paint the opaque backing once. Native child elements add hover and focus. */
-.monaco-workbench .notebookOverlay .notebook-sticky-scroll-container,
-.monaco-workbench .terminal-sticky-scroll {
-  background: var(--iris-region-background) !important;
+.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .monaco-editor .sticky-widget {
+  --iris-pinned: var(--iris-tree-fill);
+  --vscode-editorStickyScrollHover-background: {{OUTPUT_PINNED_HOVER}};
 }
 
-/* The managed colors clear xterm's own canvas in both states. Apply the
- * hover tint once across the entire row, including the prompt margin. */
+.monaco-workbench .notebookOverlay .notebook-sticky-scroll-container {
+  background: {{editorStickyScroll.background}} !important;
+}
+
+/* xterm keeps its own canvas clear. VS Code paints the hover tint once. */
 .monaco-workbench .terminal-sticky-scroll {
+  background: {{terminalStickyScroll.background}} !important;
   --vscode-terminalStickyScrollHover-background: {{terminalStickyScrollHover.background}};
 }
 
-/* File headers and the diff canvas share a background. Older workbenches
- * without scoped anchors keep the opaque theme color to cover scrolled code. */
+/* A solid file header occludes the diff as VS Code translates it. */
 .monaco-workbench .part.editor .multiDiffEditor {
+  --vscode-multiDiffEditor-background: transparent;
   --vscode-multiDiffEditor-headerBackground: transparent;
 
   & .multiDiffEntry > .header {
-    background: var(--vscode-multiDiffEditor-background, {{editorStickyScroll.background}}) !important;
+    background: {{multiDiffEditor.headerBackground}} !important;
 
     & > .header-content {
       border-color: {{multiDiffEditor.border}} !important;
     }
   }
-
-  /* Transformed headers cannot use a viewport-fixed background. Reveal the
-   * workbench instead and clip each diff at its own moving header edge. */
-  @supports (anchor-scope: --iris-diff-header) {
-    --vscode-multiDiffEditor-background: transparent;
-
-    & .multiDiffEntry {
-      anchor-scope: --iris-diff-header, --iris-diff-body;
-
-      & > .header {
-        anchor-name: --iris-diff-header;
-      }
-
-      & > .header.shadow + .editorParent {
-        anchor-name: --iris-diff-body;
-        container-type: size;
-
-        & > :is(.editorContainer, .binary-file-placeholder) {
-          position: absolute;
-          width: 100cqw;
-          top: anchor(--iris-diff-header bottom);
-          bottom: calc(anchor(--iris-diff-body top) - 100cqh);
-          overflow: clip;
-
-          /* Keep the code at its original offset as the clip shrinks. */
-          & > .monaco-diff-editor {
-            top: calc(100% - 100cqh);
-          }
-        }
-      }
-    }
-  }
 }
 
-/* Each floating editor has its own canvas. Scope the anchor so a nested
- * Peek follows its preview, even when the surrounding editor moves. */
-.monaco-workbench .part.editor.modal-editor-part,
+/* The Peek preview and results share one opaque backing. */
 .monaco-workbench .part.editor .peekview-widget {
-  anchor-name: --iris-floating;
-  anchor-scope: --iris-floating;
-  --vscode-peekViewEditorStickyScroll-background: transparent;
-  --vscode-peekViewEditorStickyScrollGutter-background: transparent;
+  --vscode-editor-background: transparent;
+  --vscode-peekViewEditor-background: transparent;
+  --vscode-peekViewEditorGutter-background: transparent;
 
-  & .sticky-widget :is(.sticky-widget-line-numbers, .sticky-widget-lines-scrollable, .sticky-line-number, .sticky-line-content),
-  & .notebook-sticky-scroll-container,
-  & .terminal-sticky-scroll {
-    clip-path: inset(0);
-
-    &::before {
-      content: "";
-      position: fixed;
-      position-anchor: --iris-floating;
-      inset: anchor(inside);
-      z-index: -1;
-      pointer-events: none;
-      background-image: var(--iris-floating-background);
-      background-size: 100% 100%;
-    }
-  }
-
-  & .sticky-line-content:hover::before {
-    background-image: var(--iris-sticky-hover), var(--iris-floating-background);
+  & > .body,
+  & :is(.ref-tree, .call-hierarchy .tree, .type-hierarchy .tree, .test-output-peek-tree, .monaco-list-rows) {
+    background-color: transparent !important;
   }
 }
 
-/* Mix the solid widget color back in, retaining 72% of the gradient. */
+/* Modern UI otherwise tints the surface again with its glass backing. */
+.monaco-workbench :is(.quick-input-widget, .action-widget, .monaco-menu-container,
+  .monaco-dialog-modal-block .dialog-shadow, .monaco-resizable-hover, .monaco-hover,
+  .comment-thread-floating-widget, .agent-feedback-widget-item,
+  .notifications-center, .notification-toast, .spotlight-callout)::before {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+/* Use the native popup fill everywhere, including inside floating editors.
+ * Rename is itself a .monaco-editor, so override the editor transparency. */
+.monaco-workbench .part.editor .monaco-editor.rename-box,
 .monaco-workbench :is(
+  .peekview-widget,
   .quick-input-widget,
   .action-widget,
   .monaco-menu-container,
@@ -534,66 +496,60 @@
   .notifications-center,
   .suggest-widget,
   .workbench-suggest-widget,
-  .suggest-details,
   .inline-chat-content-widget,
-  .token-inspect-widget
-) {
-  --iris-veil: {{FLOATING_SURFACE}}47;
-  background: linear-gradient(var(--iris-veil), var(--iris-veil)), var(--iris-floating-background) {{FLOATING_SURFACE}} !important;
-  background-size: 100% 100% !important;
-}
-
-/* Short popups retain 50%. Rename is itself a .monaco-editor, so it must
- * override the transparency of the main canvas. */
-.monaco-workbench :is(
-  .spotlight-callout,
-  .monaco-hover:not(.monaco-resizable-hover *),
-  .monaco-resizable-hover,
-  .parameter-hints-widget,
-  .monaco-editor-overlaymessage .message,
-  .part.editor .monaco-editor.rename-box,
+  .inlineSuggestionsHints.withBorder,
+  .standalone-colorpicker,
+  .comment-thread-floating-widget,
+  .agent-feedback-widget-item,
   .monaco-editor .find-widget,
   .findOptionsWidget,
   .simple-find-part,
   .simple-fr-find-part-wrapper,
   .monaco-list > .monaco-tree-type-filter,
   .debug-toolbar,
+  .monaco-hover:not(.monaco-resizable-hover > *),
+  .monaco-resizable-hover,
+  .parameter-hints-widget,
+  .suggest-details,
+  .token-inspect-widget,
+  .monaco-editor-overlaymessage .message,
   .notification-toast,
+  .spotlight-callout,
   .editor-dictation-widget,
   .terminal-voice,
   .browser-overlay-paused-message
 ) {
-  --iris-veil: {{FLOATING_SURFACE}}80;
-  background: linear-gradient(var(--iris-veil), var(--iris-veil)), var(--iris-floating-background) {{FLOATING_SURFACE}} !important;
-  background-size: 100% 100% !important;
+  background: {{editorWidget.background}} !important;
+  --vscode-input-background: transparent;
+  --vscode-editorHoverWidget-statusBarBackground: transparent;
+  --vscode-quickInputTitle-background: transparent;
+  --vscode-shadow-lg: 0 3px 10px #0002;
+  --vscode-shadow-xl: 0 3px 12px #0002;
+  --vscode-scrollbarSlider-background: {{focusBorder}}80;
+  --vscode-scrollbarSlider-hoverBackground: {{focusBorder}};
+  --vscode-scrollbarSlider-activeBackground: {{focusBorder}};
 }
 
-/* Code popups cover the text with the same slice of the editor image.
- * Documentation and diagnostics share the resizable hover. */
-.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor :is(
-  .suggest-widget,
-  .suggest-details,
-  .monaco-resizable-hover,
-  .parameter-hints-widget,
-  .action-widget
-):not(.peekview-widget *) {
-  background: var(--iris-background) center / 100vw 100vh fixed no-repeat {{FLOATING_SURFACE}} !important;
-
-  /* The opening scale makes Chromium center the fixed image on the menu. */
-  &.action-widget-animated:not(.action-widget-dropdown-closing) {
-    animation-name: none !important;
-  }
+/* Keep popup fades without scaling or sliding the content. */
+.monaco-workbench :is(.quick-input-widget:not(.quick-input-widget-overlay), .action-widget, .monaco-dialog-box, .notification-toast) {
+  transform: none !important;
+  will-change: auto !important;
 }
 
-/* Modern UI otherwise tints the image again with its glass backing. */
-.monaco-workbench :is(.quick-input-widget, .action-widget, .monaco-menu-container,
-  .monaco-resizable-hover, .monaco-hover, .notifications-center, .notification-toast, .spotlight-callout)::before {
-  background: transparent !important;
+.monaco-workbench .monaco-editor .find-widget.visible {
+  transform: none;
+}
+
+/* Match the tooltip and callout fills. */
+.monaco-workbench :is(.spotlight-callout-pointer, .workbench-hover-pointer)::after {
+  background: {{editorWidget.background}} !important;
   backdrop-filter: none !important;
 }
 
-/* Clear only the inner fills. Inputs and individual row states stay native. */
-.monaco-workbench .monaco-resizable-hover .monaco-hover {
+/* Rename sets literal colors on both the field and its wrapper. */
+.monaco-workbench .rename-box :is(.rename-input-with-button, .rename-input),
+.monaco-workbench .quick-input-widget .quick-input-titlebar,
+.monaco-workbench .monaco-resizable-hover > .monaco-hover {
   background: transparent !important;
 }
 

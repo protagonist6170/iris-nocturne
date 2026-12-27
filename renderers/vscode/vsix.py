@@ -7,7 +7,7 @@ import zipfile
 
 from generator import PROJECT_ROOT
 
-VERSION = "0.1.18"
+VERSION = "0.1.26"
 
 
 def json_bytes(data: object) -> bytes:
@@ -20,6 +20,7 @@ def package(
     settings: bytes,
     extension_dir: Path,
     *,
+    image: bytes,
     appearance: bytes | None = None,
 ) -> bytes:
     """Package the theme and local background manager reproducibly."""
@@ -123,6 +124,7 @@ def package(
         "extension/package.json": json_bytes(manifest),
         "extension/themes/iris-nocturne-color-theme.json": theme,
         "extension/background/iris-nocturne.css": stylesheet,
+        "extension/background/iris-nocturne-dark.png": image,
         **{
             "extension/background/" + name: (extension_dir / name).read_bytes()
             for name in (

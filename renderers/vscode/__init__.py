@@ -68,18 +68,25 @@ def resources(
     """Bundle the same resources in the VSIX and the standalone exports."""
     workbench = theme.workbench_colors(colors, ansi)
     native = vsix.json_bytes(theme.native_theme(colors, workbench, rules))
+    image = _BACKGROUND.read_bytes()
     stylesheet = theme.stylesheet(
         workbench,
         (_EXTENSION_DIR / "iris-nocturne.css").read_text(encoding="utf-8"),
-        _BACKGROUND.read_bytes(),
+        image,
     )
     appearance = (_EXTENSION_DIR / "managed-appearance.json").read_bytes()
     settings = _example_settings(appearance)
     return {
         f"{EXPORT_DIR}/iris-nocturne-color-theme.json": native,
         f"{EXPORT_DIR}/iris-nocturne.vsix": vsix.package(
-            native, stylesheet, settings, _EXTENSION_DIR, appearance=appearance
+            native,
+            stylesheet,
+            settings,
+            _EXTENSION_DIR,
+            image=image,
+            appearance=appearance,
         ),
         f"{EXPORT_DIR}/iris-nocturne.css": stylesheet,
+        f"{EXPORT_DIR}/{_BACKGROUND.name}": image,
         f"{EXPORT_DIR}/settings.example.json": settings,
     }

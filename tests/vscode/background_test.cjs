@@ -48,15 +48,107 @@ async function fixture(t, entries = {}) {
       return matches;
     },
   };
-  const options = {workbench: file, identity: '1.143.1:one', profile: path.join(root, 'profile'), storage: path.join(root, 'profile/storage'),
+  const imageSource = path.join(root, 'packaged.png');
+  await fs.copyFile(path.resolve(__dirname, '../../assets/backgrounds/iris-nocturne-dark.png'), imageSource);
+  const options = {workbench: file, imageSource, identity: '1.143.1:one', profile: path.join(root, 'profile'), storage: path.join(root, 'profile/storage'),
     css: '.monaco-workbench { --iris-background: blue; }', settings};
-  return {root, file, config, settings, options, background: new Background(options)};
+  return {root, file, image: path.join(root, 'iris-nocturne-dark.png'), config, settings, options, background: new Background(options)};
 }
 
 async function complete(background, method, options) {
   const result = await background[method](options);
   return result.pendingSave ? background[method](options) : result;
 }
+
+test('local PNG follows commit, repair, update and restore without changing the baseline', async (t) => {
+  const f = await fixture(t);
+  const first = await fs.readFile(f.options.imageSource);
+  assert.ok((await f.background.apply()).pendingSave);
+  await assert.rejects(fs.stat(f.image), /ENOENT/);
+  await f.background.apply();
+  assert.deepEqual(await fs.readFile(f.image), first);
+  const inode = (await fs.stat(f.image)).ino;
+  await complete(f.background, 'apply', {reapply: true});
+  assert.equal((await fs.stat(f.image)).ino, inode);
+  await fs.unlink(f.image);
+  assert.equal((await f.background.inspect()).status, 'changed');
+  await complete(f.background, 'apply', {reapply: true});
+  assert.deepEqual(await fs.readFile(f.image), first);
+  await fs.appendFile(f.options.imageSource, 'new release');
+  await complete(f.background, 'apply', {reapply: true});
+  assert.deepEqual(await fs.readFile(f.image), await fs.readFile(f.options.imageSource));
+  await complete(f.background, 'disable', {restore: true});
+  await assert.rejects(fs.stat(f.image), /ENOENT/);
+  assert.equal(await fs.readFile(f.file, 'utf8'), BASE);
+});
+
+test('preserve unowned and externally modified PNGs', async (t) => {
+  const f = await fixture(t);
+  await fs.writeFile(f.image, 'personal');
+  await assert.rejects(f.background.apply(), /image/i);
+  assert.equal(await fs.readFile(f.image, 'utf8'), 'personal');
+  assert.equal(await f.background.state(), undefined);
+  await fs.unlink(f.image);
+  await complete(f.background, 'apply');
+  await fs.writeFile(f.image, 'modified');
+  assert.equal((await f.background.inspect()).status, 'changed');
+  await assert.rejects(f.background.apply({reapply: true}), /image/i);
+  await complete(f.background, 'disable');
+  assert.equal(await fs.readFile(f.image, 'utf8'), 'modified');
+});
+
+test('check image ownership again after review, and retry with the original settings snapshot', async (t) => {
+  const f = await fixture(t);
+  assert.ok((await f.background.apply()).pendingSave);
+  await fs.writeFile(f.image, 'created while reviewing');
+  await assert.rejects(f.background.apply(), /image.*outside Iris/);
+  assert.equal(await fs.readFile(f.image, 'utf8'), 'created while reviewing');
+  assert.equal(await fs.readFile(f.file, 'utf8'), BASE);
+  await fs.unlink(f.image);
+  await f.background.apply();
+  assert.deepEqual(await fs.readFile(f.image), await fs.readFile(f.options.imageSource));
+});
+
+test('upgrade from an inline background and recover if image deployment is interrupted', async (t) => {
+  const f = await fixture(t);
+  await complete(f.background, 'apply');
+  const previous = await f.background.state();
+  delete previous.imageHash;
+  const inline = (await fs.readFile(f.file, 'utf8')).replace('blue', 'url(data:image/png;base64,AA==)');
+  previous.expected = hash(inline);
+  await fs.writeFile(f.background.stateFile, JSON.stringify(previous));
+  await fs.writeFile(f.file, inline);
+  await fs.unlink(f.image);
+  failRenames(t, {destination: f.background.stateFile, message: 'storage offline', count: 2});
+  await assert.rejects(f.background.apply({reapply: true}), /Recovery is incomplete/);
+  const restarted = new Background(f.options);
+  await restarted.recover();
+  assert.equal(await fs.readFile(f.file, 'utf8'), inline);
+  assert.deepEqual(await restarted.state(), previous);
+  await assert.rejects(fs.stat(f.image), /ENOENT/);
+  await restarted.apply({reapply: true});
+  assert.deepEqual(await fs.readFile(f.image), await fs.readFile(f.options.imageSource));
+  assert.deepEqual((await restarted.state()).saved, previous.saved);
+});
+
+test('undo PNG creation, replacement and removal on failed commits', async (t) => {
+  const f = await fixture(t);
+  const first = await fs.readFile(f.options.imageSource);
+  failRenames(t, {destination: f.file, message: 'workbench denied'});
+  await f.background.apply();
+  await assert.rejects(f.background.apply(), /workbench denied/);
+  await assert.rejects(fs.stat(f.image), /ENOENT/);
+  await f.background.apply();
+  await fs.appendFile(f.options.imageSource, 'next');
+  failRenames(t, {destination: f.background.stateFile, message: 'save denied'});
+  await assert.rejects(f.background.apply({reapply: true}), /save denied/);
+  assert.deepEqual(await fs.readFile(f.image), first);
+  failRenames(t, {destination: f.background.stateFile, message: 'disable denied'});
+  await assert.rejects(complete(f.background, 'disable'), /disable denied/);
+  assert.deepEqual(await fs.readFile(f.image), first);
+  await complete(f.background, 'disable');
+  await assert.rejects(fs.stat(f.image), /ENOENT/);
+});
 
 test('inspection is read-only and reports unmanaged, ready and changed applications', async (t) => {
   const f = await fixture(t);
