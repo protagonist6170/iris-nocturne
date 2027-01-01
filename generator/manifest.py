@@ -79,6 +79,15 @@ def render(outputs: dict[str, bytes], root: Path = PROJECT_ROOT) -> bytes:
             or not path.stat().st_size
         ):
             raise ValueError(f"missing or linked resource: {name}")
+    # Check both directions. Dropping a handwritten module from the manifest
+    # would otherwise tell an updating installer to delete a working file.
+    for folder, files in TREES.values():
+        runtime = root / folder
+        for path in runtime.rglob("*"):
+            if path.is_file() and path.name != ".DS_Store":
+                name = path.relative_to(runtime).as_posix()
+                if name not in files:
+                    raise ValueError(f"unlisted runtime file: {folder}/{name}")
     manifest = {
         "schema": 1,
         "files": FILES,

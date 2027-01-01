@@ -34,29 +34,16 @@ local split = {
   number = "SplitInactiveNumber",
 }
 
+-- Plugins can cache these names. Keep only groups that a caller has
+-- actually requested, including when a later setup resets the options.
+local links = {}
+local listening = false
+
 local function fallback()
-  local links = {
-    ToolFloatBorder = "FloatBorder",
-    MenuFloatTitle = "FloatTitle",
-    NoiceConfirmTitle = "FloatTitle",
-    NoiceDocBorder = "FloatBorder",
-    GitSignsPreviewBorder = "FloatBorder",
-    DiagnosticFloatBorder = "FloatBorder",
-    DocScrollThumb = "PmenuThumb",
-    SplitFile = "WinBar",
-    SplitQuiet = "WinBarNC",
-    SplitMark = "Title",
-    SplitEdit = "WarningMsg",
-    SplitInactiveNumber = "LineNr",
-    FzfLuaFzfMatchSelected = "Search",
-    FzfLuaFzfMatch = "Search",
-    FzfLuaFzfCursorLine = "CursorLine",
-  }
-  if vim.g.colors_name ~= "iris-nocturne" then
-    links.SplitInactiveLine = "Normal"
-  end
   for group, link in pairs(links) do
-    vim.api.nvim_set_hl(0, group, { link = link, default = true })
+    if group ~= split.line or vim.g.colors_name ~= "iris-nocturne" then
+      vim.api.nvim_set_hl(0, group, { link = link, default = true })
+    end
   end
 end
 
@@ -64,16 +51,36 @@ function M.get(options)
   local windows = {}
   if options.float_style == "editor" then
     windows = vim.deepcopy(floats)
+    links[windows.border] = "FloatBorder"
+    links[windows.title] = "FloatTitle"
+    links[windows.thumb] = "PmenuThumb"
+    links.NoiceConfirmTitle = "FloatTitle"
+    links.NoiceDocBorder = "FloatBorder"
+    links.GitSignsPreviewBorder = "FloatBorder"
+    links.DiagnosticFloatBorder = "FloatBorder"
+    links.FzfLuaFzfMatchSelected = "Search"
+    links.FzfLuaFzfMatch = "Search"
+    links.FzfLuaFzfCursorLine = "CursorLine"
   end
   if options.winbar then
     windows.split = vim.deepcopy(split)
+    links[split.file] = "WinBar"
+    links[split.quiet] = "WinBarNC"
+    links[split.mark] = "Title"
+    links[split.edit] = "WarningMsg"
+    links[split.number] = "LineNr"
+    links[split.line] = "Normal"
   end
-  -- Keep links alive for already configured plugins across theme switches.
-  vim.api.nvim_create_autocmd("ColorScheme", {
-    group = vim.api.nvim_create_augroup("IrisWindowLinks", { clear = true }),
-    callback = fallback,
-  })
-  fallback()
+  if next(windows) then
+    if not listening then
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("IrisWindowLinks", { clear = true }),
+        callback = fallback,
+      })
+      listening = true
+    end
+    fallback()
+  end
   return windows
 end
 

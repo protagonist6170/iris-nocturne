@@ -5,6 +5,10 @@ local name = "iris-nocturne"
 local priorities = vim.hl.priorities
 local original_priority = priorities.diagnostics
 assert(vim.tbl_contains(vim.fn.getcompletion(name, "color"), name))
+local iris = require("iris_nocturne")
+iris.setup()
+assert(vim.tbl_isempty(iris.ui().windows))
+assert(vim.fn.exists("#IrisWindowLinks") == 0)
 local events = {}
 vim.api.nvim_create_autocmd({ "ColorSchemePre", "ColorScheme" }, {
   pattern = name,
@@ -80,7 +84,6 @@ load(false, true)
 vim.cmd("runtime plugin/iris-nocturne.lua")
 local semantic = require("iris_nocturne.semantic")
 assert(semantic.active())
-local iris = require("iris_nocturne")
 iris.setup({ transparent = true, italic_comments = false })
 load(true, false)
 load(true, false)
@@ -163,6 +166,76 @@ assert(style("CursorLine").bg == rgb(palette.terminal_current_line))
 assert(style("WhichKey").bg == rgb(palette.terminal_float))
 assert(style(logo.group(2, 1)).fg == rgb(palette.accent))
 print("Optional Iris integrations and defaults passed")
+
+local function check_appearance(transparent, italic)
+  local normal = style("Normal")
+  local comment = style("Comment")
+  assert((normal.bg == nil) == transparent, "unexpected Normal background")
+  assert((comment.italic == true) == italic, "unexpected Comment style")
+  for _, group in ipairs({
+    "DropBarMenuNormalFloat",
+    "WhichKeyNormal",
+    "NoiceCmdlinePopup",
+    "NoiceConfirm",
+    "NeoTreeFloatNormal",
+    "LazyNormal",
+    "MasonNormal",
+    "NoicePopup",
+    "DapUIFloatNormal",
+    "FlashPrompt",
+  }) do
+    local hl = style(group)
+    assert(hl.fg == normal.fg and hl.bg == normal.bg, group .. " background")
+  end
+  local separator = style("WinSeparator")
+  assert(separator.fg == rgb(palette.terminal_border))
+  for _, group in ipairs({
+    "TreesitterContextBottom",
+    "TreesitterContextLineNumberBottom",
+  }) do
+    local hl = style(group)
+    assert(hl.underline and hl.sp == separator.fg, group .. " divider")
+    assert(not hl.fg and not hl.bg, group .. " syntax and background")
+  end
+  assert(style("CursorLine").bg == rgb(palette.terminal_raised))
+  assert(style("SplitFile").bg == style("CursorLine").bg)
+  assert(style("SplitInactiveNumber").fg == style("LineNr").fg)
+  local edge = palette.terminal_float_border
+  for _, group in ipairs({
+    "ToolFloatBorder",
+    "NoicePopupBorder",
+    "NoiceDocBorder",
+    "SnacksInputBorder",
+    "WhichKeyBorder",
+    "NeoTreeFloatBorder",
+    "DiagnosticFloatBorder",
+    "GitSignsPreviewBorder",
+    "DropBarMenuFloatBorder",
+  }) do
+    local hl = style(group)
+    assert(hl.fg == rgb(edge) and not hl.bg, group .. " edge")
+  end
+  local selection = style("DropBarMenuHoverEntry")
+  assert(selection.bg and selection.bg ~= normal.bg, "invisible menu selection")
+end
+
+for _, flags in ipairs({ { true, true }, { false, true }, { true, false } }) do
+  iris.setup({
+    float_style = "editor",
+    cursorline = "raised",
+    winbar = true,
+    transparent = flags[1],
+    italic_comments = flags[2],
+  })
+  vim.cmd.colorscheme(name)
+  check_appearance(flags[1], flags[2])
+end
+vim.cmd.colorscheme("default")
+iris.setup({ winbar = true })
+assert(iris.ui().windows.split)
+assert(vim.fn.hlexists("ToolFloatBorder") == 0 or
+  vim.api.nvim_get_hl(0, { name = "ToolFloatBorder" }).link ~= "FloatBorder")
+assert(vim.api.nvim_get_hl(0, { name = "SplitInactiveLine" }).link == "Normal")
 
 -- Opting into UI adapters does not require any installed plugins.
 iris.setup({ float_style = "editor", winbar = true })

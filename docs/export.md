@@ -28,8 +28,11 @@ A fresh output directory contains generated files only. The checkout also
 provides the hand-written runtime, queries, licenses and background.
 
 Declare new resources in [manifest.py](../generator/manifest.py) and rerun
-the tracked ports build. The build checks for missing source files and
-unlisted outputs. Review schema changes with consumers before release.
+the tracked ports build. The build rejects missing resources, unlisted
+outputs and omissions in the Neovim and Yazi runtime lists. Before copying
+or removing installed files, consumers can run the read-only `--check`
+command above in a trusted checkout to verify the manifest and tracked
+exports. Review schema changes with consumers before release.
 
 ### Shared colors
 

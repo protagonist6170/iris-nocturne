@@ -7,10 +7,12 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 from generator import manifest
 from generator import PROJECT_ROOT
 from generator.ports import generate_ports
+from generator.ports import generate_vscode
 
 
 class PortsTest(unittest.TestCase):
@@ -147,6 +149,22 @@ class PortsTest(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "missing"),
         ):
             manifest.render(outputs, Path(folder).resolve())
+
+    def test_vscode_package_and_tracked_port_use_the_same_native_theme(self):
+        name = "iris-nocturne-color-theme.json"
+        self.assertEqual(
+            generate_vscode()[f"vscode/{name}"],
+            generate_ports()[f"vscode/themes/{name}"],
+        )
+
+    def test_manifest_rejects_omitted_runtime_files(self):
+        folder, names = manifest.TREES["neovim"]
+        files = [name for name in names if not name.endswith("windows.lua")]
+        with (
+            patch.dict(manifest.TREES, neovim=(folder, files)),
+            self.assertRaisesRegex(ValueError, "unlisted.*windows.lua"),
+        ):
+            generate_ports()
 
     def test_style_slots_resolve_to_native_colors(self):
         outputs = generate_ports()

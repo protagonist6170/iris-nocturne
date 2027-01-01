@@ -48,7 +48,7 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 |---|---|
 | `theme_source_test.py` | Palette structure, RGB and ANSI values, invalid syntax scopes, conflicting base icons, and rejection before either target writes |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
-| `ports_test.py` | Resource manifest coverage, Read-only drift checks, reproducible outputs, protected manual files and links, Starship and Fastfetch roles, matching file classifications and optional Ghostty gradient |
+| `ports_test.py` | Runtime manifest coverage, VS Code export parity, read-only drift checks, reproducible outputs, protected manual files and links, Starship and Fastfetch roles, matching file classifications and optional Ghostty gradient |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and VS Code package contents |
 | `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, rejection of invalid or unscoped appearance settings, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
 | `textmate_integration_test.py` | Actual Python, Markdown, JSON, YAML, and TOML syntax categories against palette roles in an isolated bat cache |
@@ -156,7 +156,9 @@ marked-base background fields; see [rendering limits](../ports/lazygit/README.md
 
 ## Neovim integration
 
-Run the standalone colorscheme test without a personal configuration:
+Run the standalone colorscheme test without a personal configuration.
+It checks transparency, italics, plugin highlights, optional window links
+and switching between colorschemes.
 
 ```sh
 nvim --clean -i NONE -n --headless -l tests/neovim_port.lua
