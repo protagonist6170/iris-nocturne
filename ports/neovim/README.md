@@ -27,9 +27,50 @@ With lazy.nvim, use the local path to the copied directory or to
 
 The default is a solid background with italic comments. Existing setups can
 call `require("iris_nocturne").setup({ transparent = true, italic_comments = false })`
-before selecting the theme to customize these two options. Calling `setup()`
+before selecting the theme. Calling `setup()`
 without options resets the defaults. The palette is available through
 `require("iris_nocturne.palette")`.
+
+### Optional UI integrations
+
+Choose these independently in `setup()`. Omitting them preserves the native
+float, cursor line and winbar defaults.
+
+```lua
+require("iris_nocturne").setup({
+  transparent = true,
+  float_style = "editor",
+  cursorline = "raised",
+  winbar = true,
+})
+```
+
+* `float_style = "editor"` matches common tool windows to `Normal` while
+  keeping native `NormalFloat` intact. Use `MenuFloatTitle`, `ToolFloatBorder`
+  and `DocScrollThumb` in your own window mappings. FzfLua can set
+  `opts.hls = require("iris_nocturne.fzf").editor_highlights()`.
+* `cursorline = "raised"` uses the same role as the Yazi current row.
+* `winbar = true` styles Dropbar paths, winbars and split labels. The label
+  groups are `SplitMark`, `SplitFile`, `SplitQuiet`, `SplitEdit`,
+  `SplitInactiveLine` and `SplitInactiveNumber`.
+
+The adapters below are opt-in. They supply styles for your own plugin options
+and do not load or configure the plugins.
+
+```lua
+bufferline_opts.highlights = require("iris_nocturne.bufferline").highlights
+local line = require("iris_nocturne.lualine")
+lualine_opts.options.theme = line.theme
+local branch = { "branch", color = line.component("branch") }
+local logo = require("iris_nocturne.dashboard")
+logo.register(height, Snacks.util.blend)
+local highlight = logo.group(height, row)
+```
+
+Lualine component callbacks accept `mode`, `branch`, `modified`, `readonly`,
+`location`, `location_icon`, `scroll`, `context` or a palette role.
+Use `IrisNocturneYank` for the post-yank flash.
+Register each dashboard height once. Rows start at one.
 
 ## References and guides
 
@@ -40,7 +81,7 @@ document highlights so that errors and warnings retain their colored curls.
 Switching themes restores the previous diagnostic priority unless it changed
 after Iris loaded.
 
-`CursorLine` uses `terminal_current_line` independently of VS Code and
+`CursorLine` defaults to `terminal_current_line` independently of VS Code and
 TextMate. Snacks uses `SnacksIndent` and `SnacksIndentScope` for nested
 blocks. For virt-column.nvim, set `highlight = "VirtColumn"`. Configurations
 that highlight the ruler on the cursor line can use `VirtColumnCursorLine`.

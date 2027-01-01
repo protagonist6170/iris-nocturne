@@ -1,0 +1,13 @@
+{
+  "keys": "blue",
+  "hardware": "cyan",
+  "hardware_title": "bright_cyan",
+  "desktop": "green",
+  "desktop_title": "bright_green",
+  "terminal": "yellow",
+  "terminal_title": "bright_yellow",
+  "development": "red",
+  "development_title": "bright_red",
+  "uptime": "magenta",
+  "uptime_title": "bright_magenta"
+}

@@ -13,5 +13,5 @@ icons:
 ```
 
 Use a Nerd Font for the icons. File names use your terminal's `LS_COLORS`
-or the [separate RGB table](../ls-colors/README.md). Replace the two
+or the [separate ANSI or RGB table](../ls-colors/README.md). Replace the two
 files to update. Restore the original files and keys to switch back.

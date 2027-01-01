@@ -356,6 +356,12 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(
             yazi_theme["git"]["untracked"]["fg"], colors["warning"]
         )
+        status = yazi_theme["iris-nocturne-status"]
+        for key, role in {
+            "check_marked": "accent",
+            "check_selected": "keyword",
+        }.items():
+            self.assertEqual(status[key], {"fg": colors[role], "bold": True})
         btop_theme = outputs["btop/iris-nocturne.theme"].decode("utf-8")
         for field, role in {
             "meter_bg": "terminal_surface",

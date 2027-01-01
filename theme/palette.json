@@ -28,6 +28,7 @@
     "editor_diff_change_emphasis": "#465783",
     "border": "#42517B",
     "selection": "#404E7C",
+    "terminal_gradient_top": "#2C2457",
     "terminal_surface": "#36325D",
     "terminal_surface_hover": "#433E6D",
     "terminal_message_bg": "#2E3261",

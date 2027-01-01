@@ -66,6 +66,8 @@ text = { fg = "#B1B6D0", bg = "reset" }
 modified = { fg = "#FF981F", bg = "reset" }
 divider = { fg = "#929FC1", bg = "reset" }
 accent = { fg = "#8ACFF5", bg = "reset" }
+check_marked = { fg = "#9DA9FF", bold = true }
+check_selected = { fg = "#C9A1FE", bold = true }
 selected = { fg = "#C9A1FE", bg = "reset" }
 copied = { fg = "#91D6A2", bg = "reset" }
 cut = { fg = "#FF7C96", bg = "reset" }

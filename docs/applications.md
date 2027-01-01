@@ -16,6 +16,10 @@
 
 [Install, update and remove btop](../ports/btop/README.md)
 
+## Fastfetch
+
+[Apply report colors](../ports/fastfetch/README.md)
+
 ## Starship
 
 [Install, update and remove Starship](../ports/starship/README.md)

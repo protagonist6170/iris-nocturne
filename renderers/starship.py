@@ -21,6 +21,33 @@ def starship_palette(colors: dict[str, str], ansi: list[str]) -> str:
         "bright-cyan",
         "bright-white",
     )
+    prompt_roles = {
+        "prompt_success": "green",
+        "prompt_error": "red",
+        "os_symbol": "blue",
+        "user": "yellow",
+        "root_user": "red",
+        "host": "green",
+        "directory": "member",
+        "read_only": "red",
+        "branch": "keyword",
+        "commit": "keyword",
+        "repository_state": "yellow",
+        "cpp": "blue",
+        "python": "yellow",
+        "rust": "string",
+        "zig": "keyword",
+        "cuda": "green",
+        "cmake": "hint",
+        "environment": "green",
+        "nix_shell": "blue",
+        "docker": "type",
+        "container": "hint",
+        "jobs": "blue",
+        "battery_low": "red",
+        "exit_failure": "red",
+        "duration": "yellow",
+    }
     aliases = {
         "mauve": "keyword",
         "lavender": "function",
@@ -63,8 +90,16 @@ def starship_palette(colors: dict[str, str], ansi: list[str]) -> str:
                 "  # ansi[13], alias of bright-purple"
             ),
             "",
-            "# Compatibility aliases for existing Catppuccin style strings.",
+            "# Prompt roles for module styles.",
         ]
+    )
+    palette = colors | dict(zip(ansi_names, ansi, strict=True))
+    lines.extend(
+        f'{name} = "{palette[role]}"  # {role}'
+        for name, role in prompt_roles.items()
+    )
+    lines.extend(
+        ["", "# Compatibility aliases for existing Catppuccin style strings."]
     )
     lines.extend(
         f'{key} = "{colors[role]}"  # {role}' for key, role in aliases.items()

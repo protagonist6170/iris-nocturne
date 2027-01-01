@@ -13,7 +13,7 @@ Set `XDG_CONFIG_HOME` to your configuration directory. Install the
 [generated files](README.md#application-setup) there and add these steps to
 your shell setup. The snippets skip unreadable optional files.
 
-1. For fixed RGB colors, load [shared file colors](#shared-file-colors)
+1. For ANSI or fixed RGB colors, load [shared file colors](#shared-file-colors)
    before completion starts.
 2. Load the [fzf color argument](#fzf-and-fzf-tab) before initializing fzf.
 3. After loading fzf-tab, append that argument to its effective `fzf-flags`.
@@ -39,8 +39,8 @@ Keep `icons.theme: fancy` to use the `icons.yaml` override.
 
 ### Shared file colors
 
-To follow the terminal palette, use ANSI color codes in your shell's
-`LS_COLORS` and completion settings.
+To follow the terminal palette, source [the ANSI table](../ports/ls-colors/iris-nocturne-ansi.sh).
+Both variants use the same file classifications. Choose one per shell.
 
 For fixed Iris Nocturne colors, install [the RGB table](../ports/ls-colors/README.md) and source it before running lsd/fd or initializing completion.
 
@@ -132,8 +132,8 @@ Yazi globs are omitted; common environment filenames remain explicit rules.
 Arbitrary mixed-case names are not enumerated. Unmatched files/folders,
 submodule and worktree fallbacks, expanded-folder states, and Git UI symbols
 retain native behavior. The native interface cannot replace generic default
-file/folder glyphs. The overlay enables Nerd Font 3 and file icons for both
-terminal and Snacks entrypoints without distributing any font files.
+file/folder glyphs. The base configuration selects Nerd Font 3 and enables file icons.
+The overlay supplies the glyphs and colors for both terminal and Snacks.
 
 ## fzf and fzf-tab
 
@@ -170,7 +170,7 @@ out of completion. Put personal color overrides after theme loading.
 Normal, preview, and gutter backgrounds inherit the terminal. The current row
 uses `terminal_raised` (`#2F3768`) with `constant` (`#D2B5FF`) for its matched
 characters. Other matches, the prompt and the pointer use `accent` (`#9DA9FF`).
-Multi-select markers use `keyword`. The outer and preview borders use
+Multi-select markers use bold `keyword`. The outer and preview borders use
 `terminal_float_border` (`#5D6D9A`). The prompt separator keeps
 `terminal_border` (`#6E6A92`). [FzfLua](../ports/neovim/README.md#fzflua)
 shares the match and row colors.

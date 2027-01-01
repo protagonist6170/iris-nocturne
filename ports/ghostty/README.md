@@ -23,6 +23,7 @@ Use your own configuration filename in place of `config.ghostty`.
 ```text
 home/.config/ghostty/
 ├── config.ghostty
+├── iris-nocturne-gradient.ghostty
 ├── themes/iris-nocturne
 └── backgrounds/iris-nocturne-dark.png
 ```
@@ -36,11 +37,12 @@ from disk, and the VS Code build embeds the same image in its stylesheet.
 Only the gradient needs the PNG. Save your current background
 and opacity settings. Create a `backgrounds/` directory beside your Ghostty
 config. Copy `assets/backgrounds/iris-nocturne-dark.png` from the source
-checkout into that directory. Add the following settings to your Ghostty config.
+checkout into that directory. Copy [the gradient include](iris-nocturne-gradient.ghostty)
+beside your config, then add the following settings. Remove any previous
+explicit `background` and `background-image` overrides.
 
 ```ini
-background = #2C2457
-background-image = backgrounds/iris-nocturne-dark.png
+config-file = iris-nocturne-gradient.ghostty
 background-image-fit = stretch
 background-image-opacity = 1
 background-image-repeat = false
@@ -58,7 +60,7 @@ Each split draws its own gradient.
 
 ## Restore previous settings
 
-Remove the added `background` and `background-image*` overrides, restore your
+Remove the gradient `config-file` line and `background-image-*` overrides, restore your
 saved background and `background-opacity`, and reload. Changing `theme` alone
 leaves explicit background overrides in place. The PNG can remain on disk when
 it is no longer referenced.
@@ -90,4 +92,4 @@ layers, or application code.
 
 ## Update and remove
 
-Replace the theme file to update. Restore background overrides as described above, then select your previous theme before deleting the Iris file.
+Replace the theme file and any installed gradient include and PNG together. Restore background overrides as described above, then select your previous theme before deleting the Iris file.

@@ -21,6 +21,7 @@ this checkout. No Python build, personal dotfiles or global installer is require
 | [Lazygit](ports/lazygit/) | Mergeable YAML overlay |
 | [Yazi](ports/yazi/) · [lsd](ports/lsd/) | File colors and icons |
 | [btop](ports/btop/) | Native monitor theme |
+| [Fastfetch](ports/fastfetch/) | ANSI color names for report sections |
 | [Starship](ports/starship/) | TOML palette for your existing prompt |
 | [Zsh](ports/zsh/) · [fzf](ports/fzf/) · [LS_COLORS](ports/ls-colors/) | Individual shell scripts and [load order](docs/cli-adapters.md#shell-load-order) |
 | [Codex CLI](ports/codex/) · [Claude Code](ports/claude-code/) | Themes for the built-in pickers |

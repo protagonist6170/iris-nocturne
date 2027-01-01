@@ -324,6 +324,43 @@ function M.get(c, options)
   link("DropBarMenuHoverEntry", "DropBarMenuHoverIcon")
   groups.DropBarMenuHoverSymbol = { bold = true }
   paint("comment", "DropBarIconUISeparator")
+
+  -- Tool windows can share the editor surface while native floats stay opaque.
+  if options.float_style == "editor" then
+    groups.MenuFloatTitle = { fg = c.accent, bold = true }
+    groups.ToolFloatBorder = { fg = c.terminal_float_border }
+    groups.DocScrollThumb = { fg = c.accent }
+    link("Normal", [[
+      LazyNormal MasonNormal DapUIFloatNormal NoicePopup WhichKey WhichKeyNormal
+      DropBarMenuNormalFloat NeoTreeFloatNormal NoiceCmdlinePopup NoiceConfirm
+      NoiceFormatConfirm FlashPrompt
+    ]])
+    link("ToolFloatBorder", [[
+      NoicePopupBorder WhichKeyBorder DropBarMenuFloatBorder NeoTreeFloatBorder
+      NoiceCmdlinePopupBorder NoiceConfirmBorder DiagnosticFloatBorder
+      GitSignsPreviewBorder NoiceDocBorder SnacksInputBorder
+    ]])
+    link("MenuFloatTitle", [[
+      WhichKeyTitle NeoTreeFloatTitle NoiceCmdlinePopupTitleCmdline
+      NoiceCmdlinePopupTitleIncRename NoiceConfirmTitle SnacksInputTitle
+    ]])
+    link("BlinkCmpMenuSelection", "NoiceFormatConfirmDefault")
+    groups.DropBarMenuHoverEntry = { bg = c.terminal_float_selection }
+  end
+
+  if options.winbar then
+    paint("foreground", "WinBar DropBarKindFile", { bg = "NONE" })
+    paint("muted", "WinBarNC NeoTreeStatusLineNC", { bg = "NONE" })
+    paint("type", "DropBarIconKindFolder", { bg = "NONE" })
+    paint("string", "DropBarKindDir", { bg = "NONE" })
+    groups.SplitInactiveLine = { bg = "NONE" }
+    link("LineNr", "SplitInactiveNumber")
+    paint("accent", "SplitMark", { bold = true })
+    paint("foreground", "SplitFile", { bg = c.terminal_raised, bold = true })
+    paint("subtle", "SplitQuiet")
+    paint("warning", "SplitEdit", { bold = true })
+  end
+
   return groups
 end
 

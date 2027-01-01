@@ -86,6 +86,9 @@ def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
             "modified": style("string", "reset"),
             "divider": style("subtle", "reset"),
             "accent": style("member", "reset"),
+            # Inline checks keep the current row background visible.
+            "check_marked": style("accent", bold=True),
+            "check_selected": style("keyword", bold=True),
             "selected": style("keyword", "reset"),
             "copied": style("added", "reset"),
             "cut": style("deleted", "reset"),

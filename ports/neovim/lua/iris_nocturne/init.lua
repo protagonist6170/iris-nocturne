@@ -71,7 +71,10 @@ function M.load(options)
     FloatTitle = { fg = c.accent, bg = c.terminal_float, bold = true },
     ColorColumn = { bg = c.terminal_surface },
     Cursor = { fg = c.background, bg = c.accent },
-    CursorLine = { bg = c.terminal_current_line },
+    CursorLine = {
+      bg = options.cursorline == "raised" and c.terminal_raised
+        or c.terminal_current_line,
+    },
     CursorColumn = { bg = c.terminal_surface },
     CursorLineNr = { fg = c.accent, bold = true },
     LineNr = { fg = c.subtle },
@@ -91,6 +94,7 @@ function M.load(options)
     VisualNOS = { bg = c.terminal_inactive },
     QuickFixLine = { bg = c.terminal_raised },
     Search = { fg = c.editor_emphasis_text, bg = c.editor_find_match },
+    IrisNocturneYank = { link = "Search" },
     CurSearch = { fg = c.background, bg = c.editor_find_current },
     MatchParen = {
       fg = c.editor_emphasis_text,

@@ -6,6 +6,7 @@ import tomllib
 from renderers import btop
 from renderers import claude
 from renderers import delta
+from renderers import fastfetch
 from renderers import fzf
 from renderers import ghostty
 from renderers import lazygit
@@ -57,6 +58,13 @@ def generate_ports() -> dict[str, bytes]:
     xml = textmate.textmate_theme(terminal_colors, rules)
     text_outputs = {
         "zsh/iris-nocturne.zsh": zsh.shell_styles(colors),
+        "fastfetch/iris-nocturne.json": fastfetch.ansi_colors(),
+        "ghostty/iris-nocturne-gradient.ghostty": ghostty.gradient(
+            terminal_colors
+        ),
+        "ls-colors/iris-nocturne-ansi.sh": ls_colors.shell_colors(
+            colors, ansi=True
+        ),
         "fzf/iris-nocturne.sh": fzf.shell_colors(terminal_colors),
         "lsd/colors.yaml": lsd.color_theme(colors),
         "lsd/icons.yaml": lsd.icon_theme(file_icons),
@@ -74,7 +82,12 @@ def generate_ports() -> dict[str, bytes]:
                 role: color
                 for role, color in terminal_colors.items()
                 if not role.startswith(
-                    ("terminal_blame_", "terminal_panel_", "terminal_message_")
+                    (
+                        "terminal_blame_",
+                        "terminal_panel_",
+                        "terminal_message_",
+                        "terminal_gradient_",
+                    )
                 )
             },
             ansi,

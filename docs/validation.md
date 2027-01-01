@@ -48,7 +48,7 @@ python3 -B -m unittest discover -s tests -p '*_test.py' -v
 |---|---|
 | `theme_source_test.py` | Palette structure, RGB and ANSI values, invalid syntax scopes, conflicting base icons, and rejection before either target writes |
 | `syntax_test.py` | TextMate rule order, category-to-palette roles using distinct test colors, and explicit empty font styles |
-| `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, standalone Starship palette |
+| `ports_test.py` | Read-only drift checks, reproducible outputs, protected manual files and links, Starship and Fastfetch roles, matching file classifications and optional Ghostty gradient |
 | `build_test.py` | CLI usage outside the checkout, output checks, shared XML, cross-application mappings, TOML parsing and VS Code package contents |
 | `vscode/theme_test.py` | Reproducible VSIX and local runtime, 256-pixel PNG icon and manifest parity, bundled-resource and canonical README parity, background transactions, recovery and extension lifecycle, rejection of invalid or unscoped appearance settings, shared syntax/semantics, ANSI, opaque native fallback, and native/CSS floating-surface agreement |
 | `textmate_integration_test.py` | Actual Python, Markdown, JSON, YAML, and TOML syntax categories against palette roles in an isolated bat cache |
@@ -196,6 +196,7 @@ changing integration settings, review the relevant applications:
 | Zsh | Actual command-line highlighting and autosuggestions |
 | bat and delta | Rendered code and diffs; delta blame's whole-line commit colors |
 | lazygit | Active and inactive borders, selection, preserved status foregrounds, shared icons and case aliases, search and commit markers, narrow/split diff views, delta/rawGit switching, and Snacks editor return |
+| Fastfetch | Section headings and borders against the current ANSI palette |
 | Starship | Prompt colors with the existing module layout |
 | btop | Meters, selected rows, panel borders and transparency |
 | Codex CLI and Claude Code | Theme selection and the syntax/interface areas each format supports |

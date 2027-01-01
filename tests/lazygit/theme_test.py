@@ -70,7 +70,8 @@ class LazygitThemeTest(unittest.TestCase):
             f'"{colors["terminal_inactive"]}"]',
             output,
         )
-        self.assertIn('nerdFontsVersion: "3"', output)
+        self.assertNotIn("nerdFontsVersion:", output)
+        self.assertNotIn("showFileIcons:", output)
         self.assertNotIn("**/", output)
 
     def test_shared_glyphs_and_colors_reach_lazygit(self):
@@ -196,6 +197,7 @@ class LazygitIntegrationTest(unittest.TestCase):
             (root / "base.yml").write_text(
                 "disableStartupPopups: true\n"
                 "gui:\n  language: en\n  colorScheme: dark\n"
+                '  nerdFontsVersion: "3"\n  showFileIcons: true\n'
                 "git:\n  autoFetch: false\n  autoForwardBranches: none\n"
                 "update:\n  method: never\nos:\n  editPreset: nvim-remote\n",
                 encoding="utf-8",
@@ -310,6 +312,7 @@ class LazygitIntegrationTest(unittest.TestCase):
             (root / "base.yml").write_text(
                 "disableStartupPopups: true\n"
                 "gui:\n  language: en\n  colorScheme: dark\n"
+                '  nerdFontsVersion: "3"\n  showFileIcons: true\n'
                 "git:\n  autoFetch: false\n  autoRefresh: false\n"
                 "  autoForwardBranches: none\n"
                 "  diffRenderers:\n    - name: delta\n"

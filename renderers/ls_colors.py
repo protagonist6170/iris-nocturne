@@ -1,7 +1,20 @@
-"""Render a complete truecolor LS_COLORS policy for native consumers."""
+"""Render truecolor and ANSI LS_COLORS policy for native consumers."""
+
+# The ANSI variant follows the active terminal rather than fixing RGB values.
+ANSI = {
+    "foreground": "0",
+    "type": "34",
+    "comment": "36",
+    "error": "31",
+    "added": "32",
+    "number": "93",
+    "warning": "33",
+    "preprocessor": "91",
+    "constant": "35",
+}
 
 
-def shell_colors(colors: dict[str, str]) -> str:
+def shell_colors(colors: dict[str, str], *, ansi: bool = False) -> str:
     """Replace inherited styles, including privileged file indicators."""
     indicators = {
         "no": "foreground",
@@ -39,6 +52,8 @@ def shell_colors(colors: dict[str, str]) -> str:
     }
 
     def style(role: str) -> str:
+        if ansi:
+            return ANSI[role]
         value = colors[role].lstrip("#")
         return "38;2;" + ";".join(
             str(int(value[i : i + 2], 16)) for i in (0, 2, 4)

@@ -1,5 +1,6 @@
 """A clean checkout should be usable without a private configuration tree."""
 
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -84,6 +85,45 @@ class PortsTest(unittest.TestCase):
         )
         self.assertEqual(list(data), ["palettes"])
         self.assertEqual(list(data["palettes"]), ["iris-nocturne"])
+
+    def test_ansi_and_rgb_file_rules_share_all_classifications(self):
+        ports = generate_ports()
+
+        def rules(name):
+            text = ports["ls-colors/" + name].decode()
+            entries = text.split("export LS_COLORS='")[1].split("'")[0]
+            return dict(item.split("=") for item in entries.split(":"))
+
+        ansi = rules("iris-nocturne-ansi.sh")
+        self.assertEqual(ansi.keys(), rules("iris-nocturne.sh").keys())
+        self.assertEqual(ansi["di"], "34")
+        self.assertEqual(ansi["ln"], "36")
+        self.assertEqual(ansi["*.png"], "91")
+        self.assertEqual(ansi["*.zip"], "35")
+        self.assertTrue(all(value.isdigit() for value in ansi.values()))
+
+    def test_optional_ghostty_gradient_and_cli_roles(self):
+        ports = generate_ports()
+        gradient = ports["ghostty/iris-nocturne-gradient.ghostty"].decode()
+        self.assertIn("background = #2C2457", gradient)
+        self.assertIn(
+            "background-image = backgrounds/iris-nocturne-dark.png", gradient
+        )
+        self.assertNotIn("opacity", gradient)
+        colors = json.loads(ports["fastfetch/iris-nocturne.json"])
+        self.assertEqual(colors["keys"], "blue")
+        self.assertEqual(colors["hardware_title"], "bright_cyan")
+        self.assertNotIn("modules", colors)
+        theme = tomllib.loads(ports["starship/iris-nocturne.toml"].decode())
+        palette = theme["palettes"]["iris-nocturne"]
+        for name, role in {
+            "prompt_error": "red",
+            "prompt_success": "green",
+            "directory": "member",
+            "branch": "keyword",
+            "python": "yellow",
+        }.items():
+            self.assertEqual(palette[name], palette[role])
 
     def test_public_ports_exclude_the_vsix(self):
         ports = generate_ports()

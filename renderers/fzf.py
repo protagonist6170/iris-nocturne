@@ -12,7 +12,7 @@ def shell_colors(colors: dict[str, str]) -> str:
         "hl": c["accent"],
         "hl+": c["constant"],
         "pointer": c["accent"],
-        "marker": c["keyword"],
+        "marker": c["keyword"] + ":bold",
         "prompt": c["accent"],
         "query": c["foreground"],
         "info": c["muted"],

@@ -58,7 +58,9 @@ Custom statusline code on Yazi 26.9 can read the generated
 | `copied` | `added` |
 | `cut` | `deleted` |
 
-Every custom style sets `bg = "reset"`; the three mode styles are bold. Apply
+The inline `check_marked` and `check_selected` styles use bold `accent` and
+`keyword` respectively and leave the row background intact. Status bar
+styles set `bg = "reset"` and the three mode styles are bold. Apply
 `normal` to both the Normal icon and `N` in a custom statusline. Native
 `mode.normal_main` uses the same blue.
 

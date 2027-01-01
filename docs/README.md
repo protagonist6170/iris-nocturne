@@ -21,6 +21,7 @@ before uninstalling a managed background.
 | Change a color or syntax category | [Palette](../theme/palette.json) · [Ordered TextMate rules](../theme/textmate.json) · [Color roles](syntax.md#color-roles) |
 | Add a shared icon or case-sensitive filename | [Icon rules and consumer limits](cli-adapters.md#icon-mapping-and-consumer-limits) · [lazygit checks](validation.md#lazygit-integration) |
 | Load and validate shared inputs | [Source loader](../generator/source.py) · [Architecture decision](adr/0001-theme-generation.md) |
+| Change CLI colors | [Shell and file adapters](cli-adapters.md) · [Starship](../ports/starship/) · [Fastfetch](../ports/fastfetch/) |
 | Add an application | [Steps below](#add-an-application) · [Renderers](../renderers/) · [Native outputs](../generator/ports.py) |
 | Change a CLI option | [Build command](../build.py) · [Export checks](validation.md#export-consistency) |
 | Check a Neovim integration | [Semantic roles and queries](../ports/neovim/README.md#semantic-roles-and-queries) · [Isolated checks](validation.md#neovim-integration) |

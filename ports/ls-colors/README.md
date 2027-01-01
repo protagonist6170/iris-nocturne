@@ -1,14 +1,16 @@
 # File name colors
 
-For fixed RGB colors in lsd, fd and shell completion, copy [iris-nocturne.sh](iris-nocturne.sh)
-to `~/.config/ls-colors/`. Add this line **before** completion setup:
+Choose [ANSI](iris-nocturne-ansi.sh) to follow the terminal palette or
+[RGB](iris-nocturne.sh) for fixed Iris colors. Both files set `LS_COLORS`
+using the same file types and extensions. Copy the chosen file into
+`~/.config/ls-colors/` and source it before completion and file listing tools.
 
-```sh
-if [ -r "$HOME/.config/ls-colors/iris-nocturne.sh" ]; then
-  . "$HOME/.config/ls-colors/iris-nocturne.sh"
-fi
+For Zsh, the ANSI setup looks like this. Substitute `iris-nocturne.sh` for RGB.
+
+```zsh
+source "$HOME/.config/ls-colors/iris-nocturne-ansi.sh"
+zstyle ':completion:*' list-colors "${(@s.:.)LS_COLORS}"
 ```
 
-This replaces `LS_COLORS`. Skip it to keep terminal ANSI colors. Replace
-the file to update or remove the source line to disable. Open a fresh shell.
-See [file matching](../../docs/cli-adapters.md#shared-file-colors).
+Replace the file to update. Remove the source and style lines to disable
+and start a fresh shell. See [file matching](../../docs/cli-adapters.md#shared-file-colors).

@@ -36,8 +36,16 @@ Copied-commit coloring applies to hashes, not entire rows; a cursor selection
 can take precedence. See the pinned
 [commit presentation](https://github.com/jesseduffield/lazygit/blob/v0.66.2/pkg/gui/presentation/commits.go).
 
-The overlay enables Nerd Font 3 and file icons; your terminal font must supply
-the glyphs. Language and purpose icons reuse the Yazi/lsd inputs, including
+To show file icons, enable them in the base configuration. Use a Nerd Font
+in your terminal. If you use `LG_CONFIG_FILE`, include that base file.
+
+```yaml
+gui:
+  nerdFontsVersion: "3"
+  showFileIcons: true
+```
+
+Language and purpose icons reuse the Yazi/lsd inputs, including
 explicit spellings such as `README.md`, `Cargo.toml`, and `CMakeLists.txt`.
 Unmatched names keep native fallbacks. See
 [lazygit icon matching](../../docs/cli-adapters.md#lazygit-shared-icons) for details.

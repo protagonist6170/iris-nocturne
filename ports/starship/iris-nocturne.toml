@@ -69,6 +69,33 @@ bright-white = "#F5F6FF"  # ansi[15]
 magenta = "#C3A0FF"  # ansi[5], alias of purple
 bright-magenta = "#D8BDFF"  # ansi[13], alias of bright-purple
 
+# Prompt roles for module styles.
+prompt_success = "#91D6A2"  # green
+prompt_error = "#FF7C96"  # red
+os_symbol = "#8ABFFF"  # blue
+user = "#FFD18A"  # yellow
+root_user = "#FF7C96"  # red
+host = "#91D6A2"  # green
+directory = "#8ACFF5"  # member
+read_only = "#FF7C96"  # red
+branch = "#C9A1FE"  # keyword
+commit = "#C9A1FE"  # keyword
+repository_state = "#FFD18A"  # yellow
+cpp = "#8ABFFF"  # blue
+python = "#FFD18A"  # yellow
+rust = "#FF981F"  # string
+zig = "#C9A1FE"  # keyword
+cuda = "#91D6A2"  # green
+cmake = "#7EDBD0"  # hint
+environment = "#91D6A2"  # green
+nix_shell = "#8ABFFF"  # blue
+docker = "#9CBFFF"  # type
+container = "#7EDBD0"  # hint
+jobs = "#8ABFFF"  # blue
+battery_low = "#FF7C96"  # red
+exit_failure = "#FF7C96"  # red
+duration = "#FFD18A"  # yellow
+
 # Compatibility aliases for existing Catppuccin style strings.
 mauve = "#C9A1FE"  # keyword
 lavender = "#B3A9FF"  # function

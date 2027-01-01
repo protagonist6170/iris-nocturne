@@ -56,4 +56,25 @@ function M.options()
   }
 end
 
+-- Use with float_style = "editor" to match the surrounding tool windows.
+function M.editor_highlights()
+  return {
+    normal = "Normal",
+    border = "ToolFloatBorder",
+    title = "MenuFloatTitle",
+    title_flags = "FzfLuaHeaderText",
+    help_normal = "Normal",
+    help_border = "ToolFloatBorder",
+    preview_normal = "Normal",
+    preview_border = "ToolFloatBorder",
+    preview_title = "MenuFloatTitle",
+    fzf = {
+      normal = "Normal",
+      border = "ToolFloatBorder",
+      gutter = "Normal",
+      separator = "WinSeparator",
+    },
+  }
+end
+
 return M
