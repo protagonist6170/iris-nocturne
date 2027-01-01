@@ -162,6 +162,14 @@ Run the standalone colorscheme test without a personal configuration:
 nvim --clean -i NONE -n --headless -l tests/neovim_port.lua
 ```
 
+With fzf on `PATH` and an installed FzfLua runtime, check the final color
+arguments for file, buffer, search, history and highlight pickers.
+
+```sh
+nvim -u NONE -i NONE -n --headless -l tests/neovim_fzf.lua \
+  "$HOME/.local/share/nvim/lazy/fzf-lua"
+```
+
 For syntax and semantic checks provide local parser and matching query
 runtimes for C++, Python (including regex injection), JSON, YAML, TOML,
 Rust and Markdown. The parser and query roots may be the same directory.

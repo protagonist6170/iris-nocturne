@@ -14,6 +14,7 @@ from unittest import mock
 from generator import PROJECT_ROOT
 from generator import source
 from generator.ports import generate_ports
+from renderers.vscode.theme import D_CHROME
 
 
 class BuildTest(unittest.TestCase):
@@ -112,8 +113,8 @@ class BuildTest(unittest.TestCase):
         )
         vs = workbench["colors"]
 
-        def over(key, base):
-            *tint, alpha = bytes.fromhex(vs[key][1:])
+        def over(color, base):
+            *tint, alpha = bytes.fromhex(color[1:])
             rgb = bytes.fromhex(base[1:])
             return (
                 "#"
@@ -126,7 +127,7 @@ class BuildTest(unittest.TestCase):
             )
 
         canvas = vs["editor.background"]
-        selected = over("list.activeSelectionBackground", canvas)
+        selected = over(vs["list.activeSelectionBackground"], canvas)
         ghostty = dict(
             line.split(" = ", 1)
             for line in outputs["ghostty/themes/iris-nocturne"]
@@ -143,14 +144,24 @@ class BuildTest(unittest.TestCase):
             "editor_selection": "editor.selectionBackground",
             "editor_reference_text": "editor.wordHighlightTextBackground",
         }.items():
-            self.assertEqual(palette[role], over(key, canvas), role)
-        for role, key in {
-            "terminal_reference": "editor.wordHighlightBackground",
-            "terminal_reference_write": "editor.wordHighlightStrongBackground",
+            self.assertEqual(palette[role], over(vs[key], canvas), role)
+        # Neovim needs opaque equivalents of the gradient stylesheet's tints.
+        midpoint = "#1C2C55"
+        for role, tint in {
+            "terminal_current_line": "LINE_TINT",
+            "terminal_reference": "READ_TINT",
+            "terminal_reference_write": "WRITE_TINT",
         }.items():
             self.assertEqual(
-                palette[role],
-                over(key, vs["editor.lineHighlightBackground"]),
+                palette[role], over(D_CHROME[tint], midpoint), role
+            )
+        for role, key in {
+            "terminal_reference": "editorInfo.foreground",
+            "terminal_reference_write": "editorHint.foreground",
+        }.items():
+            self.assertEqual(
+                palette[role + "_underline"],
+                over(vs[key] + "99", palette[role]),
                 role,
             )
         self.assertEqual(
@@ -179,15 +190,6 @@ class BuildTest(unittest.TestCase):
         claude = json.loads(outputs["claude-code/iris-nocturne.json"])[
             "overrides"
         ]
-        message = claude["userMessageBackground"]
-        self.assertEqual(
-            claude["selectionBg"],
-            over("list.activeSelectionBackground", message),
-        )
-        self.assertEqual(
-            claude["userMessageBackgroundHover"],
-            over("chat.requestBubbleHoverBackground", message),
-        )
         delta = outputs["delta/iris-nocturne.gitconfig"].decode()
         self.assertIn(
             f'grep-match-word-style = "{ghostty["search-foreground"]} '
@@ -198,9 +200,30 @@ class BuildTest(unittest.TestCase):
             ("diffAdded", "inserted", "#2F4648"),
             ("diffRemoved", "removed", "#4E364F"),
         ):
-            line = over(f"diffEditor.{change}LineBackground", canvas)
+            line = over(vs[f"diffEditor.{change}LineBackground"], canvas)
             self.assertEqual(claude[token], line)
             self.assertEqual(claude[token + "Word"], word)
+
+    def test_claude_messages_preserve_selection_and_diff_colors(self):
+        claude = json.loads(generate_ports()["claude-code/iris-nocturne.json"])[
+            "overrides"
+        ]
+        for token in (
+            "userMessageBackground",
+            "bashMessageBackgroundColor",
+            "memoryBackgroundColor",
+            "composerSidebarBackground",
+        ):
+            self.assertEqual(claude[token], "#2E3261", token)
+        self.assertEqual(claude["userMessageBackgroundHover"], "#3B3C70")
+        self.assertEqual(claude["selectionBg"], "#49487B")
+        self.assertEqual(claude["promptBorder"], "#6E6A92")
+        for token in (
+            "diffAddedDimmed",
+            "diffRemovedDimmed",
+            "rate_limit_empty",
+        ):
+            self.assertEqual(claude[token], "#36325D", token)
 
     def test_exports_share_syntax_and_have_valid_formats(self):
         outputs = generate_ports()
@@ -215,6 +238,74 @@ class BuildTest(unittest.TestCase):
                 with self.subTest(name=name):
                     tomllib.loads(data.decode("utf-8"))
 
+    def test_popup_borders_do_not_change_terminal_dividers(self):
+        palette, rules = source.load_dark_theme()
+        palette["colors"]["terminal_float_border"] = "#123456"
+        with mock.patch.object(
+            source, "load_dark_theme", return_value=(palette, rules)
+        ):
+            updated = generate_ports()
+        original = generate_ports()
+        self.assertEqual(
+            {path for path in updated if original[path] != updated[path]},
+            {
+                "fzf/iris-nocturne.sh",
+                "neovim/lua/iris_nocturne/palette.lua",
+                "yazi/iris-nocturne.yazi/flavor.toml",
+            },
+        )
+        yazi = tomllib.loads(
+            updated["yazi/iris-nocturne.yazi/flavor.toml"].decode()
+        )
+        self.assertEqual(yazi["mgr"]["border_style"]["fg"], "#6E6A92")
+        self.assertEqual(yazi["input"]["border"]["fg"], "#9DA9FF")
+        for menu in (
+            "which",
+            "confirm",
+            "spot",
+            "pick",
+            "cmp",
+            "tasks",
+            "help",
+        ):
+            self.assertEqual(yazi[menu]["border"]["fg"], "#123456", menu)
+
+    def test_panel_and_message_roles_only_affect_their_consumers(self):
+        original = generate_ports()
+        palette, rules = source.load_dark_theme()
+        for role in palette["colors"]:
+            if role.startswith(("terminal_panel_", "terminal_message_")):
+                palette["colors"][role] = "#123456"
+        with mock.patch.object(
+            source, "load_dark_theme", return_value=(palette, rules)
+        ):
+            updated = generate_ports()
+        self.assertEqual(
+            {path for path in original if original[path] != updated[path]},
+            {
+                "lazygit/iris-nocturne.yml",
+                "btop/iris-nocturne.theme",
+                "claude-code/iris-nocturne.json",
+            },
+        )
+
+    def test_fzf_matches_and_separators(self):
+        fragment = generate_ports()["fzf/iris-nocturne.sh"].decode()
+        options = fragment.split("--color=dark,", 1)[1].split("'", 1)[0]
+        colors = dict(pair.split(":", 1) for pair in options.split(","))
+        for key, value in {
+            "hl": "#9DA9FF",
+            "hl+": "#D2B5FF",
+            "bg+": "#413E7A",
+            "border": "#5D6D9A",
+            "preview-border": "#5D6D9A",
+            "separator": "#6E6A92",
+            "bg": "-1",
+            "gutter": "-1",
+            "preview-bg": "-1",
+        }.items():
+            self.assertEqual(colors[key], value, key)
+
     def test_representative_exports_use_palette_roles(self):
         outputs = generate_ports()
         starship = outputs["starship/iris-nocturne.toml"].decode("utf-8")
@@ -228,6 +319,7 @@ class BuildTest(unittest.TestCase):
             "terminal_raised",
             "terminal_selection",
             "terminal_border",
+            "terminal_float_border",
         ):
             self.assertIn(f'["{role}"] = "{colors[role]}"', neovim_palette)
         yazi_theme = tomllib.loads(
@@ -240,6 +332,22 @@ class BuildTest(unittest.TestCase):
             yazi_theme["indicator"]["current"],
             {"bg": colors["terminal_raised"]},
         )
+        self.assertEqual(colors["terminal_raised"], "#413E7A")
+        for section, key in {
+            "tabs": "active",
+            "pick": "active",
+            "cmp": "active",
+            "tasks": "hovered",
+            "help": "hovered",
+            "confirm": "btn_yes",
+            "spot": "tbl_cell",
+            "input": "selected",
+        }.items():
+            self.assertEqual(
+                yazi_theme[section][key]["bg"],
+                colors["terminal_raised"],
+                f"{section}.{key}",
+            )
         self.assertEqual(
             yazi_theme["indicator"]["parent"],
             {"bg": colors["terminal_inactive"]},
@@ -255,7 +363,14 @@ class BuildTest(unittest.TestCase):
             "proc_follow_bg": "terminal_raised",
             "followed_bg": "terminal_raised",
             "upload_start": "function",
-            "net_box": "hint",
+            "cpu_box": "terminal_panel_cpu",
+            "mem_box": "terminal_panel_mem",
+            "net_box": "terminal_panel_net",
+            "proc_box": "terminal_panel_proc",
+            "div_line": "terminal_panel_border",
+            "hi_fg": "accent",
+            "cpu_mid": "keyword",
+            "download_start": "hint",
             "temp_mid": "warning",
         }.items():
             self.assertIn(f'theme[{field}]="{colors[role]}"', btop_theme)

@@ -87,16 +87,16 @@ function M.get(c, options)
   )
   paint("subtle", "FzfLuaBufNr")
   paint("member", "FzfLuaHeaderText")
-  paint("constant", "FzfLuaBufFlagCur FzfLuaLiveSym")
-  paint("terminal_match_text", "FzfLuaFzfMatch")
-  paint("accent", "FzfLuaFzfPrompt FzfLuaFzfPointer")
+  paint("constant", "FzfLuaBufFlagCur FzfLuaLiveSym FzfLuaFzfMatchSelected")
+  paint("accent", "FzfLuaFzfMatch FzfLuaFzfPrompt FzfLuaFzfPointer")
   paint("type", "FzfLuaPathColNr FzfLuaBufFlagAlt")
   paint("added", "FzfLuaPathLineNr")
   paint("keyword", "FzfLuaBufName")
   paint("member", "FzfLuaTabTitle")
   link("NormalFloat", "FzfLuaFzfNormal")
-  groups.FzfLuaFzfCursorLine = { bg = c.terminal_float_selection }
-  link("FloatBorder", "FzfLuaFzfBorder FzfLuaFzfSeparator")
+  groups.FzfLuaFzfCursorLine = { bg = c.terminal_raised }
+  link("FloatBorder", "FzfLuaFzfBorder")
+  link("WinSeparator", "FzfLuaFzfSeparator")
   link("NonText", "FzfLuaFzfInfo")
 
   -- Test summaries and search results retain status and match semantics.
@@ -228,7 +228,7 @@ function M.get(c, options)
     )
     local quiet = severity == "Debug" or severity == "Trace"
     paint(
-      quiet and "terminal_border" or role,
+      quiet and "terminal_float_border" or role,
       "SnacksNotifierBorder" .. severity
     )
     paint(role, "SnacksNotifierTitle" .. severity, { italic = true })
@@ -249,6 +249,15 @@ function M.get(c, options)
   link("SnacksDashboardNormal", "SnacksDashboardTerminal")
   link("Special", "SnacksDashboardSpecial")
   paint("terminal_indent", "SnacksIndent")
+  paint("terminal_indent_active", "SnacksIndentScope")
+  paint("terminal_ruler", "VirtColumn")
+  paint("terminal_ruler_active", "VirtColumnCursorLine")
+
+  -- Pinned context follows the editor through the line-number gutter.
+  link("Normal", "TreesitterContext")
+  link("LineNr", "TreesitterContextLineNumber")
+  groups.TreesitterContextBottom = { underline = true, sp = c.terminal_border }
+  link("TreesitterContextBottom", "TreesitterContextLineNumberBottom")
 
   -- Command UI and diagnostic lists keep transparent main surfaces.
   paint("foreground", "NoiceCmdline")
@@ -260,7 +269,7 @@ function M.get(c, options)
   link("Pmenu", "NoicePopupmenu")
   link("NormalFloat", "NoiceConfirm")
   paint("accent", "NoiceCmdlinePopupBorder")
-  paint("terminal_border", "NoiceConfirmBorder")
+  paint("terminal_float_border", "NoiceConfirmBorder")
   paint("muted", "NoiceMini", { blend = 0 })
   paint(
     "muted",

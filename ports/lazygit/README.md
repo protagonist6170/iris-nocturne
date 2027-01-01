@@ -23,7 +23,7 @@ Files in `themes/` are not discovered automatically.
 ## Colors and icons
 
 The overlay uses bold `accent` (`#9DA9FF`) for active borders,
-`terminal_border` (`#6E6A92`) for inactive borders, `terminal_raised` (`#413E7A`)
+`terminal_panel_border` (`#595880`) for inactive borders, `terminal_raised` (`#413E7A`)
 for active selected rows, and `terminal_inactive` (`#37316A`) for inactive
 selections. Selection adds bold without replacing status foregrounds. Search
 borders use `keyword`. Copied commit hashes use a `member` background with dark

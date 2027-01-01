@@ -5,7 +5,7 @@ and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.32** includes the theme, iris icon, local background PNG, background
+**Version 0.1.34** includes the theme, iris icon, local background PNG, background
 manager, settings example, this guide, and the MIT license. Share only
 `iris-nocturne.vsix`. No separate image download or CSS loader is needed.
 
@@ -313,7 +313,7 @@ results, previews and pinned lines share that fill. In gradient mode, popup
 inputs reveal the same surface through their borders. Moving a popup or
 scrolling the code beneath it leaves its color unchanged.
 
-Menus, pickers, Quick Fix, Peek and completion lists use `#455587` for the
+Menus, pickers, Quick Fix, Peek and completion lists use `#413E7A` for the
 current row. Popup borders use `#5D6D9A` and focus outlines use `#9DA9FF`.
 Native macOS menus and dialogs keep their system appearance.
 

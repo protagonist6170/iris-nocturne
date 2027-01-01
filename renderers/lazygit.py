@@ -70,7 +70,7 @@ def lazygit_theme(
     c = colors
     theme = {
         "activeBorderColor": [c["accent"], "bold"],
-        "inactiveBorderColor": [c["terminal_border"]],
+        "inactiveBorderColor": [c["terminal_panel_border"]],
         "searchingActiveBorderColor": [c["keyword"], "bold"],
         "optionsTextColor": [c["type"]],
         "selectedLineFgColor": ["bold"],

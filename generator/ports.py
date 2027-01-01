@@ -73,7 +73,9 @@ def generate_ports() -> dict[str, bytes]:
             {
                 role: color
                 for role, color in terminal_colors.items()
-                if not role.startswith("terminal_blame_")
+                if not role.startswith(
+                    ("terminal_blame_", "terminal_panel_", "terminal_message_")
+                )
             },
             ansi,
         ),

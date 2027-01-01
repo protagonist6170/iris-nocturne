@@ -18,11 +18,12 @@ def shell_colors(colors: dict[str, str]) -> str:
         "info": c["muted"],
         "spinner": c["member"],
         "header": c["member"],
-        "border": c["terminal_border"],
+        "border": c["terminal_float_border"],
+        "separator": c["terminal_border"],
         "gutter": "-1",
         "preview-fg": c["foreground"],
         "preview-bg": "-1",
-        "preview-border": c["terminal_border"],
+        "preview-border": c["terminal_float_border"],
         "preview-scrollbar": c["subtle"],
     }
     argument = "--color=dark," + ",".join(

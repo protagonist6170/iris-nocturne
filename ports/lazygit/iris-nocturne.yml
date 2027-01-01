@@ -5,7 +5,7 @@ gui:
   showFileIcons: true
   theme:
     activeBorderColor: ["#9DA9FF", "bold"]
-    inactiveBorderColor: ["#6E6A92"]
+    inactiveBorderColor: ["#595880"]
     searchingActiveBorderColor: ["#C9A1FE", "bold"]
     optionsTextColor: ["#9CBFFF"]
     selectedLineFgColor: ["bold"]

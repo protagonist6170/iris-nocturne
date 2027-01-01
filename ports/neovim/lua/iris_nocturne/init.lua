@@ -28,6 +28,26 @@ local function set_terminal_colors(ansi)
   end
 end
 
+-- Neovim draws document references at user priority. A higher diagnostic
+-- underline keeps its curl and severity color over the reference background.
+local function prioritize_diagnostics()
+  local priorities = (vim.hl or vim.highlight).priorities
+  local previous = priorities.diagnostics
+  local priority = priorities.user + 1
+  if previous >= priority then
+    return
+  end
+  priorities.diagnostics = priority
+  vim.api.nvim_create_autocmd("ColorSchemePre", {
+    once = true,
+    callback = function()
+      if priorities.diagnostics == priority then
+        priorities.diagnostics = previous
+      end
+    end,
+  })
+end
+
 function M.setup(options)
   settings = vim.tbl_extend("force", defaults, options or {})
   require("iris_nocturne.semantic").setup()
@@ -47,11 +67,11 @@ function M.load(options)
     Normal = { fg = c.foreground, bg = bg },
     NormalNC = { fg = c.foreground, bg = bg },
     NormalFloat = { fg = c.foreground, bg = c.terminal_float },
-    FloatBorder = { fg = c.terminal_border, bg = c.terminal_float },
+    FloatBorder = { fg = c.terminal_float_border, bg = c.terminal_float },
     FloatTitle = { fg = c.accent, bg = c.terminal_float, bold = true },
     ColorColumn = { bg = c.terminal_surface },
     Cursor = { fg = c.background, bg = c.accent },
-    CursorLine = { bg = c.editor_current_line },
+    CursorLine = { bg = c.terminal_current_line },
     CursorColumn = { bg = c.terminal_surface },
     CursorLineNr = { fg = c.accent, bold = true },
     LineNr = { fg = c.subtle },
@@ -135,8 +155,16 @@ function M.load(options)
     Changed = { fg = c.changed },
     Removed = { fg = c.deleted },
     LspReferenceText = { bg = c.editor_reference_text },
-    LspReferenceRead = { bg = c.terminal_reference },
-    LspReferenceWrite = { bg = c.terminal_reference_write },
+    LspReferenceRead = {
+      bg = c.terminal_reference,
+      sp = c.terminal_reference_underline,
+      underline = true,
+    },
+    LspReferenceWrite = {
+      bg = c.terminal_reference_write,
+      sp = c.terminal_reference_write_underline,
+      underline = true,
+    },
     LspSignatureActiveParameter = { fg = c.member, bold = true },
     LspInlayHint = {
       fg = c.terminal_inlay,
@@ -323,7 +351,9 @@ function M.load(options)
     vim.api.nvim_set_hl(0, name, attributes)
   end
   require("iris_nocturne.semantic").highlights(c)
+  prioritize_diagnostics()
   set_terminal_colors(c.ansi)
+  require("iris_nocturne.fzf").apply()
 end
 
 return M

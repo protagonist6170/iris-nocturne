@@ -168,9 +168,12 @@ argument there too. These snippets do not change `use-fzf-default-opts` or
 out of completion. Put personal color overrides after theme loading.
 
 Normal, preview, and gutter backgrounds inherit the terminal. The current row
-uses `terminal_raised` with `constant` for its matched characters. Other matches,
-the prompt and the pointer use `accent`. Multi-select markers use `keyword`
-and both borders use `terminal_border`.
+uses `terminal_raised` (`#413E7A`) with `constant` (`#D2B5FF`) for its matched
+characters. Other matches, the prompt and the pointer use `accent` (`#9DA9FF`).
+Multi-select markers use `keyword`. The outer and preview borders use
+`terminal_float_border` (`#5D6D9A`). The prompt separator keeps
+`terminal_border` (`#6E6A92`). [FzfLua](../ports/neovim/README.md#fzflua)
+shares the match and row colors.
 
 `--color` styles the interface. To display colored input, the consumer also needs
 `--ansi`, as in `fd --color always | fzf --ansi`; fzf-tab already enables it.

@@ -31,6 +31,44 @@ before selecting the theme to customize these two options. Calling `setup()`
 without options resets the defaults. The palette is available through
 `require("iris_nocturne.palette")`.
 
+## References and guides
+
+LSP reads use a blue background and underline. Writes use teal. Both preserve
+syntax colors. Servers that report only text references keep the plain
+background. While Iris is active, diagnostic underlines take priority over
+document highlights so that errors and warnings retain their colored curls.
+Switching themes restores the previous diagnostic priority unless it changed
+after Iris loaded.
+
+`CursorLine` uses `terminal_current_line` independently of VS Code and
+TextMate. Snacks uses `SnacksIndent` and `SnacksIndentScope` for nested
+blocks. For virt-column.nvim, set `highlight = "VirtColumn"`. Configurations
+that highlight the ruler on the cursor line can use `VirtColumnCursorLine`.
+Both groups set only the foreground, leaving the line background visible.
+
+With nvim-treesitter-context, pinned lines follow the editor background.
+The last pinned line and its line number share a `terminal_border`
+(`#6E6A92`) underline that preserves syntax colors.
+
+## FzfLua
+
+Iris supplies missing `hl`, `hl+` and `bg+` defaults in `vim.g.fzf_colors`.
+Switching themes removes only the entries that Iris supplied and that still
+have their original values. The [shell picker](../fzf/README.md) and FzfLua
+use blue matches and lavender matches on the current row.
+
+For Tree-sitter results, history and highlight pickers, merge the following
+options into your existing FzfLua setup. They replace the built-in reverse
+video for matches while keeping syntax highlighting and automatic UI colors.
+
+```lua
+local opts = require("iris_nocturne.fzf").options()
+require("fzf-lua").setup(opts)
+```
+
+Floating borders use `terminal_float_border` (`#5D6D9A`). Split dividers
+and the picker separator use `terminal_border` (`#6E6A92`).
+
 ## Semantic roles and queries
 
 The theme includes highlight groups for optional plugins, LSP semantic tokens

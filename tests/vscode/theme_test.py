@@ -401,9 +401,9 @@ class VscodeTest(unittest.TestCase):
         }
         theme = vscode.theme.workbench_colors(colors, self.palette["ansi"])
         self.assertEqual(theme["editorWidget.background"], "#323366")
-        self.assertEqual(theme["quickInputList.focusBackground"], "#455587")
+        self.assertEqual(theme["quickInputList.focusBackground"], "#413E7A")
         self.assertEqual(
-            theme["editorSuggestWidget.selectedBackground"], "#455587"
+            theme["editorSuggestWidget.selectedBackground"], "#413E7A"
         )
         self.assertEqual(theme["peekView.border"], "#5D6D9A")
         self.assertEqual(theme["multiDiffEditor.border"], "#445566")
@@ -442,7 +442,7 @@ class VscodeTest(unittest.TestCase):
                 "selection.background",
                 "terminal.selectionBackground",
             ),
-            "#455587": (
+            "#413E7A": (
                 "menu.selectionBackground",
                 "quickInputList.focusBackground",
                 "editorActionList.focusBackground",

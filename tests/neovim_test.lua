@@ -11,7 +11,7 @@ for _, transparent in ipairs({ true, false }) do
   local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
   local split = vim.api.nvim_get_hl(0, { name = "NoiceSplit", link = false })
   assert(split.bg == normal.bg, "NoiceSplit must follow Normal's background")
-  assert(vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }).bg == 0x3C3772, "CursorLine")
+  assert(vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }).bg == 0x2A3A68, "CursorLine")
   assert(transparent and normal.bg == nil or not transparent and normal.bg == 0x2C255B)
   for _, name in ipairs({
     "NormalFloat", "LazyNormal", "MasonNormal", "FzfLuaNormal",
@@ -21,9 +21,9 @@ for _, transparent in ipairs({ true, false }) do
     assert(vim.api.nvim_get_hl(0, { name = name, link = false }).bg == 0x3B3664, name)
   end
   for name, expected in pairs({
-    LspReferenceText = 0x343568, LspReferenceRead = 0x3E518E, LspReferenceWrite = 0x246570,
+    LspReferenceText = 0x343568, LspReferenceRead = 0x2A3E6F, LspReferenceWrite = 0x1D4860,
     Visual = 0x3F499D, VisualNOS = 0x37316A, QuickFixLine = 0x413E7A,
-    PmenuSel = 0x56568F, PmenuMatchSel = 0x56568F, BlinkCmpMenuSelection = 0x56568F,
+    PmenuSel = 0x413E7A, PmenuMatchSel = 0x413E7A, BlinkCmpMenuSelection = 0x413E7A,
     MatchParen = 0x60559A, DiffText = 0x465783, DiffTextAdd = 0x1D5B5B,
     GitSignsAddInline = 0x1D5B5B, GitSignsDeleteInline = 0x73385A,
     GitSignsChangeInline = 0x1D5B5B, GitSignsChangeLnInline = 0x465783,

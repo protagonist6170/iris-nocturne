@@ -54,7 +54,8 @@ class LazygitThemeTest(unittest.TestCase):
             f'activeBorderColor: ["{colors["accent"]}", "bold"]', output
         )
         self.assertIn(
-            f'inactiveBorderColor: ["{colors["terminal_border"]}"]', output
+            f'inactiveBorderColor: ["{colors["terminal_panel_border"]}"]',
+            output,
         )
         self.assertIn(
             f'searchingActiveBorderColor: ["{colors["keyword"]}", "bold"]',
@@ -363,6 +364,7 @@ class LazygitIntegrationTest(unittest.TestCase):
                 wait_for("\ueaa4".encode())  # Shared README book.
                 wait_for("\ueb29".encode())  # Cargo.toml package purpose.
                 self.assertIn(terminal_rgb(colors["accent"]), output)
+                wait_for(terminal_rgb(colors["terminal_panel_border"]))
                 self.assertIn(terminal_rgb(colors["terminal_raised"]), output)
                 os.write(master, b"/README\r")
                 wait_for(b"Filter: matches")

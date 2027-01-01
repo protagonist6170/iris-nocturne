@@ -34,8 +34,9 @@ The JSON inherits `base: "dark"` and overrides 41 official tokens:
 | `planMode`, `fastMode` | `preprocessor`, `string`, respectively |
 | `diffAdded`, `diffRemoved` | `terminal_diff_add`, `terminal_diff_delete`, respectively |
 | `diffAddedWord`, `diffRemovedWord` | `terminal_diff_add_emphasis`, `terminal_diff_delete_emphasis`, respectively |
-| `userMessageBackground`, `bashMessageBackgroundColor`, `memoryBackgroundColor`, `composerSidebarBackground` | `terminal_surface` (`#36325D`) |
-| `userMessageBackgroundHover`, `selectionBg` | `terminal_surface_hover` (`#433E6D`), `terminal_selection` (`#49487B`), respectively |
+| `userMessageBackground`, `bashMessageBackgroundColor`, `memoryBackgroundColor`, `composerSidebarBackground` | `terminal_message_bg` (`#2E3261`) |
+| `userMessageBackgroundHover` | `terminal_message_hover` (`#3B3C70`) |
+| `selectionBg` | `terminal_selection` (`#49487B`) |
 | `claudeShimmer`, `permissionShimmer`, `promptBorderShimmer`, `fastModeShimmer` | `keyword` |
 | `warningShimmer` | ANSI bright yellow (`ansi[11]`) |
 

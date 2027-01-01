@@ -71,7 +71,7 @@ copied = { fg = "#91D6A2", bg = "reset" }
 cut = { fg = "#FF7C96", bg = "reset" }
 
 [which]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 mask = {}
 cand = { fg = "#C9A1FE" }
 rest = { fg = "#B1B6D0" }
@@ -80,7 +80,7 @@ separator = "  "
 separator_style = { fg = "#929FC1" }
 
 [confirm]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 title = { fg = "#9CBFFF" }
 body = {}
 list = {}
@@ -88,7 +88,7 @@ btn_yes = { fg = "#F4F2F9", bg = "#413E7A" }
 btn_no = {}
 
 [spot]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 title = { fg = "#9CBFFF" }
 tbl_col = { fg = "#C9A1FE" }
 tbl_cell = { fg = "#E1D6FF", bg = "#413E7A" }
@@ -99,7 +99,7 @@ title_warn = { fg = "#FFD18A" }
 title_error = { fg = "#FF7C96" }
 
 [pick]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 active = { fg = "#F4F2F9", bg = "#413E7A", bold = true }
 inactive = {}
 
@@ -110,17 +110,17 @@ value = {}
 selected = { fg = "#F4F2F9", bg = "#413E7A" }
 
 [cmp]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 active = { fg = "#F4F2F9", bg = "#413E7A" }
 inactive = {}
 
 [tasks]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 title = {}
 hovered = { fg = "#F4F2F9", bg = "#413E7A", bold = true }
 
 [help]
-border = { fg = "#6E6A92" }
+border = { fg = "#5D6D9A" }
 chord = { fg = "#C9A1FE" }
 action = { fg = "#D2B5FF" }
 hovered = { fg = "#F4F2F9", bg = "#413E7A", bold = true }

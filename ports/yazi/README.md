@@ -34,9 +34,14 @@ File-type matchers follow the retained Catppuccin rules and order. Read, write,
 and execute permissions use `warning`, `error`, and `added`; images, media,
 archives, and documents use `preprocessor`, `warning`, `constant`, and `added`.
 The current row and parent row set only their backgrounds, preserving filename
-colors. Current rows and active tabs use `terminal_raised`. Parent rows and
-inactive tabs use `terminal_inactive` (`#37316A`). The optional Git plugin reads
+colors. Current rows, active tabs and menu selections share `terminal_raised`
+(`#413E7A`), including the picker, completions, tasks and help. Parent rows
+and inactive tabs use `terminal_inactive` (`#37316A`). The optional Git plugin reads
 `[git]` for file status colors, including blue modifications and yellow untracked files.
+
+Pane dividers keep `terminal_border` (`#6E6A92`). Menus, confirmation prompts,
+tasks and help use `terminal_float_border` (`#5D6D9A`). The input border keeps
+the focus accent.
 
 Custom statusline code on Yazi 26.9 can read the generated
 `[iris-nocturne-status]` section as `th.iris_nocturne_status` at render time:

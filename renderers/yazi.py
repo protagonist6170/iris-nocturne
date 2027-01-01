@@ -91,7 +91,7 @@ def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
             "cut": style("deleted", "reset"),
         },
         "which": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "mask": "{}",
             "cand": style("keyword"),
             "rest": style("muted"),
@@ -100,7 +100,7 @@ def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
             "separator_style": style("subtle"),
         },
         "confirm": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "title": style("type"),
             "body": "{}",
             "list": "{}",
@@ -108,7 +108,7 @@ def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
             "btn_no": "{}",
         },
         "spot": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "title": style("type"),
             "tbl_col": style("keyword"),
             "tbl_cell": style("terminal_match_text", "terminal_raised"),
@@ -119,7 +119,7 @@ def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
             "title_error": style("error"),
         },
         "pick": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "active": style("foreground", "terminal_raised", bold=True),
             "inactive": "{}",
         },
@@ -130,17 +130,17 @@ def yazi_flavor(colors: dict[str, str], icons: FileIcons) -> str:
             "selected": style("foreground", "terminal_raised"),
         },
         "cmp": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "active": style("foreground", "terminal_raised"),
             "inactive": "{}",
         },
         "tasks": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "title": "{}",
             "hovered": style("foreground", "terminal_raised", bold=True),
         },
         "help": {
-            "border": style("terminal_border"),
+            "border": style("terminal_float_border"),
             "chord": style("keyword"),
             "action": style("constant"),
             "hovered": style("foreground", "terminal_raised", bold=True),
