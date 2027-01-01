@@ -35,7 +35,8 @@ before uninstalling a managed background.
 2. Implement new mappings under [renderers/](../renderers/). Keep native
    configuration and activation instructions in the application guide.
 3. Register the native destination in [ports.py](../generator/ports.py)
-   and validate the resource before returning it to the build command.
+   and its public key in the [resource manifest](export.md#resource-manifest).
+   Validate the resource before returning it to the build command.
 4. Test the important mappings, format constraints or consumer behavior.
    [Run the suite](validation.md#python-test-suite) and
    [compare a fresh export](validation.md#export-consistency).

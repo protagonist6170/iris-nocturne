@@ -9,5 +9,7 @@
   "development": "red",
   "development_title": "bright_red",
   "uptime": "magenta",
-  "uptime_title": "bright_magenta"
+  "uptime_title": "bright_magenta",
+  "bright_color": false,
+  "title_bold": true
 }

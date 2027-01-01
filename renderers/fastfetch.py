@@ -15,4 +15,9 @@ def ansi_colors() -> str:
     }.items():
         colors[section] = color
         colors[section + "_title"] = "bright_" + color
-    return json.dumps(colors, indent=2) + "\n"
+    return (
+        json.dumps(
+            colors | {"bright_color": False, "title_bold": True}, indent=2
+        )
+        + "\n"
+    )

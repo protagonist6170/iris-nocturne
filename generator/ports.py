@@ -19,6 +19,7 @@ from renderers import vscode
 from renderers import yazi
 from renderers import zsh
 
+from . import manifest
 from . import source
 
 
@@ -57,6 +58,7 @@ def generate_ports() -> dict[str, bytes]:
     ansi = palette["ansi"]
     xml = textmate.textmate_theme(terminal_colors, rules)
     text_outputs = {
+        "starship/styles.json": starship.styles(),
         "zsh/iris-nocturne.zsh": zsh.shell_styles(colors),
         "fastfetch/iris-nocturne.json": fastfetch.ansi_colors(),
         "ghostty/iris-nocturne-gradient.ghostty": ghostty.gradient(
@@ -112,6 +114,7 @@ def generate_ports() -> dict[str, bytes]:
     outputs["vscode/themes/iris-nocturne-color-theme.json"] = (
         vscode.color_theme(_editor_colors(terminal_colors), ansi, rules)
     )
+    outputs["manifest.json"] = manifest.render(outputs)
     return outputs
 
 

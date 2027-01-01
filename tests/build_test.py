@@ -102,6 +102,7 @@ class BuildTest(unittest.TestCase):
             "editorRuler.foreground",
             "list.highlightForeground",
             "list.focusHighlightForeground",
+            "editorSuggestWidget.focusHighlightForeground",
         ):
             expected["colors"][key] = "#123456"
         self.assertEqual(expected, json.loads(updated[name]))

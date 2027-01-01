@@ -57,6 +57,14 @@ require("iris_nocturne").setup({
 The adapters below are opt-in. They supply styles for your own plugin options
 and do not load or configure the plugins.
 
+For a single integration point, call `local ui = require("iris_nocturne").ui()`
+after `setup()`. This returns `bufferline`, `lualine`, `dashboard`, `picker`,
+`picker_hls`, `yank`, `ruler` and `windows`. With `float_style = "editor"`,
+`ui.windows` includes the border, title, scroll thumb and plugin-specific
+window mappings. With `winbar = true`, `ui.windows.split` supplies label groups.
+Calling `ui()` registers default highlight links on colorscheme changes for
+plugins that keep these group names. Existing definitions take precedence.
+
 ```lua
 bufferline_opts.highlights = require("iris_nocturne.bufferline").highlights
 local line = require("iris_nocturne.lualine")

@@ -17,6 +17,28 @@ and query files, extension code and licenses beside the generated themes.
 This target takes no personal configuration inputs. A stale file is reported,
 never removed automatically. Review generated changes with the source edits.
 
+### Resource manifest
+
+[ports/manifest.json](../ports/manifest.json) describes resources available
+from a full checkout. In schema 1, `files` maps stable keys to paths relative
+to the repository root. Each entry in `trees` lists a relative `root` and
+individual files relative to that directory. Copy only the listed files.
+The consumer chooses the applications, local destinations and settings.
+A fresh output directory contains generated files only. The checkout also
+provides the hand-written runtime, queries, licenses and background.
+
+Declare new resources in [manifest.py](../generator/manifest.py) and rerun
+the tracked ports build. The build checks for missing source files and
+unlisted outputs. Review schema changes with consumers before release.
+
+### Shared colors
+
+In [palette.json](../theme/palette.json), a color can refer to a literal RGB
+role with a single `$` prefix. For example, `$terminal_raised` keeps completion
+and terminal selection surfaces in sync. Use an RGB value to tune a surface
+independently. The loader rejects unknown names, chained aliases and cycles.
+Renderers and native applications always receive resolved colors.
+
 ## Releases
 
 The [workflow](../.github/workflows/themes.yml) checks the committed themes

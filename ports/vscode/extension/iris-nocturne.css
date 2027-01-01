@@ -6,11 +6,11 @@
   --iris-background: url("./iris-nocturne-dark.png?v={{BACKGROUND_HASH}}");
   --iris-window-image: var(--iris-background) 0 0 / 100% 100vh fixed no-repeat;
   --iris-editor-backing: var(--iris-window-image) {{editorStickyScroll.background}};
-  --iris-sidebar: linear-gradient(180deg, #2e2957, #103355);
+  --iris-sidebar: linear-gradient(180deg, {{SIDEBAR_TOP}}, {{SIDEBAR_BOTTOM}});
   --iris-chrome-gradient: linear-gradient(180deg, rgb(201 161 254 / 18%), rgb(157 169 255 / 9%));
   --iris-rail-background: var(--iris-chrome-gradient), var(--iris-sidebar);
-  --iris-panel: linear-gradient(180deg, #302b57, #123557);
-  --iris-unfocused: #2c245726;
+  --iris-panel: linear-gradient(180deg, {{PANEL_TOP}}, {{PANEL_BOTTOM}});
+  --iris-unfocused: {{UNFOCUSED}};
   --vscode-editor-background: transparent !important;
   --vscode-sideBar-background: transparent !important;
   --vscode-sideBarSectionHeader-background: transparent !important;

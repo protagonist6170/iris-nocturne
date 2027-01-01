@@ -8,6 +8,7 @@ import tempfile
 import tomllib
 import unittest
 
+from generator import manifest
 from generator import PROJECT_ROOT
 from generator.ports import generate_ports
 
@@ -124,6 +125,42 @@ class PortsTest(unittest.TestCase):
             "python": "yellow",
         }.items():
             self.assertEqual(palette[name], palette[role])
+
+    def test_manifest_lists_all_native_resources_and_only_runtime_files(self):
+        outputs = generate_ports()
+        doc = json.loads(outputs["manifest.json"])
+        self.assertEqual(doc["schema"], 1)
+        for key, tree in doc["trees"].items():
+            root = PROJECT_ROOT / tree["root"]
+            expected = {
+                file.relative_to(root).as_posix()
+                for file in root.rglob("*")
+                if file.is_file() and file.name != ".DS_Store"
+            }
+            self.assertEqual(set(tree["files"]), expected, key)
+        tree = doc["trees"]["neovim"]
+        self.assertIn("queries/python/highlights.scm", tree["files"])
+        self.assertIn("lua/iris_nocturne/windows.lua", tree["files"])
+        outputs.pop("manifest.json")
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            self.assertRaisesRegex(ValueError, "missing"),
+        ):
+            manifest.render(outputs, Path(folder).resolve())
+
+    def test_style_slots_resolve_to_native_colors(self):
+        outputs = generate_ports()
+        styles = json.loads(outputs["starship/styles.json"])
+        palette = tomllib.loads(
+            outputs["starship/iris-nocturne.toml"].decode()
+        )["palettes"]["iris-nocturne"]
+        self.assertEqual(styles["directory"], "bold directory")
+        self.assertEqual(styles["modified"], "changed")
+        for style in styles.values():
+            self.assertIn(style.split()[-1], palette)
+        report = json.loads(outputs["fastfetch/iris-nocturne.json"])
+        self.assertTrue(report["title_bold"])
+        self.assertFalse(report["bright_color"])
 
     def test_public_ports_exclude_the_vsix(self):
         ports = generate_ports()

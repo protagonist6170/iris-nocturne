@@ -44,6 +44,27 @@ class ThemeSourceTest(unittest.TestCase):
             with self.subTest(tokens=tokens), self.assertRaises(ValueError):
                 source.resolve_token_rules({"keyword": "#123456"}, tokens)
 
+    def test_shared_swatch_and_explicit_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            theme = shutil.copytree(source.THEME_DIR, Path(directory) / "theme")
+            path = theme / "palette.json"
+            data = json.loads(path.read_text())
+            data["colors"]["terminal_raised"] = "#AABBCC"
+            data["colors"]["terminal_float_selection"] = "#112233"
+            path.write_text(json.dumps(data))
+            with mock.patch.object(source, "THEME_DIR", theme):
+                palette, _ = source.load_dark_theme()
+                colors = palette["colors"]
+                self.assertEqual(
+                    colors["editor_completion_selection"], "#AABBCC"
+                )
+                self.assertEqual(colors["terminal_float_selection"], "#112233")
+                for bad in ("$unknown", "$editor_completion_selection"):
+                    data["colors"]["terminal_raised"] = bad
+                    path.write_text(json.dumps(data))
+                    with self.assertRaisesRegex(ValueError, "RGB"):
+                        source.load_dark_theme()
+
     def test_shared_loader_keeps_rgb_and_ansi_validation(self):
         palette, _ = source.load_dark_theme()
         invalid = [

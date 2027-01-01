@@ -9,6 +9,11 @@ from generator.source import TokenRule
 # theme and optional stylesheet in agreement without changing shared colors.
 D_CHROME = {
     "TITLEBAR": "#30365E",
+    "SIDEBAR_TOP": "#2e2957",
+    "SIDEBAR_BOTTOM": "#103355",
+    "PANEL_TOP": "#302b57",
+    "PANEL_BOTTOM": "#123557",
+    "UNFOCUSED": "#2c245726",
     "NO_TABS": "#28355D",
     "SCROLLBAR": "#A6B6E042",
     "SCROLLBAR_ACTIVE": "#B5C5EE8C",
@@ -457,7 +462,9 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
         # Match Neovim on the current line and limit shifts across the gradient.
         "editor.wordHighlightBackground": "#3F5895CC",
         "editor.wordHighlightStrongBackground": "#1E7170CC",
-        "editorSuggestWidget.focusHighlightForeground": "#E1D6FF",
+        "editorSuggestWidget.focusHighlightForeground": colors[
+            "terminal_match_text"
+        ],
         "editor.inlineValuesBackground": colors["accent"] + "24",
         "editor.stackFrameHighlightBackground": colors["hint"] + "30",
         "editorGutter.addedSecondaryBackground": colors["added"] + "80",

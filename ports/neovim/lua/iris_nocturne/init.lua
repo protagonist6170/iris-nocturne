@@ -53,6 +53,24 @@ function M.setup(options)
   require("iris_nocturne.semantic").setup()
 end
 
+-- Opt-in plugin adapters. No plugin is loaded to construct this table.
+function M.ui()
+  -- Fail during setup if an incomplete installation lacks core modules.
+  require("iris_nocturne.palette")
+  require("iris_nocturne.integrations")
+  local fzf = require("iris_nocturne.fzf")
+  return {
+    windows = require("iris_nocturne.windows").get(settings),
+    bufferline = require("iris_nocturne.bufferline").highlights,
+    lualine = require("iris_nocturne.lualine"),
+    dashboard = require("iris_nocturne.dashboard"),
+    picker = fzf.options(),
+    picker_hls = settings.float_style == "editor" and fzf.editor_highlights() or {},
+    yank = "IrisNocturneYank",
+    ruler = "VirtColumnCursorLine",
+  }
+end
+
 function M.load(options)
   require("iris_nocturne.semantic").setup()
   options = vim.tbl_extend("force", settings, options or {})

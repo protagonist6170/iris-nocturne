@@ -163,3 +163,26 @@ assert(style("CursorLine").bg == rgb(palette.terminal_current_line))
 assert(style("WhichKey").bg == rgb(palette.terminal_float))
 assert(style(logo.group(2, 1)).fg == rgb(palette.accent))
 print("Optional Iris integrations and defaults passed")
+
+-- Opting into UI adapters does not require any installed plugins.
+iris.setup({ float_style = "editor", winbar = true })
+local ui = iris.ui()
+vim.cmd.colorscheme(name)
+assert(style(ui.windows.border).fg == rgb(palette.terminal_float_border))
+assert(ui.windows.split.file == "SplitFile")
+assert(ui.windows.blink:find("FloatBorder:ToolFloatBorder", 1, true))
+assert(ui.picker_hls.title == ui.windows.title)
+vim.cmd.colorscheme("default")
+for group, target in pairs({
+  ToolFloatBorder = "FloatBorder",
+  MenuFloatTitle = "FloatTitle",
+  SplitFile = "WinBar",
+  DocScrollThumb = "PmenuThumb",
+}) do
+  assert(vim.api.nvim_get_hl(0, { name = group }).link == target, group)
+end
+iris.setup()
+vim.cmd.colorscheme(name)
+assert(not iris.ui().windows.blink)
+assert(vim.api.nvim_get_hl(0, { name = ui.windows.border }).link == "FloatBorder")
+print("Window adapter defaults and switch fallback passed")

@@ -1,0 +1,60 @@
+{
+  "files": {
+    "background": "assets/backgrounds/iris-nocturne-dark.png",
+    "bat": "ports/bat/iris-nocturne.tmTheme",
+    "btop": "ports/btop/iris-nocturne.theme",
+    "claude": "ports/claude-code/iris-nocturne.json",
+    "codex": "ports/codex/iris-nocturne.tmTheme",
+    "delta": "ports/delta/iris-nocturne.gitconfig",
+    "fastfetch": "ports/fastfetch/iris-nocturne.json",
+    "fzf": "ports/fzf/iris-nocturne.sh",
+    "ghostty": "ports/ghostty/themes/iris-nocturne",
+    "ghostty_gradient": "ports/ghostty/iris-nocturne-gradient.ghostty",
+    "lazygit": "ports/lazygit/iris-nocturne.yml",
+    "ls_colors_ansi": "ports/ls-colors/iris-nocturne-ansi.sh",
+    "ls_colors_rgb": "ports/ls-colors/iris-nocturne.sh",
+    "lsd_colors": "ports/lsd/colors.yaml",
+    "lsd_icons": "ports/lsd/icons.yaml",
+    "starship": "ports/starship/iris-nocturne.toml",
+    "starship_styles": "ports/starship/styles.json",
+    "vscode": "ports/vscode/themes/iris-nocturne-color-theme.json",
+    "zsh": "ports/zsh/iris-nocturne.zsh"
+  },
+  "schema": 1,
+  "trees": {
+    "neovim": {
+      "files": [
+        "README.md",
+        "colors/iris-nocturne.lua",
+        "lua/iris_nocturne/bufferline.lua",
+        "lua/iris_nocturne/dashboard.lua",
+        "lua/iris_nocturne/fzf.lua",
+        "lua/iris_nocturne/init.lua",
+        "lua/iris_nocturne/integrations.lua",
+        "lua/iris_nocturne/lualine.lua",
+        "lua/iris_nocturne/palette.lua",
+        "lua/iris_nocturne/semantic.lua",
+        "lua/iris_nocturne/windows.lua",
+        "plugin/iris-nocturne.lua",
+        "queries/cpp/highlights.scm",
+        "queries/json/highlights.scm",
+        "queries/markdown/highlights.scm",
+        "queries/python/highlights.scm",
+        "queries/rust/highlights.scm",
+        "queries/toml/highlights.scm",
+        "queries/yaml/highlights.scm"
+      ],
+      "root": "ports/neovim"
+    },
+    "yazi": {
+      "files": [
+        "LICENSE",
+        "LICENSE-tmtheme",
+        "README.md",
+        "flavor.toml",
+        "tmtheme.xml"
+      ],
+      "root": "ports/yazi/iris-nocturne.yazi"
+    }
+  }
+}

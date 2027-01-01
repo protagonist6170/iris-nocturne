@@ -232,6 +232,17 @@ def resolve_token_rules(
 def load_dark_theme() -> tuple[Palette, list[TokenRule]]:
     """Load and validate shared dark data without rendering any application."""
     palette = _load_json("palette.json")
+    # One level of aliases lets related selections share a base swatch.
+    # A literal override always remains independent. Reject chains and cycles
+    # through the same RGB validation as unknown roles.
+    if isinstance(palette, dict) and isinstance(palette.get("colors"), dict):
+        raw = palette["colors"]
+        palette["colors"] = {
+            role: raw.get(value[1:])
+            if isinstance(value, str) and value.startswith("$")
+            else value
+            for role, value in raw.items()
+        }
     if not _is_palette(palette):
         raise ValueError(
             "palette.json requires a colors object with RGB hex values "

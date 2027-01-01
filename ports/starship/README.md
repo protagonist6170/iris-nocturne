@@ -19,6 +19,11 @@ to semantic or ANSI colors. A separate layout template can be combined with
 the palette at install time. Keep the palette selector in the layout and
 append the complete table once.
 
+For automated composition, [styles.json](styles.json) maps each prompt slot
+to a complete Starship style, including emphasis and Git status colors.
+Use a slot such as `directory` or `modified` in your layout and look up its
+value when rendering. Install the palette and styles from the same checkout.
+
 ## Updates and removal
 
 To switch back, select your previous palette and reload the prompt. If your prompt uses `added`, `changed`, `deleted`, `error`, `hint`, `muted` or `warning`, define those names in the replacement palette or switch the corresponding styles to standard color names.
