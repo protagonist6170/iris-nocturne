@@ -30,7 +30,7 @@ async function checkPickers(page) {
     });
     console.log(name, sample);
     assert.equal(sample.value, prefix, name);
-    assert.equal(sample.fill, 'rgb(59, 54, 100)', name);
+    assert.equal(sample.fill, 'rgb(50, 51, 102)', name);
     assert.equal(sample.image, 'none', name);
     assert.equal(sample.input, 'rgba(0, 0, 0, 0)', name);
   };
@@ -73,7 +73,7 @@ async function explorerRowColors(page) {
   await page.mouse.move(0, 0);
   await sample('ordinary row', row, 'rgba(0, 0, 0, 0)');
   await row.hover();
-  await sample('hover', row, '#A8A2EC1C');
+  await sample('hover', row, '#A8A2EC10');
   await row.click();
   await tree.focus();
   await page.mouse.move(0, 0);
@@ -82,9 +82,9 @@ async function explorerRowColors(page) {
   await sample('hover on active selection', row, '#9DA9FF30');
   await tree.evaluate(element => element.blur());
   assert.equal(await row.getAttribute('aria-selected'), 'true', 'The row must stay selected after blur');
-  await sample('hover on inactive selection', row, '#9DA9FF18');
+  await sample('hover on inactive selection', row, '#9DA9FF20');
   await page.mouse.move(0, 0);
-  await sample('inactive selection', row, '#9DA9FF18');
+  await sample('inactive selection', row, '#9DA9FF20');
 
   await tree.press('ArrowDown');
   const focused = tree.locator('[role="treeitem"].focused');
@@ -233,20 +233,28 @@ async function main() {
       };
       const floatingSurface = nativeColor('--vscode-welcomePage-tileBackground');
       const popup = nativeColor('--vscode-editorWidget-background');
+      const popupSelection = nativeColor('--vscode-quickInputList-focusBackground');
+      const popupBorder = nativeColor('--vscode-editorWidget-border');
+      if (popup !== 'rgb(50, 51, 102)' || popupSelection !== 'rgb(69, 85, 135)' ||
+          popupBorder !== 'rgb(93, 109, 154)') {
+        throw new Error('Expected the Iris fixed popup palette');
+      }
       const clear = 'rgba(0, 0, 0, 0)';
       const selected = 'rgba(157, 169, 255, 0.19)';
       // Panels fit the unmodified window image to their own bounds.
       const editorPinned = nativeColor('--vscode-editorStickyScroll-background');
       const treePinned = nativeColor('--vscode-sideBarStickyScroll-background');
-      const diffPinned = nativeColor('--vscode-multiDiffEditor-headerBackground');
+      const lineTint = 'rgba(157, 169, 255, 0.11)';
+      const inactive = 'rgba(157, 169, 255, 0.125)';
       const fixtures = [
         ['dictation', ['part editor', 'monaco-editor', 'editor-dictation-widget'], popup],
         ['inline-chat', ['part editor', 'monaco-editor', 'inline-chat-content-widget'], popup],
+        ['inline-chat-panel', ['part editor', 'monaco-editor', 'inline-chat'], popup],
         ['terminal-voice', ['part panel', 'terminal', 'terminal-voice'], popup],
         ['action-list', ['action-widget'], popup],
         ['browser-pause-message', ['part editor', 'browser-root', 'browser-overlay-paused-message'], popup],
         ['diff-canvas', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard'], clear],
-        ['diff-header', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header'], diffPinned],
+        ['diff-header', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header'], lineTint],
         ['diff-header-content', ['part editor', 'monaco-component multiDiffEditor multiDiffEditor-standard', 'multiDiffEntry', 'header', 'header-content'], clear],
         ['modal-editor', ['monaco-modal-editor-block', 'part editor modal-editor-part'], floatingSurface, 'panel'],
         ['onboarding-card', ['onboarding-a-card'], floatingSurface, 'panel'],
@@ -297,15 +305,37 @@ async function main() {
         ['editor-message', ['part editor', 'monaco-editor', 'monaco-editor-overlaymessage', 'message'], popup],
         ['callout', ['spotlight-callout'], popup],
         ['extension-notice', ['extensions-viewlet', 'header', 'notification-container view-notification'], 'rgb(54, 57, 96)'],
-        ['extension-selection', ['extensions-viewlet', 'extensions-list', 'monaco-list-row selected'], 'rgba(168, 162, 236, 0.11)'],
-        ['quick-fix-current', ['part editor', 'monaco-editor', 'action-widget', 'monaco-list', 'monaco-list-row action focused'], 'rgb(77, 76, 129)'],
+        ['extension-selection', ['extensions-viewlet', 'extensions-list', 'monaco-list', 'monaco-list-row selected'], inactive],
+        ['current-line', ['part editor', 'monaco-editor focused', 'view-overlays', 'current-line'], lineTint],
+        ['current-gutter', ['part editor', 'monaco-editor', 'margin-view-overlays', 'current-line current-line-margin'], lineTint],
+        ['unmarked-gutter', ['part editor', 'monaco-editor', 'margin-view-overlays', 'current-line'], clear],
+        ['reference-read', ['part editor', 'monaco-editor', 'wordHighlight'], 'rgba(63, 88, 149, 0.4)'],
+        ['reference-write', ['part editor', 'monaco-editor', 'wordHighlightStrong'], 'rgba(30, 113, 112, 0.4)'],
+        ['quick-fix-current', ['part editor', 'monaco-editor', 'action-widget', 'monaco-list', 'monaco-list-row action focused'], popupSelection],
+        ['breadcrumb-current', ['monaco-breadcrumbs-picker', 'monaco-list', 'monaco-list-row focused'], popupSelection],
+        ['peek-current', ['part editor', 'peekview-widget', 'ref-tree', 'monaco-list', 'monaco-list-row focused'], popupSelection],
         ['notebook-markdown', ['notebookOverlay', 'monaco-list', 'monaco-list-row markdown-cell-row selected focused'], selected],
         ['notebook-code', ['notebookOverlay', 'monaco-list', 'monaco-list-row code-cell-row selected focused', 'cell-focus-indicator cell-focus-indicator-left'], selected],
         ['editor-canvas', ['part editor', 'monaco-editor', 'monaco-editor-background'], clear],
       ];
-      if (workbench.classList.contains('modern-ui-tabs')) {
-        const tab = ['part editor', 'editor-group-container active', 'tab active selected', 'tab-fill'];
-        fixtures.push(['active-tab-fill', tab, selected]);
+      const chat = ['part auxiliarybar', 'chat-viewpane', 'interactive-session', 'interactive-input-part',
+        'chat-input-container'];
+      const input = nativeColor('--vscode-input-background');
+      fixtures.push(['chat-input', chat, input],
+        ['chat-input-editor', [...chat, 'chat-editor-container', 'interactive-input-editor',
+          'monaco-editor', 'monaco-editor-background'], input]);
+      const modernTabs = workbench.classList.contains('modern-ui-tabs');
+      const tabStrip = ['title tabs', 'tabs-and-actions-container part-grid-top-strip',
+        'monaco-scrollable-element'];
+      const group = ['part editor', 'content', 'editor-group-container active'];
+      for (const [name, state, expected] of [
+        ['inactive', '', clear], ['active', 'active', selected], ['selected', 'selected', selected],
+        ['unfocused-active', 'active', 'rgba(157, 169, 255, 0.094)'], ['unfocused-inactive', '', clear],
+      ]) {
+        const parent = name.startsWith('unfocused') ? ['part editor', 'content', 'editor-group-container'] : group;
+        const tab = [...parent, ...tabStrip, 'tabs-container', ('tab ' + state).trim()];
+        if (modernTabs) tab.push('tab-fill');
+        fixtures.push([name + '-tab', tab, expected]);
       }
       const color = (element) => {
         const style = getComputedStyle(element);
@@ -347,7 +377,11 @@ async function main() {
             throw new Error(`${node.className} expected solid ${expected}, got ${style.background}`);
           }
         }
-        assertSolid(header, diffPinned);
+        const pinnedHeader = getComputedStyle(header);
+        if (pinnedHeader.backgroundColor !== editorPinned ||
+            pinnedHeader.backgroundImage !== `linear-gradient(${lineTint}, ${lineTint})`) {
+          throw new Error(`Translated header must cover the diff, got ${pinnedHeader.background}`);
+        }
         if (['top', 'left', 'width', 'height'].some(key => after[key] !== before[key])) {
           throw new Error('Pinned file headers must not move or resize code');
         }
@@ -376,13 +410,42 @@ async function main() {
             }
           }
         }
-        function checkPinned(prefix, peek, expected) {
+        const regionImage = (name) => {
+          const style = document.createElement('span').style;
+          style.backgroundImage = native.getPropertyValue('--iris-' + name);
+          if (!style.backgroundImage) throw new Error(`Missing Iris ${name} gradient`);
+          return style.backgroundImage;
+        };
+        const terminalTint = 'rgba(157, 169, 255, 0.063)';
+        const terminalOverlay = `linear-gradient(${terminalTint}, ${terminalTint})`;
+        function checkPane(node, fill, overlay) {
+          const part = node.closest('.part');
+          const style = getComputedStyle(node);
+          const image = part.classList.contains('editor') ? native.backgroundImage :
+            regionImage(part.classList.contains('panel') ? 'panel' : 'sidebar');
+          const expected = overlay ? `${overlay}, ${image}` : image;
+          if (style.backgroundColor !== fill || style.backgroundImage !== expected ||
+              style.backgroundAttachment.split(', ').at(-1) !== 'fixed' ||
+              style.backgroundPosition.split(', ').at(-1) !== '0px 0px' ||
+              style.backgroundSize.split(', ').at(-1) !== `100% ${window.innerHeight}px`) {
+            throw new Error(`${node.className} backing does not match ${part.className}: ${style.background}`);
+          }
+        }
+        function checkPinned(prefix, expected, mode = 'gradient') {
           for (const column of columns) {
-            const line = fixture(...prefix, 'monaco-editor', peek ? 'sticky-widget peek' : 'sticky-widget', ...column);
+            const widgetClass = mode === 'peek' ? 'sticky-widget peek' : 'sticky-widget';
+            const line = fixture(...prefix, 'monaco-editor', widgetClass, ...column);
             const widget = line.closest('.sticky-widget');
             for (let node = line; node !== widget.parentElement; node = node.parentElement) {
-              assertSolid(node, expected);
+              if (mode === 'gradient') checkPane(node, expected);
+              else assertSolid(node, expected);
             }
+            const border = document.createElement('span').style;
+            border.color = '#C9A1FE52';
+            if (getComputedStyle(widget).borderBottomColor !== border.color) {
+              throw new Error('Pinned code must use the soft iris separator');
+            }
+            if (mode === 'gradient') continue;
             const tint = document.createElement('span').style;
             tint.color = getComputedStyle(widget).getPropertyValue('--vscode-editorStickyScrollHover-background');
             if (!tint.color.startsWith('rgb(') || tint.color === expected) {
@@ -391,10 +454,17 @@ async function main() {
           }
         }
         for (const parent of [['part editor'], modal]) {
-          checkPinned(parent, false, editorPinned);
-          checkPinned([...parent, 'peekview-widget'], true, popup);
-          assertSolid(fixture(...parent, 'notebookOverlay', 'notebook-sticky-scroll-container'), editorPinned);
-          assertSolid(fixture(...parent, 'terminal-sticky-scroll'), floatingSurface);
+          checkPinned(parent, editorPinned, parent === modal ? 'modal' : 'gradient');
+          checkPinned([...parent, 'peekview-widget'], popup, 'peek');
+          const notebook = fixture(...parent, 'notebookOverlay', 'notebook-sticky-scroll-container');
+          if (parent === modal) assertSolid(notebook, editorPinned);
+          else checkPane(notebook, editorPinned);
+          const rule = document.createElement('span').style;
+          rule.color = '#A7A1CF3B';
+          if (getComputedStyle(notebook).boxShadow !== `${rule.color} 0px -1px 0px 0px inset`) {
+            throw new Error('Notebook headings need a thin separator without changing height');
+          }
+          checkPane(fixture(...parent, 'terminal-sticky-scroll'), floatingSurface, terminalOverlay);
         }
         // xterm draws its own canvas before VS Code adds the hover overlay.
         for (const role of ['terminalStickyScroll', 'terminalStickyScrollHover']) {
@@ -402,18 +472,52 @@ async function main() {
           style.color = native.getPropertyValue(`--vscode-${role}-background`);
           if (style.color !== clear) throw new Error(`${role} must leave the terminal canvas transparent`);
         }
-        const chrome = document.createElement('span').style;
-        chrome.backgroundImage = native.getPropertyValue('--iris-chrome-gradient');
-        const sidebar = document.createElement('span').style;
-        sidebar.backgroundImage = native.getPropertyValue('--iris-sidebar');
-        if (!chrome.backgroundImage) throw new Error('Missing Iris title gradient');
-        if (!sidebar.backgroundImage) throw new Error('Missing Iris sidebar gradient');
+        const chrome = regionImage('chrome-gradient');
+        const sidebar = regionImage('sidebar');
+        // Modern UI may add its own noTabsBackground image over this fill.
+        const hiddenTabs = getComputedStyle(fixture(...group, 'title'));
+        if (hiddenTabs.backgroundColor !== nativeColor('--vscode-editorGroupHeader-tabsBackground') ||
+            hiddenTabs.backgroundImage === chrome) {
+          throw new Error('Hidden tabs must retain their original title background');
+        }
+        const tabs = fixture(...group, ...tabStrip, 'tabs-container');
+        const strip = tabs.closest('.tabs-and-actions-container');
+        assertSolid(tabs, clear);
+        assertSolid(strip.parentElement, clear);
+        if (getComputedStyle(strip).backgroundImage !== chrome || getComputedStyle(strip).backgroundColor !== clear) {
+          throw new Error('Multiple tabs must share a single translucent title gradient');
+        }
+        if (modernTabs) {
+          checkPane(fixture(...group, ...tabStrip, 'sticky-tabs-background'), editorPinned, chrome);
+        } else {
+          const pinned = fixture(...group, ...tabStrip, 'tabs-container', 'tab sizing-fit sticky sticky-shrink');
+          checkPane(pinned, editorPinned, `linear-gradient(${clear}, ${clear}), ${chrome}`);
+          pinned.parentElement.classList.add('disable-sticky-tabs');
+          assertSolid(pinned, clear);
+        }
+        const ruler = fixture('part editor', 'monaco-editor', 'view-ruler');
+        const rulerStyle = document.createElement('span').style;
+        rulerStyle.color = '#B1B6D02E';
+        if (!getComputedStyle(ruler).boxShadow.includes(rulerStyle.color)) {
+          throw new Error('Default ruler must tint the local editor gradient');
+        }
+        ruler.style.boxShadow = 'inset 1px 0 #7EDBD0';
+        if (!getComputedStyle(ruler).boxShadow.includes('rgb(126, 219, 208)')) {
+          throw new Error('Explicit ruler colors must take precedence');
+        }
+        const composer = fixture(...chat);
+        for (const [focused, role] of [[false, 'input-border'], [true, 'focusBorder']]) {
+          composer.classList.toggle('focused', focused);
+          if (getComputedStyle(composer).borderTopColor !== nativeColor('--vscode-' + role)) {
+            throw new Error(`Chat input must keep the native ${role}`);
+          }
+        }
         for (const region of ['sidebar', 'auxiliarybar', 'panel', 'editor']) {
           if (region !== 'editor') {
             const part = 'part ' + region;
             const fill = region === 'panel' ? nativeColor('--vscode-panelStickyScroll-background') : treePinned;
-            checkPinned([part, 'content', 'pane-body output-view'], false, fill);
-            assertSolid(fixture(part, 'terminal-sticky-scroll'), floatingSurface);
+            checkPinned([part, 'content', 'pane-body output-view'], fill);
+            checkPane(fixture(part, 'terminal-sticky-scroll'), fill, terminalOverlay);
             const tree = fixture(part, 'monaco-list', 'monaco-scrollable-element');
             const append = (parent, className) => {
               const node = document.createElement('div');
@@ -424,27 +528,25 @@ async function main() {
             append(append(append(tree, 'monaco-list-rows'), 'monaco-list-row'), 'monaco-tl-row');
             const row = append(append(tree, 'monaco-tree-sticky-container'), 'monaco-list-row monaco-tree-sticky-row');
             append(row, 'monaco-tl-row');
-            assertSolid(row.parentElement, fill);
-            assertSolid(row, fill);
+            checkPane(row.parentElement, fill);
+            checkPane(row, fill);
             row.classList.add('selected');
-            assertSolid(row, fill);
-            const tint = document.createElement('span').style;
-            tint.color = '#9DA9FF18'; // The native variable rounds alpha to two decimals.
+            checkPane(row, fill);
             const actual = getComputedStyle(row.firstElementChild).backgroundColor;
-            if (actual !== tint.color) {
-              throw new Error(`${region} pinned tint ${actual} expected ${tint.color}`);
+            if (actual !== inactive) {
+              throw new Error(`${region} pinned tint ${actual} expected ${inactive}`);
             }
           }
           const element = region === 'editor'
             ? fixture('part editor', 'editor-group-container', 'title', 'single-tab title-label').parentElement
             : fixture(`part ${region}`, 'title');
           const title = getComputedStyle(element);
-          if (title.backgroundImage !== chrome.backgroundImage || title.backgroundColor !== clear) {
+          if (title.backgroundImage !== chrome || title.backgroundColor !== clear) {
             throw new Error(`${region} title must show the translucent Iris gradient`);
           }
           if (region === 'sidebar' || region === 'auxiliarybar') {
             const base = getComputedStyle(element.parentElement);
-            if (!base.backgroundImage.startsWith(sidebar.backgroundImage)) {
+            if (!base.backgroundImage.startsWith(sidebar)) {
               throw new Error(`${region} title must sit over the sidebar gradient`);
             }
           }
@@ -462,16 +564,42 @@ async function main() {
         }
         for (const name of ['workbench-hover-pointer', 'spotlight-callout-pointer']) {
           const pointer = getComputedStyle(fixture(name), '::after');
-          if (pointer.backgroundColor !== popup || pointer.backgroundImage !== 'none' ||
+          if (pointer.backgroundColor !== popup || pointer.borderRightColor !== popupBorder ||
+              pointer.borderBottomColor !== popupBorder || pointer.backgroundImage !== 'none' ||
               pointer.backdropFilter !== 'none') {
-            throw new Error(`${name} must use the Neovim fallback`);
+            throw new Error(`${name} must match the popup fill and border`);
           }
         }
+        for (const path of [
+          ['part editor', 'monaco-editor', 'monaco-resizable-hover', 'monaco-hover'],
+          ['part editor', 'monaco-editor', 'suggest-details'],
+          ['part editor', 'monaco-editor', 'parameter-hints-widget', 'docs'],
+          ['part sidebar', 'monaco-hover workbench-hover'],
+        ]) {
+          const code = document.createElement('code');
+          fixture(...path).appendChild(code);
+          if (getComputedStyle(code).backgroundColor !== 'rgba(157, 169, 255, 0.14)') {
+            throw new Error(`Inline code tint missing in ${path.join(' > ')}`);
+          }
+        }
+        const bordered = new Set(['action-list', 'editor-hover', 'workbench-hover',
+          'suggestions', 'suggestion-details', 'find', 'parameters', 'callout',
+          'inline-chat', 'inline-chat-panel', 'comment']);
         for (const [name, classes, expected, variant = expected === popup ? 'popup' : undefined] of fixtures) {
           const element = fixture(...classes);
           const sample = {name, expected, ...color(element)};
+          if (bordered.has(name)) {
+            // Frosted Glass draws the callout and comment borders on pseudo-elements.
+            const border = getComputedStyle(element);
+            const pseudo = name === 'callout' ? '::after' : name === 'comment' ? '::before' : null;
+            const painted = pseudo && border.borderTopColor === clear
+              ? getComputedStyle(element, pseudo) : border;
+            if (painted.borderTopColor !== popupBorder || painted.borderTopWidth === '0px') {
+              throw new Error(`${name} has unexpected border ${painted.borderTop}`);
+            }
+          }
           if (element.classList.contains('tab-fill')) {
-            samples.push({name: 'active-tab-backing', expected: clear, ...color(element.parentElement)});
+            samples.push({name: name + '-backing', expected: clear, ...color(element.parentElement)});
           }
           if (variant) {
             const style = getComputedStyle(element);
@@ -481,7 +609,7 @@ async function main() {
             sample.covered = glass.content !== 'none' &&
               (glass.backgroundColor !== clear || glass.backgroundImage !== 'none' || glass.backdropFilter !== 'none');
             sample.size = style.backgroundSize;
-          } else if (expected === clear || expected === diffPinned) {
+          } else if (expected === clear || expected === lineTint) {
             sample.hasImage = getComputedStyle(element).backgroundImage !== 'none';
           }
           samples.push(sample);

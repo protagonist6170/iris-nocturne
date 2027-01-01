@@ -5,7 +5,7 @@ and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.26** includes the theme, iris icon, local background PNG, background
+**Version 0.1.32** includes the theme, iris icon, local background PNG, background
 manager, settings example, this guide, and the MIT license. Share only
 `iris-nocturne.vsix`. No separate image download or CSS loader is needed.
 
@@ -242,7 +242,7 @@ a newer application.
 ## VSCodeVim
 
 VSCodeVim reads the theme's search backgrounds. To also use its text colors
-and the lavender match tint for yanks and substitution previews, merge these
+and the purple match fill for yanks and substitution previews, merge these
 entries into User settings. These are optional VSCodeVim preferences, separate
 from the gradient manager. They follow the active theme when you switch.
 
@@ -259,28 +259,45 @@ from the gradient manager. They follow the active theme when you switch.
 ```
 
 Type `/cache` in a file containing several occurrences. During incremental
-search only the current match should be gold. Try `2yy` and preview
-`:%s/cache/item/g` without confirming it. Both use lavender. VSCodeVim's
-`hlsearch` setting controls whether highlights persist after Enter.
+search the current match should be gold and the others purple. Add
+`"vim.hlsearch": true` to User settings to keep all matches purple after
+Enter. Use `:nohlsearch` to clear them. Try `2yy` and preview `:%s/cache/item/g`
+without confirming it. Both use purple.
 
 ## Check the result
 
 Inspect single and split editors, switch focus, and open Python, C++, TSX, the
 terminal, and a Notebook with existing output. Sidebars and editor groups should
 progress from purple to blue, with a subtle veil over inactive editor groups.
-Explorer lists, toolbars, tabs, Notebook cells, and terminal selections share the
-Explorer tints. Hover uses `#A8A2EC1C`, selection uses `#9DA9FF30`, inactive
-selection uses `#9DA9FF18`, and keyboard focus uses `#9DA9FF24`. Buttons,
-tiles, and sliders blend the hover tint with their own base color.
+The default hover tint is `#A8A2EC1C`. Active selection uses `#9DA9FF30`,
+inactive selection uses `#9DA9FF18`, and keyboard focus uses `#9DA9FF24`.
+In gradient mode, trees use a lighter hover tint (`#A8A2EC10`). Trees and
+the Extensions list keep a stronger selection (`#9DA9FF20`) when focus moves
+to the editor. Hovering a selected row preserves its selection color. Buttons,
+tiles, and sliders blend the default hover tint with their own base color.
 
-Find uses dark text on gold for the current match and near-white text on
-translucent lavender for other matches. Editor selections use indigo.
-Where the language service distinguishes reads and writes, reads use blue
-and writes use teal. The matching bracket pair uses a violet outline and
-light text. Completion highlights the selected row and matched prefix.
+Find follows Neovim's `CurSearch` and `Search` colors. The current match uses
+dark text on gold (`#FFD18A`). Other matches use near-white text on solid
+purple (`#6B579C`), even over the blue end of the gradient. The Search Editor
+uses the same purple fill. Gradient mode also applies the near-white match
+text to the Search Editor and Search sidebar. Editor selections use indigo.
+
+Whitespace and column rulers in solid mode follow Neovim's `Whitespace` and
+`ColorColumn`. In gradient mode, default rulers use a translucent blue-gray
+(`#B1B6D02E`). Columns with explicit ruler colors keep those colors.
+Completion matches use lavender (`#D2B5FF`) and brighten to `#E1D6FF` on
+the selected row. Quick Open uses the same light match color as FzfLua.
+Links use light blue, ignored files use Neo-tree's muted blue-gray, and
+the debug start icon uses the green of Neovim's debugger play control.
+
+In gradient mode the current line adds a translucent iris tint (`#9DA9FF1C`)
+over the local background. Where the language service distinguishes reads
+and writes, reads use blue and writes use teal. Gradient mode uses a lighter
+fill with a thin matching underline for each. The matching bracket pair uses
+a violet outline and light text.
 In diffs, check the changed characters inside each tinted line.
 
-Linked tags and the Search Editor keep a softer lavender tint. Peek keeps
+Linked tags keep a softer lavender tint. Peek keeps
 syntax colors and uses a lighter tint in the results list. Find and Peek
 matches have no outline. In a diff, the active move uses a
 stronger violet for both outlines and the connecting arrow. Debug inline values
@@ -288,34 +305,49 @@ use a blue tint, and the current execution line uses a separate teal tint.
 The Source Control graph uses sky blue, lavender, and teal for its first three
 lanes and iris blue for the base reference. Reference labels share these colors.
 
-Popups use the opaque Neovim float color `#3B3664` in every region, including
+Popups use opaque `#323366` in every region, including
 inside floating editors. This covers the Command Palette, Quick Open, Git Blame,
 documentation, diagnostics, completion, Quick Fix, Find, Rename, Inline Chat,
-menus and notifications. Peek titles, results, previews and pinned lines share
-that fill. Inputs reveal the same surface through their borders. Moving a popup
-or scrolling the code beneath it leaves its color unchanged.
+menus, breadcrumb pickers, debug exceptions and notifications. Peek titles,
+results, previews and pinned lines share that fill. In gradient mode, popup
+inputs reveal the same surface through their borders. Moving a popup or
+scrolling the code beneath it leaves its color unchanged.
 
-Menu, picker, Quick Fix, and Peek selections use `#4D4C81`. The selected
-completion keeps `#56568F`. Popup borders use `#6E6A92`, with iris-blue title
-accents. Native macOS menus and dialogs keep their system appearance.
+Menus, pickers, Quick Fix, Peek and completion lists use `#455587` for the
+current row. Popup borders use `#5D6D9A` and focus outlines use `#9DA9FF`.
+Native macOS menus and dialogs keep their system appearance.
 
 In gradient mode, floating editors, Settings, onboarding and Accessible View
 each fit the original window gradient to their own bounds without an extra tint.
-Pinned rows use fixed fills to cover scrolling content. Code, line numbers and
-Notebook headings use `#2C255B`. Sidebar and panel trees and Output scopes use
-`#23345F`. Terminal commands use `#3D4063` behind xterm's transparent canvas.
-Multi-file diff headers use `#303C63` above the continuous editor gradient.
+Pinned tree rows and Output scopes match the local gradient in both sidebars
+and the panel. Terminal commands add a subtle tint over that gradient or
+the editor image. Pinned code, line numbers and Notebook headings follow
+the window gradient at the height of each editor split. Floating editors
+keep an opaque `#2C255B` backing for those rows. All pinned rows cover the
+text scrolling underneath. A soft violet line separates pinned code and
+Output scopes from the text below. Notebook headings use the same thin
+separator as pinned tree rows.
+
+Multi-file diff headers share the current-line tint over the editor gradient.
+When a header pins over code, it uses an opaque `#2C255B` backing under that tint.
 
 Extension updates have an inset notice. In gradient mode, the Preview badge in
-extension details uses the current Find match fill, and hovered and selected
-extensions both use Explorer's hover tint. Ordinary input fields and dropdowns
-use a muted blue-violet fill (`#303453`). In gradient mode, the Chat input
-in the secondary sidebar uses a softer blue (`#404B71`). Chat and filter
-placeholders stay at `#929FC1`. Inline code in hovers and Settings uses a lighter
-violet-gray background (`#464A6C`). Inlay hints use a lighter blue-gray (`#BBC0DA`).
+extension details uses a muted violet fill (`#6A6196`). Ordinary input fields,
+dropdowns and the Chat input in the secondary sidebar share a muted
+blue-violet fill (`#303453`). Chat and filter
+placeholders stay at `#929FC1`. Inline code in gradient-mode popups uses a
+translucent iris tint (`#9DA9FF24`). Settings and solid mode keep the
+violet-gray code background (`#464A6C`). Inlay hints use a lighter blue-gray
+(`#BBC0DA`).
 
-In gradient mode, both sidebar titles, the panel title and the single editor
-tab share one translucent vertical gradient. In the floating Modern UI layout,
+In solid mode, the sidebar title follows `NeoTreeTitleBar`, the tab strip
+and inactive tabs follow `TabLine`, and the standard status bar follows
+`StatusLine`. Editor splits and panel dividers use `WinSeparator`.
+
+In gradient mode, both sidebar titles, the panel title, single editor titles
+and multi-tab strips share a translucent vertical gradient. Inactive tabs
+reveal the strip. Pinned tabs cover filenames scrolling underneath.
+In the floating Modern UI layout,
 the default single tab matches the 32px sidebar titles. The remaining 3px
 below the title keep the first line of code in place, including in split
 editors. Compact and multiple tabs retain their native heights.
@@ -337,7 +369,9 @@ The other files are `iris-nocturne-color-theme.json`, `settings.example.json`
 and `iris-nocturne.vsix`. Only the VSIX needs to be distributed.
 
 The native theme reuses shared TextMate rules, semantic categories, and all
-16 terminal ANSI colors. The extension icon is a 256 by 256 PNG. Its editable
+16 terminal ANSI colors. Two foreground overrides match Neovim's comment
+warnings and hints when a grammar exposes `comment.warning` or `comment.hint`.
+The extension icon is a 256 by 256 PNG. Its editable
 source in the checkout is `ports/vscode/extension/icon.svg`. Builds use
 Python's standard library. The background manager uses VS Code and Node built-ins,
 with no runtime package dependencies. Local validation fixtures are excluded

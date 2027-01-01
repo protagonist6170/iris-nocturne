@@ -7,7 +7,7 @@ import zipfile
 
 from generator import PROJECT_ROOT
 
-VERSION = "0.1.26"
+VERSION = "0.1.32"
 
 
 def json_bytes(data: object) -> bytes:

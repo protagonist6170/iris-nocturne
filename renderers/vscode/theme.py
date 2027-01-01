@@ -9,10 +9,9 @@ from generator.source import TokenRule
 # theme and optional stylesheet in agreement without changing shared colors.
 D_CHROME = {
     "TITLEBAR": "#30365E",
-    "TABS": "#28355D",
+    "NO_TABS": "#28355D",
     "SCROLLBAR": "#A6B6E042",
     "SCROLLBAR_ACTIVE": "#B5C5EE8C",
-    "SIDEBAR_TITLE": "#303C63",
     "HOVER": "#A8A2EC1C",
     "SELECTION": "#9DA9FF30",
     "INACTIVE_SELECTION": "#9DA9FF18",
@@ -21,7 +20,7 @@ D_CHROME = {
     "INLAY_HINT": "#BBC0DA",
     "INLINE_CODE": "#464A6C",
     "PREVIEW_BADGE": "#6A6196",
-    "MATCH_TINT": "#C9A1FE33",
+    "LINKED_EDITING": "#C9A1FE33",
     "FIND_RANGE": "#C9A1FE13",
     "FIND_MARKER": "#C9A1FEA6",
     "FIND_BORDER": "#00000000",
@@ -29,20 +28,26 @@ D_CHROME = {
     "PEEK_RESULT_MATCH": "#C9A1FE50",
     "TREE_GUIDE": "#B1B6D040",
     "TREE_INACTIVE_GUIDE": "#B1B6D01F",
+    "RULER": "#B1B6D02E",
     "TREE_STICKY_BORDER": "#A7A1CF3B",
+    "TREE_HOVER": "#A8A2EC10",
+    "LIST_INACTIVE": "#9DA9FF20",
+    "LINE_TINT": "#9DA9FF1C",
+    "TERMINAL_TINT": "#9DA9FF10",
+    "READ_TINT": "#3F589566",
+    "WRITE_TINT": "#1E717066",
     "EXTENSION_NOTICE": "#363960",
     "EXTENSION_NOTICE_BORDER": "#A7A1CF52",
-    "CHAT_INPUT": "#404B71",
     "FLOATING_SURFACE": "#3D4063",
-    "POPUP_BACKGROUND": "#3B3664",
-    "POPUP_SELECTION": "#4D4C81",
+    "POPUP_BACKGROUND": "#323366",
+    "POPUP_SELECTION": "#455587",
+    "POPUP_BORDER": "#5D6D9A",
+    "POPUP_INLINE_CODE": "#9DA9FF24",
     "FLOATING_TITLE_TOP": "#C9A1FE26",
     "FLOATING_TITLE_BOTTOM": "#9DA9FF14",
     "FLOATING_TITLE_BORDER": "#B4B6E23B",
-    "FLOATING_TITLE_FOREGROUND": "#DFDEF6",
     "FLOATING_INPUT": "#303453",
     "FLOATING_INPUT_BORDER": "#5A5C7C",
-    "FLOATING_BORDER": "#6E6A92",
 }
 
 # Native workbench keys grouped by their Direction D color role.
@@ -51,12 +56,7 @@ _NATIVE_CHROME_ROLES = {
         "titleBar.activeBackground",
         "titleBar.inactiveBackground",
     ),
-    "TABS": (
-        "editorGroupHeader.tabsBackground",
-        "editorGroupHeader.noTabsBackground",
-        "tab.inactiveBackground",
-        "tab.unfocusedInactiveBackground",
-    ),
+    "NO_TABS": ("editorGroupHeader.noTabsBackground",),
     "SCROLLBAR": (
         "scrollbarSlider.background",
         "minimapSlider.background",
@@ -64,10 +64,6 @@ _NATIVE_CHROME_ROLES = {
     "SCROLLBAR_ACTIVE": (
         "scrollbarSlider.activeBackground",
         "minimapSlider.activeBackground",
-    ),
-    "SIDEBAR_TITLE": (
-        "sideBarTitle.background",
-        "multiDiffEditor.headerBackground",
     ),
     "HOVER": (
         "list.hoverBackground",
@@ -142,10 +138,7 @@ _NATIVE_CHROME_ROLES = {
     ),
     "INLAY_HINT": ("editorInlayHint.foreground",),
     "INLINE_CODE": ("textCodeBlock.background", "textPreformat.background"),
-    "MATCH_TINT": (
-        "searchEditor.findMatchBackground",
-        "editor.linkedEditingBackground",
-    ),
+    "LINKED_EDITING": ("editor.linkedEditingBackground",),
     "FIND_RANGE": ("editor.findRangeHighlightBackground",),
     "FIND_MARKER": (
         "editorOverviewRuler.findMatchForeground",
@@ -167,8 +160,8 @@ _NATIVE_CHROME_ROLES = {
         "sideBarStickyScroll.border",
         "panelStickyScroll.border",
     ),
-    # Popups share Neovim's fallback and current row. Keep ordinary controls
-    # and large panels on the workbench surface.
+    # Floating controls share one opaque color at every window position.
+    # Keep the editor canvas and ordinary input fields independent.
     "POPUP_BACKGROUND": (
         "editorWidget.background",
         "editorSuggestWidget.background",
@@ -187,12 +180,18 @@ _NATIVE_CHROME_ROLES = {
         "editorMarkerNavigation.background",
         "listFilterWidget.background",
         "debugToolBar.background",
+        "debugExceptionWidget.background",
+        "breadcrumbPicker.background",
+        "inlineChat.background",
+        "inlineChatInput.background",
+        "agentFeedbackEditorWidget.background",
     ),
     "POPUP_SELECTION": (
         "menu.selectionBackground",
         "quickInputList.focusBackground",
         "editorActionList.focusBackground",
         "peekViewResult.selectionBackground",
+        "editorSuggestWidget.selectedBackground",
     ),
     "FLOATING_SURFACE": (
         "welcomePage.tileBackground",
@@ -213,18 +212,24 @@ _NATIVE_CHROME_ROLES = {
         "settings.textInputBorder",
         "settings.dropdownBorder",
     ),
-    "FLOATING_BORDER": (
+    "FLOATING_TITLE_BORDER": ("menu.separatorBackground",),
+    "POPUP_BORDER": (
         "keybindingLabel.bottomBorder",
         "menu.border",
         "editorWidget.border",
         "editorSuggestWidget.border",
         "editorHoverWidget.border",
+        "peekView.border",
         "notifications.border",
+        "notificationCenter.border",
         "notificationToast.border",
         "widget.border",
         "pickerGroup.border",
         "debugToolBar.border",
-        "multiDiffEditor.border",
+        "debugExceptionWidget.border",
+        "simpleFindWidget.sashBorder",
+        "inlineChat.border",
+        "agentFeedbackEditorWidget.border",
     ),
 }
 
@@ -251,10 +256,18 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
     """Map native workbench roles; the stylesheet adds gradients separately."""
     roles = {
         "editor_current_line": ("editor.lineHighlightBackground",),
-        "editor_completion_selection": (
-            "editorSuggestWidget.selectedBackground",
+        # PmenuMatch and FzfLuaFzfMatch.
+        "constant": ("editorSuggestWidget.highlightForeground",),
+        "terminal_match_text": (
+            "list.highlightForeground",
+            "list.focusHighlightForeground",
         ),
         "editor_find_current": ("editor.findMatchBackground",),
+        # Use Neovim's solid Search fill across the whole gradient.
+        "editor_find_match": (
+            "editor.findMatchHighlightBackground",
+            "searchEditor.findMatchBackground",
+        ),
         "editor_emphasis_text": (
             "editor.findMatchHighlightForeground",
             "editorBracketMatch.foreground",
@@ -275,6 +288,9 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "foreground",
             "editor.foreground",
             "terminal.foreground",
+            "sideBar.foreground",
+            "sideBarTitle.foreground",
+            "statusBar.foreground",
             "tab.activeForeground",
             "list.activeSelectionForeground",
             "list.inactiveSelectionForeground",
@@ -301,7 +317,9 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "sideBar.background",
             "activityBar.background",
             "panel.background",
-            "statusBar.background",
+            "editorGroupHeader.tabsBackground",
+            "tab.inactiveBackground",
+            "tab.unfocusedInactiveBackground",
             "statusBar.noFolderBackground",
             "statusBar.debuggingBackground",
             "notebook.cellEditorBackground",
@@ -310,15 +328,25 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "panelStickyScroll.background",
         ),
         "raised": (
+            "statusBar.background",
             "sideBarSectionHeader.background",
             "panelSectionHeader.background",
         ),
-        "border": (
+        "terminal_raised": (
+            "sideBarTitle.background",
+            "multiDiffEditor.headerBackground",
+        ),
+        "terminal_surface": ("editorRuler.foreground",),
+        "terminal_border": (
             "sideBar.border",
             "panel.border",
+            "editorGroup.border",
+            "multiDiffEditor.border",
+        ),
+        "border": (
+            "editorWhitespace.foreground",
             "statusBar.border",
             "titleBar.border",
-            "editorGroup.border",
             "editorGroupHeader.tabsBorder",
             "tab.border",
             "notebook.cellBorderColor",
@@ -327,14 +355,11 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "notebook.outputContainerBorderColor",
         ),
         "muted": (
-            "sideBar.foreground",
-            "sideBarTitle.foreground",
             "sideBarSectionHeader.foreground",
             "activityBar.inactiveForeground",
             "tab.inactiveForeground",
             "tab.unfocusedActiveForeground",
             "tab.unfocusedInactiveForeground",
-            "statusBar.foreground",
             "statusBar.noFolderForeground",
             "statusBar.debuggingForeground",
             "titleBar.activeForeground",
@@ -344,12 +369,10 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "editorSuggestWidgetStatus.foreground",
             "button.secondaryForeground",
             "terminalCursor.foreground",
-            "gitDecoration.ignoredResourceForeground",
         ),
         "subtle": (
             "editorLineNumber.foreground",
-            "editorWhitespace.foreground",
-            "editorRuler.foreground",
+            "gitDecoration.ignoredResourceForeground",
             "disabledForeground",
             "input.placeholderForeground",
             "editor.placeholder.foreground",
@@ -369,23 +392,18 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "panelTitle.activeForeground",
             "breadcrumb.activeSelectionForeground",
             "breadcrumb.focusForeground",
-            "list.highlightForeground",
-            "list.focusHighlightForeground",
             "list.focusOutline",
             "list.activeSelectionIconForeground",
-            "editorSuggestWidget.highlightForeground",
-            "textLink.foreground",
-            "textLink.activeForeground",
             "pickerGroup.foreground",
             "progressBar.background",
             "notebook.focusedCellBorder",
             "notebook.focusedEditorBorder",
             "notebook.cellInsertionIndicator",
-            "peekView.border",
             "settings.modifiedItemIndicator",
             "activityBarBadge.background",
             "badge.background",
         ),
+        "member": ("textLink.foreground", "textLink.activeForeground"),
         "selection": ("button.background",),
         "search": (
             "inputValidation.warningBackground",
@@ -420,8 +438,9 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
             "editorGutter.modifiedBackground",
             "gitDecoration.modifiedResourceForeground",
         ),
-        "hint": ("editorHint.foreground", "debugIcon.startForeground"),
+        "hint": ("editorHint.foreground",),
         "added": (
+            "debugIcon.startForeground",
             "editorGutter.addedBackground",
             "gitDecoration.addedResourceForeground",
             "terminalCommandDecoration.successBackground",
@@ -432,7 +451,6 @@ def workbench_colors(colors: dict[str, str], ansi: list[str]) -> dict[str, str]:
         "badge.foreground": colors["background"],
         "editorCursor.background": colors["background"],
         "terminalCursor.background": colors["background"],
-        "editor.findMatchHighlightBackground": colors["keyword"] + "66",
         "editor.selectionBackground": "#5B80FF66",
         "editor.selectionHighlightBackground": colors["selection"] + "66",
         "editor.wordHighlightTextBackground": colors["selection"] + "66",
@@ -523,7 +541,7 @@ def native_theme(
     workbench: dict[str, str],
     rules: list[TokenRule],
 ) -> dict[str, object]:
-    """Keep TextMate rules intact and give semantic symbols the same roles."""
+    """Share the ordered TextMate rules and refine VS Code classifications."""
     semantic_roles = {
         "namespace": "namespace_reference",
         "type": "type_reference",
@@ -582,7 +600,21 @@ def native_theme(
         "type": "dark",
         "semanticHighlighting": True,
         "colors": workbench,
-        "tokenColors": rules,
+        # The shared rules group warnings with errors and hints with notes.
+        # Override only their foregrounds to match Neovim's @comment groups.
+        "tokenColors": [
+            *rules,
+            {
+                "name": "Warning comments",
+                "scope": "comment.warning",
+                "settings": {"foreground": colors["warning"]},
+            },
+            {
+                "name": "Hint comments",
+                "scope": "comment.hint",
+                "settings": {"foreground": colors["hint"]},
+            },
+        ],
         "semanticTokenColors": semantic,
     }
 
@@ -601,9 +633,6 @@ def stylesheet(
             ),
             "PEEK_PINNED_HOVER": _hover_on(
                 workbench["peekViewEditor.background"]
-            ),
-            "OUTPUT_PINNED_HOVER": _hover_on(
-                workbench["panelStickyScroll.background"]
             ),
         }
     )

@@ -200,7 +200,15 @@ class VscodeTest(unittest.TestCase):
         theme = json.loads(
             outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )
-        self.assertEqual(theme["tokenColors"], self.rules)
+        tokens = theme["tokenColors"]
+        self.assertEqual(tokens[: len(self.rules)], self.rules)
+        self.assertEqual(
+            [(r["scope"], r["settings"]) for r in tokens[len(self.rules) :]],
+            [
+                ("comment.warning", {"foreground": colors["warning"]}),
+                ("comment.hint", {"foreground": colors["hint"]}),
+            ],
+        )
         self.assertTrue(theme["semanticHighlighting"])
         semantics = theme["semanticTokenColors"]
         for token, role in {
@@ -353,6 +361,53 @@ class VscodeTest(unittest.TestCase):
                     theme["colors"][name], self.palette["colors"][role]
                 )
 
+    def test_neovim_fixed_colors_use_the_same_palette_roles(self):
+        colors = {
+            role: f"#{index:06X}"
+            for index, role in enumerate(self.palette["colors"], start=1)
+        }
+        theme = vscode.theme.workbench_colors(colors, self.palette["ansi"])
+        for key, role in {
+            "editorWhitespace.foreground": "border",
+            "editorRuler.foreground": "terminal_surface",
+            "editorSuggestWidget.highlightForeground": "constant",
+            "list.highlightForeground": "terminal_match_text",
+            "list.focusHighlightForeground": "terminal_match_text",
+            "sideBar.foreground": "foreground",
+            "sideBarTitle.foreground": "foreground",
+            "sideBarTitle.background": "terminal_raised",
+            "gitDecoration.ignoredResourceForeground": "subtle",
+            "editorGroupHeader.tabsBackground": "surface",
+            "tab.inactiveBackground": "surface",
+            "tab.unfocusedInactiveBackground": "surface",
+            "statusBar.foreground": "foreground",
+            "statusBar.background": "raised",
+            "editorGroup.border": "terminal_border",
+            "sideBar.border": "terminal_border",
+            "panel.border": "terminal_border",
+            "multiDiffEditor.border": "terminal_border",
+            "textLink.foreground": "member",
+            "textLink.activeForeground": "member",
+            "debugIcon.startForeground": "added",
+        }.items():
+            self.assertEqual(theme[key], colors[role], key)
+
+    def test_fixed_popups_are_independent_of_terminal_colors(self):
+        colors = self.palette["colors"] | {
+            "terminal_float": "#112233",
+            "terminal_float_selection": "#223344",
+            "editor_completion_selection": "#334455",
+            "terminal_border": "#445566",
+        }
+        theme = vscode.theme.workbench_colors(colors, self.palette["ansi"])
+        self.assertEqual(theme["editorWidget.background"], "#323366")
+        self.assertEqual(theme["quickInputList.focusBackground"], "#455587")
+        self.assertEqual(
+            theme["editorSuggestWidget.selectedBackground"], "#455587"
+        )
+        self.assertEqual(theme["peekView.border"], "#5D6D9A")
+        self.assertEqual(theme["multiDiffEditor.border"], "#445566")
+
     def test_workbench_uses_one_tint_per_interaction_state(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
@@ -387,11 +442,12 @@ class VscodeTest(unittest.TestCase):
                 "selection.background",
                 "terminal.selectionBackground",
             ),
-            self.palette["colors"]["terminal_float_selection"]: (
+            "#455587": (
                 "menu.selectionBackground",
                 "quickInputList.focusBackground",
                 "editorActionList.focusBackground",
                 "peekViewResult.selectionBackground",
+                "editorSuggestWidget.selectedBackground",
             ),
             "#9DA9FF18": (
                 "list.inactiveSelectionBackground",
@@ -440,9 +496,13 @@ class VscodeTest(unittest.TestCase):
             theme["editor.findMatchHighlightForeground"], "#FBF8FF"
         )
         self.assertEqual(
-            theme["editor.findMatchHighlightBackground"], "#C9A1FE66"
+            theme["editor.findMatchHighlightBackground"], "#6B579C"
         )
-        self.assertEqual(theme["searchEditor.findMatchBackground"], "#C9A1FE33")
+        self.assertEqual(
+            theme["searchEditor.findMatchBackground"],
+            theme["editor.findMatchHighlightBackground"],
+        )
+        self.assertEqual(theme["editor.linkedEditingBackground"], "#C9A1FE33")
         self.assertEqual(
             theme["editor.findRangeHighlightBackground"], "#C9A1FE13"
         )
@@ -460,6 +520,23 @@ class VscodeTest(unittest.TestCase):
             theme["editorOverviewRuler.findMatchForeground"],
         )
 
+    def test_gradient_uses_find_text_colors_for_results_and_overlaps(self):
+        css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        for selector in (
+            ".findInFileMatch",
+            ".search-editor-find-match-inline",
+        ):
+            self.assertRegex(
+                css,
+                re.escape(selector) + r"[^{]*\{\s*color:\s*"
+                r"var\(--vscode-editor-findMatchHighlightForeground\);",
+            )
+        self.assertRegex(
+            css,
+            r"\.currentFindMatchInline\s*\{\s*"
+            r"color: var\(--vscode-editor-findMatchForeground\) !important;",
+        )
+
     def test_editor_emphasis_preserves_passive_matches_and_diff_lines(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
@@ -473,7 +550,6 @@ class VscodeTest(unittest.TestCase):
             "editorBracketMatch.background": "#B3A9FF52",
             "editorBracketMatch.border": "#B3A9FFCC",
             "editorBracketMatch.foreground": "#FBF8FF",
-            "editorSuggestWidget.selectedBackground": "#56568F",
             "editorSuggestWidget.focusHighlightForeground": "#E1D6FF",
             "diffEditor.insertedTextBackground": "#00C48347",
             "diffEditor.removedTextBackground": "#FF557557",
@@ -487,9 +563,6 @@ class VscodeTest(unittest.TestCase):
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
         for reference, related in {
-            "searchEditor.findMatchBackground": (
-                "editor.linkedEditingBackground",
-            ),
             "input.placeholderForeground": ("editor.placeholder.foreground",),
             "tree.indentGuidesStroke": ("editorIndentGuide.background1",),
             "focusBorder": (
@@ -562,22 +635,29 @@ class VscodeTest(unittest.TestCase):
 
     def test_secondary_sidebar_chat_only_overrides_the_input_fill(self):
         css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        theme = json.loads(
+            self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
+        )["colors"]
         self.assertRegex(
             css,
             r"\.part\.auxiliarybar \.chat-viewpane "
             r"\.interactive-session \.chat-input-container\s*\{"
-            r"\s*--vscode-input-background:\s*#404B71;\s*\}",
+            rf"\s*--vscode-input-background:\s*{theme['input.background']};\s*\}}",
         )
-        theme = json.loads(
-            self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
-        )["colors"]
         self.assertEqual(theme["editor.placeholder.foreground"], "#929FC1")
+        self.assertEqual(theme["input.placeholderForeground"], "#929FC1")
 
     def test_workbench_colors_match_between_native_theme_and_background(self):
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
         css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        self.assertIn(
+            "--vscode-titleBar-activeForeground: "
+            + theme["pickerGroup.foreground"]
+            + ";",
+            css,
+        )
         self.assertRegex(
             css,
             r"\.extension-editor > \.header > \.details "
@@ -615,7 +695,7 @@ class VscodeTest(unittest.TestCase):
                     )
                 self.assertEqual(match[1], theme[name])
         for color, names in {
-            self.palette["colors"]["terminal_float"]: (
+            "#323366": (
                 "editorWidget.background",
                 "editorActionList.background",
                 "peekViewEditor.background",
@@ -623,10 +703,21 @@ class VscodeTest(unittest.TestCase):
                 "peekViewResult.background",
                 "editorSuggestWidget.background",
                 "editorHoverWidget.background",
+                "editorHoverWidget.statusBarBackground",
                 "quickInput.background",
+                "quickInputTitle.background",
                 "menu.background",
+                "dropdown.listBackground",
                 "notifications.background",
                 "notificationCenterHeader.background",
+                "editorMarkerNavigation.background",
+                "listFilterWidget.background",
+                "debugToolBar.background",
+                "debugExceptionWidget.background",
+                "breadcrumbPicker.background",
+                "inlineChat.background",
+                "inlineChatInput.background",
+                "agentFeedbackEditorWidget.background",
             ),
             "#3D4063": (
                 "welcomePage.tileBackground",
@@ -647,11 +738,27 @@ class VscodeTest(unittest.TestCase):
                 "settings.textInputBorder",
                 "settings.dropdownBorder",
             ),
-            "#6E6A92": (
+            "#5D6D9A": (
                 "editorWidget.border",
                 "menu.border",
                 "editorHoverWidget.border",
                 "editorSuggestWidget.border",
+                "widget.border",
+                "peekView.border",
+                "notifications.border",
+                "notificationCenter.border",
+                "notificationToast.border",
+                "pickerGroup.border",
+                "debugToolBar.border",
+                "debugExceptionWidget.border",
+                "simpleFindWidget.sashBorder",
+                "inlineChat.border",
+                "agentFeedbackEditorWidget.border",
+            ),
+            "#6E6A92": (
+                "editorGroup.border",
+                "sideBar.border",
+                "panel.border",
                 "multiDiffEditor.border",
             ),
         }.items():
@@ -661,11 +768,11 @@ class VscodeTest(unittest.TestCase):
                 with self.subTest(reference=reference, name=name):
                     self.assertEqual(theme[name], theme[reference])
         for name, color in {
+            "focusBorder": "#9DA9FF",
+            "menu.separatorBackground": "#B4B6E23B",
             "editor.background": "#2C255B",
             "titleBar.activeBackground": "#30365E",
-            "editorGroupHeader.tabsBackground": "#28355D",
-            "tab.inactiveBackground": "#28355D",
-            "sideBarTitle.background": "#303C63",
+            "editorGroupHeader.noTabsBackground": "#28355D",
             "editor.lineHighlightBackground": "#3C3772",
         }.items():
             with self.subTest(surface=name):
@@ -682,35 +789,145 @@ class VscodeTest(unittest.TestCase):
         )
         self.assertEqual(theme["editorStickyScroll.shadow"], "#00000000")
 
-    def test_fixed_popups_and_pinned_rows_do_not_repaint_the_canvas(self):
+    def test_gradient_editor_emphasis_is_local_to_the_stylesheet(self):
+        css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        self.assertIn("--vscode-editorRuler-foreground: #B1B6D02E;", css)
+        self.assertNotIn(".view-ruler", css)
+        self.assertRegex(
+            css,
+            r"\.view-overlays \.current-line,\s*"
+            r"[^{}]*\.margin-view-overlays \.current-line-margin\s*\{"
+            r"\s*background-color: #9DA9FF1C !important;",
+        )
+        for kind, fill, edge in (
+            ("wordHighlight", "#3F589566", "#8ABFFF99"),
+            ("wordHighlightStrong", "#1E717066", "#7EDBD099"),
+        ):
+            with self.subTest(kind=kind):
+                self.assertRegex(
+                    css,
+                    rf"\.monaco-editor \.{kind}\s*\{{"
+                    rf"\s*background-color: {fill};"
+                    rf"\s*box-shadow: inset 0 -1px {edge};",
+                )
+        self.assertNotIn(".wordHighlightText", css)
+        self.assertIn("--vscode-editorStickyScroll-border: #C9A1FE52;", css)
+
+    def test_multiple_tabs_share_the_header_gradient(self):
+        css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        self.assertRegex(
+            css,
+            r"\.title\.tabs > \.tabs-and-actions-container\s*\{"
+            r"\s*background: var\(--iris-chrome-gradient\) !important;",
+        )
+        self.assertIn("--vscode-tab-inactiveBackground: transparent;", css)
+        self.assertIn("--iris-tab: var(--vscode-tab-inactiveBackground);", css)
+        self.assertRegex(
+            css,
+            r"\.sticky-tabs-background\s*\{"
+            r"\s*background: var\(--iris-chrome-gradient\), "
+            r"var\(--iris-editor-backing\) !important;",
+        )
+
+    def test_gradient_list_selection_survives_hover_and_blur(self):
+        css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
+        for selector, prop, tint in (
+            (
+                ".monaco-list-row:hover:not(.force-no-hover, .selected)",
+                "background-color",
+                "#A8A2EC1C",
+            ),
+            (".monaco-list-row.selected", "background-color", "#9DA9FF20"),
+            (
+                "&:focus-within .monaco-list-row.selected",
+                "background-color",
+                "#9DA9FF30",
+            ),
+            (
+                "&:hover:not(.force-no-hover, .selected)",
+                "--iris-row-state",
+                "#A8A2EC10",
+            ),
+            ("&.selected", "--iris-row-state", "#9DA9FF20"),
+        ):
+            with self.subTest(selector=selector):
+                self.assertRegex(
+                    css,
+                    re.escape(selector) + rf"\s*\{{\s*{prop}: {tint}\b",
+                )
+
+    def test_sticky_backings_follow_their_host_surface(self):
         css = self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne.css"].decode()
         theme = json.loads(
             self.outputs[f"{vscode.EXPORT_DIR}/iris-nocturne-color-theme.json"]
         )["colors"]
-        # The workbench and the four large panels own the two image rules.
-        self.assertEqual(css.count("var(--iris-background)"), 2)
+        self.assertIn(
+            "--iris-window-image: var(--iris-background) "
+            "0 0 / 100% 100vh fixed no-repeat;",
+            css,
+        )
+        pinned = theme["editorStickyScroll.background"]
+        self.assertIn(
+            f"--iris-editor-backing: var(--iris-window-image) {pinned};", css
+        )
+        self.assertRegex(
+            css,
+            r"\.part\.editor\.modal-editor-part\s*\{"
+            rf"\s*--iris-editor-backing: {pinned};",
+        )
         self.assertNotIn("position-anchor:", css)
         self.assertNotIn("anchor-scope:", css)
         self.assertNotIn("background-image: inherit", css)
         self.assertNotIn(":hover) > .context-view", css)
         self.assertNotIn("var(--iris-region-background)", css)
-        for selector, role in (
-            (".browser-overlay-paused-message", "editorWidget.background"),
-            (".terminal-sticky-scroll", "terminalStickyScroll.background"),
-            (
-                ".notebook-sticky-scroll-container",
-                "editorStickyScroll.background",
-            ),
-            (".multiDiffEntry > .header", "multiDiffEditor.headerBackground"),
-        ):
-            with self.subTest(surface=selector):
-                self.assertRegex(
-                    css,
-                    re.escape(selector)
-                    + r"\s*\)?\s*\{[^}]*background:\s*"
-                    + theme[role]
-                    + r" !important;",
-                )
+        self.assertRegex(
+            css,
+            r"&\.peek\s*\{\s*--iris-pinned: #323366;"
+            r"\s*--vscode-editorStickyScrollHover-background: #3F3F75;",
+        )
+        self.assertRegex(
+            css,
+            r"\.browser-overlay-paused-message\s*\)\s*\{\s*background: "
+            + theme["editorWidget.background"]
+            + r" !important;",
+        )
+        self.assertRegex(
+            css,
+            r"\.notebook-sticky-scroll-container\s*\{"
+            r"\s*background: var\(--iris-editor-backing\) !important;"
+            r"\s*box-shadow: inset 0 -1px #A7A1CF3B;",
+        )
+        for region in ("sidebar", "panel"):
+            self.assertIn(
+                f"--iris-pane: var(--iris-{region}) "
+                "0 0 / 100% 100vh fixed no-repeat;",
+                css,
+            )
+        self.assertIn("background: var(--iris-pane-backing) !important;", css)
+        self.assertIn(
+            "--iris-pinned: var(--iris-pane-backing, "
+            "var(--iris-editor-backing));",
+            css,
+        )
+        self.assertIn(
+            ".part.editor:not(.modal-editor-part) .monaco-editor "
+            ".sticky-widget:not(.peek)",
+            css,
+        )
+        self.assertRegex(
+            css,
+            r"\.terminal-sticky-scroll\s*\{\s*background: "
+            r"linear-gradient\(#9DA9FF10, #9DA9FF10\),\s*"
+            r"var\(--iris-pane-backing, var\(--iris-window-image\) "
+            + theme["terminalStickyScroll.background"],
+        )
+        self.assertRegex(
+            css,
+            r"\.multiDiffEntry > \.header\s*\{"
+            r"\s*background: #9DA9FF1C !important;\s*&\.shadow\s*\{"
+            r"\s*background: #2C255B\s*"
+            r"linear-gradient\(#9DA9FF1C, #9DA9FF1C\) !important;",
+        )
 
     def test_tree_surfaces_have_solid_fallbacks(self):
         theme = json.loads(

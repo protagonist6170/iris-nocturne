@@ -85,13 +85,25 @@ class BuildTest(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertNotEqual(original[name], updated[name])
-        for name in (
-            "vscode/themes/iris-nocturne-color-theme.json",
-            "zsh/iris-nocturne.zsh",
-            "starship/iris-nocturne.toml",
-        ):
+        for name in ("zsh/iris-nocturne.zsh", "starship/iris-nocturne.toml"):
             with self.subTest(name=name):
                 self.assertEqual(original[name], updated[name])
+        name = "vscode/themes/iris-nocturne-color-theme.json"
+        expected = json.loads(original[name])
+        # Only the shared Neovim UI roles can affect the VS Code export.
+        for key in (
+            "editorGroup.border",
+            "sideBar.border",
+            "panel.border",
+            "multiDiffEditor.border",
+            "sideBarTitle.background",
+            "multiDiffEditor.headerBackground",
+            "editorRuler.foreground",
+            "list.highlightForeground",
+            "list.focusHighlightForeground",
+        ):
+            expected["colors"][key] = "#123456"
+        self.assertEqual(expected, json.loads(updated[name]))
 
     def test_terminal_fills_follow_workbench_layers(self):
         outputs = generate_ports()
@@ -123,13 +135,12 @@ class BuildTest(unittest.TestCase):
             if " = " in line
         )
         self.assertEqual(ghostty["selection-background"], selected)
-        # Terminal search and diff emphasis stay quieter than editor overlays.
+        # Terminal search and diff emphasis stay quieter than editor highlights.
         self.assertEqual(ghostty["search-selected-background"], "#6A6196")
         self.assertEqual(ghostty["search-background"], "#4B3E7C")
         palette = source.load_dark_theme()[0]["colors"]
         for role, key in {
             "editor_selection": "editor.selectionBackground",
-            "editor_find_match": "editor.findMatchHighlightBackground",
             "editor_reference_text": "editor.wordHighlightTextBackground",
         }.items():
             self.assertEqual(palette[role], over(key, canvas), role)
@@ -146,7 +157,11 @@ class BuildTest(unittest.TestCase):
             palette["editor_find_current"], vs["editor.findMatchBackground"]
         )
         self.assertEqual(
-            palette["editor_completion_selection"],
+            palette["editor_find_match"],
+            vs["editor.findMatchHighlightBackground"],
+        )
+        self.assertEqual(
+            vs["quickInputList.focusBackground"],
             vs["editorSuggestWidget.selectedBackground"],
         )
         xml = plistlib.loads(outputs["bat/iris-nocturne.tmTheme"])
@@ -158,7 +173,8 @@ class BuildTest(unittest.TestCase):
             defaults["findHighlight"], ghostty["search-selected-background"]
         )
         self.assertEqual(defaults["selection"], selected)
-        self.assertEqual(xml["settings"][1:], workbench["tokenColors"])
+        shared = xml["settings"][1:]
+        self.assertEqual(shared, workbench["tokenColors"][: len(shared)])
 
         claude = json.loads(outputs["claude-code/iris-nocturne.json"])[
             "overrides"

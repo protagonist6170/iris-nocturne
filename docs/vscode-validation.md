@@ -126,21 +126,25 @@ with it disabled:
 | Area | Acceptance criteria |
 |---|---|
 | Editor groups | Single and split views share gradient progress; switching focus moves the inactive veil without intercepting input |
-| Native trees and section headers | Primary sidebar, secondary sidebar, and panel share transparent ordinary rows and section headers; hover uses `#A8A2EC1C`, active selection `#9DA9FF30`, inactive selection `#9DA9FF18`, and keyboard-only focus `#9DA9FF24` with the iris focus outline. Hover must not replace selection |
-| Tree Sticky Scroll | SCM Changes and Explorer folder headers, including stacked ancestors, use opaque `#23345F` with a thin `#A7A1CF3B` separator. Check both sidebars and the panel for text bleed and double highlights |
+| Editor tabs | Check single, multiple and hidden tabs. In multiple mode each strip carries one title gradient across tabs and actions. Check hover, selection, focus changes, horizontal scrolling past pinned tabs, wrapping, dragging and closing tabs in classic and Modern UI. Breadcrumbs below tabs stay clear |
+| Native trees and section headers | Both sidebars and the panel have transparent ordinary rows and section headers. Tree hover uses `#A8A2EC10`, active selection `#9DA9FF30`, inactive selection `#9DA9FF20`, and keyboard-only focus `#9DA9FF24` with the iris outline. Hover must preserve selection |
+| Tree Sticky Scroll | Pinned SCM and Explorer rows match the gradient in either sidebar and in the panel. Scroll stacked folders and resize the window to check alignment. Check for a thin `#A7A1CF3B` separator, no text bleed and a single highlight |
 | Tree drag and drop | Target feedback uses one `#9DA9FF40` layer, including selected targets and list/container targets, with iris insertion lines. Pinned targets retain their solid fill and active/inactive indentation guides use `#B1B6D040`/`#B1B6D01F` |
-| Editor Sticky Scroll | Pinned code and line numbers use `#2C255B`, including in floating editors. Peek Definition and Peek References share `#3B3664` across the title, results, preview, and pinned rows. Check overlapping rows on hover |
-| Other interaction states | Check Explorer tints on toolbars, the activity bar, tabs, Settings, Notebook, and terminal selections. Expect `#4D4C81` on the current menu, Quick Input, Quick Fix, or Peek row and `#56568F` on the selected completion. Check for a single fill on connected tabs. Hovered and selected extension rows both use Explorer hover in gradient mode |
-| Multi-file Diff | The editor gradient continues behind files. Translated headers use opaque `#303C63` without moving or resizing the code. Check borders, hover, focus and inserted and deleted lines |
-| Information popups | Hover Git Blame, a symbol, and a diagnostic. Check parameter hints, completion details, token inspection, editor messages, toasts, tour tips, voice indicators, and browser pause messages. Expect `#3B3664` with no image or glass, including pointers, sidebar and panel menus, Peek and floating editors |
-| Quick Input | Open the Command Palette, then delete and retype `>` to switch between Quick Open and the Command Palette. Check the opaque `#3B3664` fill through the input, with no matches and after moving the picker |
+| Editor Sticky Scroll | Check pinned code and line numbers against the gradient at the same height in a neighboring group, including in a lower split. Check nested rows on hover for bleed and a single tint. The separator uses `#C9A1FE52`. Floating editors keep `#2C255B` on pinned rows. Peek Definition and Peek References share `#323366` across the title, results, preview, and pinned rows |
+| Other interaction states | Check the default hover (`#A8A2EC1C`) on toolbars, tabs and extension results. Extensions use tree selection colors even when hovered. Expect `#455587` on the current menu, Quick Input, Quick Fix, breadcrumb, Peek or completion row, including on hover. Check for a single fill on connected tabs |
+| Multi-file Diff | File headers add `#9DA9FF1C` over the local gradient. When pinned, the same tint covers an opaque `#2C255B` backing. Scroll between files and check for bleed or code movement in standard and compact layouts |
+| Information popups | Hover Git Blame, a symbol, and a diagnostic. Check parameter hints, completion details, token inspection, editor messages, toasts, tour tips, voice indicators, and browser pause messages. Expect `#323366` with no image or glass, including pointers, sidebar and panel menus, debug exceptions, Peek and popups inside floating editors. Check `#5D6D9A` borders and `#9DA9FF` focus outlines. Inline code uses `#9DA9FF24` in popups and `#464A6C` in Settings |
+| Quick Input | Open the Command Palette, then delete and retype `>` to switch between Quick Open and the Command Palette. Check the opaque `#323366` fill through the input, with no matches and after moving the picker |
 | Other panels | Settings, modal editors, Accessible View and onboarding each fit the original window gradient to their bounds without a tint. Completion, Quick Fix, menus, dialogs, Find, Rename, filters, debug toolbar, Inline Chat and the notification center retain their solid fill after resizing |
-| Welcome page | Walkthrough tiles match the opaque editor widget background and brighten on hover. The onboarding card and its nested editors share one gradient over the native `#0006` overlay and 8px blur |
+| Welcome page | Walkthrough tiles use `#3D4063` and brighten on hover. The onboarding card and its nested editors share one gradient over the native `#0006` overlay and 8px blur |
 | Code | Python, C++, TS/TSX, Markdown, and configuration files preserve shared syntax categories and readable diagnostics and diffs |
-| Terminal | Pin a command with long output. Check the `#3D4063` backing and a single hover tint across the prompt margin and text. ANSI backgrounds and selection remain legible |
-| Notebook and Output Sticky Scroll | Notebook headings use `#2C255B`. Output scopes and their gutters use `#23345F` in the panel or sidebars. Check nested rows on hover |
+| Column rulers | Check a default ruler (`#B1B6D02E` in gradient mode) next to a ruler with an explicit color. Verify the explicit color survives, and no lines appear when rulers are disabled |
+| Secondary sidebar Chat | The input frame and embedded editor share `#303453`. Verify the placeholder stays `#929FC1` and the border changes from `#5A5C7C` to `#9DA9FF` on focus. Inline Chat keeps the popup surface |
+| Line and reference highlights | Move the cursor from top to bottom and check `#9DA9FF1C` over the gradient. Check line, gutter, all and none modes. Reads use `#3F589566` with a blue underline and writes use `#1E717066` with a teal underline. Passive text matches stay unchanged |
+| Terminal | Pin a command with long output. Check the local gradient under `#9DA9FF10`, a thin separator, and a single hover tint across the prompt margin and text. Try editor, sidebar and panel terminals. ANSI backgrounds and selection remain legible |
+| Notebook and Output Sticky Scroll | Notebook headings follow the editor gradient with a thin inset `#A7A1CF3B` separator. Check hover, folding and scrolling above code and Markdown cells. Floating editors keep `#2C255B`. Output scopes and gutters follow the local panel or sidebar gradient with the same separator as pinned code |
 | Window changes | Resizing, changing panel height/visibility, scrolling, and relocating views preserve gradient alignment and usable controls |
-| Solid fallback | With the gradient disabled, popups use `#3B3664`. Side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |
+| Solid fallback | With the gradient disabled, popups use `#323366`. Side/panel fixed tree headers use `surface` and section-header theme tokens use `raised`; selection, focus, and native popups remain usable. VS Code 1.143.1 Modern UI paints ordinary section headers with their region's `surface` instead |
 
 A successful installation or byte comparison does not verify rendering. Repeat
 visual review after VS Code upgrades because DOM selectors are not a stable
@@ -200,9 +204,11 @@ The script decodes the local PNG referenced by the workbench and checks the
 real welcome card and its backdrop. It also constructs
 inert native-class fixtures inside the running workbench, so VS Code's installed
 CSS and the generated Iris CSS determine their actual computed backgrounds.
-These cover dictation, inline chat, terminal voice, action lists, browser pause
-messages, sticky rows in editors, Peek, Notebook, Output and Terminal, and
-the multi-file diff canvas and pinned headers. A translated file header must
+These cover dictation, inline and sidebar chat, editor tabs, column rulers,
+terminal voice, action lists, browser pause messages, sticky rows in editors,
+Peek, Notebook, Output and Terminal, and the multi-file diff canvas and
+pinned headers. The fixtures also check popup borders, inline code and the
+current row in Quick Fix, breadcrumb and Peek lists. A translated file header must
 cover the code beneath it without shifting the diff. Check the rendered terminal
 separately because xterm also draws a canvas behind pinned text.
 No microphone capture, account sign-in, or assistant request is started. These

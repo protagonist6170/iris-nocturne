@@ -4,6 +4,8 @@
  */
 .monaco-workbench {
   --iris-background: url("./iris-nocturne-dark.png?v={{BACKGROUND_HASH}}");
+  --iris-window-image: var(--iris-background) 0 0 / 100% 100vh fixed no-repeat;
+  --iris-editor-backing: var(--iris-window-image) {{editorStickyScroll.background}};
   --iris-sidebar: linear-gradient(180deg, #2e2957, #103355);
   --iris-chrome-gradient: linear-gradient(180deg, rgb(201 161 254 / 18%), rgb(157 169 255 / 9%));
   --iris-rail-background: var(--iris-chrome-gradient), var(--iris-sidebar);
@@ -38,16 +40,17 @@
   background: var(--iris-background) center / 100% 100% no-repeat !important;
 }
 
-/* Keep the gradients on the stationary panes. Pinned rows use opaque fills. */
+/* Pin each region's gradient to the same viewport as its scrolling content. */
 .monaco-workbench .part:is(.sidebar, .auxiliarybar) {
   --iris-pane: var(--iris-sidebar) 0 0 / 100% 100vh fixed no-repeat;
-  --iris-tree-fill: {{sideBarStickyScroll.background}};
+  --iris-pane-backing: var(--iris-pane) {{sideBarStickyScroll.background}};
   background: var(--iris-pane) !important;
 }
 
 .monaco-workbench .part.panel {
-  --iris-tree-fill: {{panelStickyScroll.background}};
-  background: var(--iris-panel) 0 0 / 100% 100vh fixed no-repeat !important;
+  --iris-pane: var(--iris-panel) 0 0 / 100% 100vh fixed no-repeat;
+  --iris-pane-backing: var(--iris-pane) {{panelStickyScroll.background}};
+  background: var(--iris-pane) !important;
 }
 
 .monaco-workbench .part.activitybar {
@@ -104,6 +107,41 @@
   outline: none;
 }
 
+/* Monaco draws explicitly colored rulers with an inline box-shadow. */
+.monaco-workbench .part.editor .monaco-editor {
+  --vscode-editorRuler-foreground: {{RULER}};
+}
+
+/* Monaco emits literal current-line colors. Follow its content and gutter
+ * markers so renderLineHighlight still controls which areas are painted. */
+.monaco-workbench .monaco-editor .view-overlays .current-line,
+.monaco-workbench .monaco-editor .margin-view-overlays .current-line-margin {
+  background-color: {{LINE_TINT}} !important;
+}
+
+/* Keep syntax visible and distinguish reads from writes without changing
+ * glyph metrics or the passive text-match decoration. */
+.monaco-workbench .monaco-editor .wordHighlight {
+  background-color: {{READ_TINT}};
+  box-shadow: inset 0 -1px {{editorInfo.foreground}}99;
+}
+
+.monaco-workbench .monaco-editor .wordHighlightStrong {
+  background-color: {{WRITE_TINT}};
+  box-shadow: inset 0 -1px {{editorHint.foreground}}99;
+}
+
+/* Search results otherwise keep syntax or list text over the match fill. */
+.monaco-workbench .search-view .findInFileMatch,
+.monaco-workbench .monaco-editor .search-editor-find-match-inline {
+  color: var(--vscode-editor-findMatchHighlightForeground);
+}
+
+/* Keep gold matches readable when Find overlaps a VSCodeVim highlight. */
+.monaco-workbench .monaco-editor .currentFindMatchInline {
+  color: var(--vscode-editor-findMatchForeground) !important;
+}
+
 /* Ordinary section headers reveal the region; pinned tree rows must cover it. */
 .monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .monaco-pane-view .pane > .pane-header {
   background-color: transparent !important;
@@ -115,7 +153,7 @@
 
 /* Chat's frame and embedded editor inherit the same input background. */
 .monaco-workbench .part.auxiliarybar .chat-viewpane .interactive-session .chat-input-container {
-  --vscode-input-background: {{CHAT_INPUT}};
+  --vscode-input-background: {{input.background}};
 }
 
 /* The Extensions header owns its notice, independently of notification toasts. */
@@ -131,9 +169,19 @@
   background-color: {{PREVIEW_BADGE}};
 }
 
-/* Extension results are a flat list. Leave keyboard outlines and other lists native. */
-.monaco-workbench .extensions-viewlet .extensions-list .monaco-list-row:is(:hover:not(.force-no-hover), .selected) {
-  background-color: {{list.hoverBackground}} !important;
+/* Extension results are a flat list. Preserve selection while hovering. */
+.monaco-workbench .extensions-viewlet .extensions-list {
+  & .monaco-list-row:hover:not(.force-no-hover, .selected) {
+    background-color: {{list.hoverBackground}} !important;
+  }
+
+  & .monaco-list-row.selected {
+    background-color: {{LIST_INACTIVE}} !important;
+  }
+
+  &:focus-within .monaco-list-row.selected {
+    background-color: {{list.activeSelectionBackground}} !important;
+  }
 }
 
 /* Only native trees opt in. Lists inside popups and Notebook keep their own
@@ -153,11 +201,11 @@
     background: var(--iris-row-state) !important;
 
     &:hover:not(.force-no-hover, .selected) {
-      --iris-row-state: {{list.hoverBackground}};
+      --iris-row-state: {{TREE_HOVER}};
     }
 
     &.selected {
-      --iris-row-state: {{list.inactiveSelectionBackground}};
+      --iris-row-state: {{LIST_INACTIVE}};
     }
   }
 
@@ -176,20 +224,21 @@
   }
 
   & > .monaco-scrollable-element > .monaco-tree-sticky-container {
-    background: var(--iris-tree-fill) !important;
+    background: var(--iris-pane-backing) !important;
     border-bottom: 1px solid {{TREE_STICKY_BORDER}} !important;
-  }
 
-  & > .monaco-scrollable-element > .monaco-tree-sticky-container > .monaco-tree-sticky-row {
-    background: var(--iris-tree-fill) !important;
+    /* Stacked ancestors can overlap. Each needs its own opaque backing. */
+    & > .monaco-tree-sticky-row {
+      background: inherit !important;
 
-    & > .monaco-tl-row {
-      background-color: var(--iris-row-state) !important;
+      & > .monaco-tl-row {
+        background-color: var(--iris-row-state) !important;
+      }
     }
-  }
 
-  & > .monaco-scrollable-element > .monaco-tree-sticky-container > .monaco-tree-sticky-container-shadow {
-    box-shadow: none !important;
+    & > .monaco-tree-sticky-container-shadow {
+      box-shadow: none !important;
+    }
   }
 
   /* Container drops paint once behind ordinary rows. Pinned rows have an
@@ -226,16 +275,39 @@
   }
 }
 
-/* Match the approved purple chrome while preserving native tab states/layout. */
-.monaco-workbench .part.editor .editor-group-container > .title,
-.monaco-workbench .part.editor .tabs-container {
+/* Keep the existing title fill when tabs are hidden. */
+.monaco-workbench .part.editor .editor-group-container > .title:not(.tabs) {
   background-color: {{editorGroupHeader.tabsBackground}} !important;
 }
 
-/* Replace Modern UI's opaque header image as well as the native fill. */
+/* Paint once per strip, leaving breadcrumbs below the tabs untinted. */
 .monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) > .title,
-.monaco-workbench .part.editor .editor-group-container > .title:has(.single-tab.title-label) {
+.monaco-workbench .part.editor .editor-group-container > .title:has(.single-tab.title-label),
+.monaco-workbench .part.editor .editor-group-container > .title.tabs > .tabs-and-actions-container {
   background: var(--iris-chrome-gradient) !important;
+}
+
+/* Modern UI can draw a separate opaque image behind the tabs. */
+.monaco-workbench .part.editor .editor-group-container > .title.tabs {
+  --modern-ui-connected-tab-strip-background: transparent;
+  --vscode-editorGroupHeader-tabsBackground: transparent;
+  --vscode-tab-inactiveBackground: transparent;
+  --vscode-tab-unfocusedInactiveBackground: transparent;
+
+  &, & .tabs-container {
+    background: transparent !important;
+  }
+}
+
+/* Cover scrolling labels under pinned tabs. Modern UI provides a shared
+ * backing. Classic tabs need the same strip and state on each sticky tab. */
+.monaco-workbench.modern-ui-tabs .part.editor .title.tabs .sticky-tabs-background {
+  background: var(--iris-chrome-gradient), var(--iris-editor-backing) !important;
+}
+
+.monaco-workbench:not(.modern-ui-tabs) .part.editor .title.tabs .tabs-container:not(.disable-sticky-tabs) > .tab:is(.sticky-compact, .sticky-shrink) {
+  background: linear-gradient(var(--iris-tab), var(--iris-tab)),
+    var(--iris-chrome-gradient), var(--iris-editor-backing) !important;
 }
 
 /* VS Code reserves 35px for a single tab. Keep the editor origin fixed below the 32px title. */
@@ -294,7 +366,7 @@
 
 /* Paint a single tint, even when connected tabs have a separate fill. */
 .monaco-workbench .part.editor .editor-group-container .tab {
-  --iris-tab: {{tab.inactiveBackground}};
+  --iris-tab: var(--vscode-tab-inactiveBackground);
   background-color: var(--iris-tab) !important;
 
   &:hover:not(.active, .selected) {
@@ -390,7 +462,7 @@
 }
 
 .monaco-workbench .modal-editor-part > .modal-editor-header {
-  --vscode-titleBar-activeForeground: {{FLOATING_TITLE_FOREGROUND}};
+  --vscode-titleBar-activeForeground: {{pickerGroup.foreground}};
   background: linear-gradient({{FLOATING_TITLE_TOP}}, {{FLOATING_TITLE_BOTTOM}}) !important;
   border-bottom-color: {{FLOATING_TITLE_BORDER}};
 }
@@ -411,15 +483,22 @@
   background-color: {{list.activeSelectionBackground}} !important;
 }
 
-/* VS Code draws the current Quick Fix with its list hover color. */
-.monaco-workbench .action-widget .monaco-list .monaco-list-row.action.focused:not(.option-disabled) {
+/* Quick Fix uses the list hover color. Breadcrumbs and unfocused Peek
+ * trees can also fall back to the ordinary list tints. */
+.monaco-workbench .action-widget .monaco-list .monaco-list-row.action.focused:not(.option-disabled),
+.monaco-workbench :is(.monaco-breadcrumbs-picker, .peekview-widget) .monaco-list .monaco-list-row.focused:not(.highlighted) {
   background-color: {{editorActionList.focusBackground}} !important;
 }
 
-/* Monaco paints overlapping rows by inheriting the two column colors.
- * Give both columns an opaque base, including when the row is hovered. */
+/* Floating editors fit their own image, so viewport coordinates don't apply. */
+.monaco-workbench .part.editor.modal-editor-part {
+  --iris-editor-backing: {{editorStickyScroll.background}};
+}
+
+/* The gutter and text columns must cover scrolling code, even on hover. */
 .monaco-workbench :is(.part.editor, .output-view) .monaco-editor .sticky-widget {
-  --iris-pinned: {{editorStickyScroll.background}};
+  --iris-pinned: var(--iris-pane-backing, var(--iris-editor-backing));
+  --vscode-editorStickyScroll-border: {{editorStickyScroll.border}}52;
   --vscode-editorStickyScrollHover-background: {{PINNED_HOVER}};
 
   &.peek {
@@ -432,28 +511,47 @@
   }
 }
 
-.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .monaco-editor .sticky-widget {
-  --iris-pinned: var(--iris-tree-fill);
-  --vscode-editorStickyScrollHover-background: {{OUTPUT_PINNED_HOVER}};
+/* Monaco inherits just background-color. Repeat the aligned image on rows
+ * that can overlap as a nested scope scrolls out of view. */
+.monaco-workbench .part.editor:not(.modal-editor-part) .monaco-editor .sticky-widget:not(.peek),
+.monaco-workbench .part:is(.sidebar, .auxiliarybar, .panel) .output-view .monaco-editor .sticky-widget:not(.peek) {
+  & :is(.sticky-widget-lines, .sticky-line-number, .sticky-line-content) {
+    background: var(--iris-pinned);
+  }
+
+  & .sticky-line-content:hover {
+    background: linear-gradient({{editorStickyScrollHover.background}}, {{editorStickyScrollHover.background}}),
+      var(--iris-pinned);
+  }
 }
 
 .monaco-workbench .notebookOverlay .notebook-sticky-scroll-container {
-  background: {{editorStickyScroll.background}} !important;
+  background: var(--iris-editor-backing) !important;
+  box-shadow: inset 0 -1px {{TREE_STICKY_BORDER}};
 }
 
-/* xterm keeps its own canvas clear. VS Code paints the hover tint once. */
+/* Editor terminals sit over the window image. In the panel and sidebars
+ * use the local pane backing. xterm owns its separate hover overlay. */
 .monaco-workbench .terminal-sticky-scroll {
-  background: {{terminalStickyScroll.background}} !important;
+  background: linear-gradient({{TERMINAL_TINT}}, {{TERMINAL_TINT}}),
+    var(--iris-pane-backing, var(--iris-window-image) {{terminalStickyScroll.background}}) !important;
+  border-bottom-color: {{TREE_STICKY_BORDER}};
   --vscode-terminalStickyScrollHover-background: {{terminalStickyScrollHover.background}};
 }
 
-/* A solid file header occludes the diff as VS Code translates it. */
+/* Inline headers tint the canvas at their own height. VS Code translates
+ * a .shadow header over code at the top, where it needs an opaque backing. */
 .monaco-workbench .part.editor .multiDiffEditor {
   --vscode-multiDiffEditor-background: transparent;
   --vscode-multiDiffEditor-headerBackground: transparent;
 
   & .multiDiffEntry > .header {
-    background: {{multiDiffEditor.headerBackground}} !important;
+    background: {{LINE_TINT}} !important;
+
+    &.shadow {
+      background: {{editorStickyScroll.background}}
+        linear-gradient({{LINE_TINT}}, {{LINE_TINT}}) !important;
+    }
 
     & > .header-content {
       border-color: {{multiDiffEditor.border}} !important;
@@ -496,6 +594,7 @@
   .notifications-center,
   .suggest-widget,
   .workbench-suggest-widget,
+  .inline-chat,
   .inline-chat-content-widget,
   .inlineSuggestionsHints.withBorder,
   .standalone-colorpicker,
@@ -523,6 +622,8 @@
   --vscode-input-background: transparent;
   --vscode-editorHoverWidget-statusBarBackground: transparent;
   --vscode-quickInputTitle-background: transparent;
+  --vscode-textCodeBlock-background: {{POPUP_INLINE_CODE}};
+  --vscode-textPreformat-background: {{POPUP_INLINE_CODE}};
   --vscode-shadow-lg: 0 3px 10px #0002;
   --vscode-shadow-xl: 0 3px 12px #0002;
   --vscode-scrollbarSlider-background: {{focusBorder}}80;
@@ -544,6 +645,11 @@
 .monaco-workbench :is(.spotlight-callout-pointer, .workbench-hover-pointer)::after {
   background: {{editorWidget.background}} !important;
   backdrop-filter: none !important;
+}
+
+/* The compact Inline Chat button defaults to the regular input border. */
+.monaco-workbench .inline-chat-content-widget {
+  --vscode-input-border: {{inlineChat.border}};
 }
 
 /* Rename sets literal colors on both the field and its wrapper. */

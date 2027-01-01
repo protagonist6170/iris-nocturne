@@ -22,10 +22,17 @@ from . import source
 
 
 def _editor_colors(colors: dict[str, str]) -> dict[str, str]:
+    # Neovim also uses these terminal roles for fixed editor UI colors.
+    shared = {
+        "terminal_border",
+        "terminal_match_text",
+        "terminal_raised",
+        "terminal_surface",
+    }
     return {
         key: value
         for key, value in colors.items()
-        if not key.startswith("terminal_")
+        if not key.startswith("terminal_") or key in shared
     }
 
 
