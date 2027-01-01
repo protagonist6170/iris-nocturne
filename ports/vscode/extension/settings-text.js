@@ -74,6 +74,12 @@ function editObject(text, keys, value, fallbackIndent, newline, object = indexOb
     const removed = text.slice(property.start, property.to);
     const comments = removed.replace(/"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|[^\s]/g,
         (token) => token.startsWith('/') ? token : '');
+    // Remove a generated color's whole line only when it owns that line.
+    const line = text.lastIndexOf('\n', property.start) + 1;
+    if (line && property.comma === property.to && !comments.trim() &&
+        !text.slice(line, property.start).trim() && text.startsWith(newline, property.comma + 1)) {
+      return text.slice(0, line) + text.slice(property.comma + 1 + newline.length);
+    }
     const edits = [{from: property.start, to: property.to, replacement: comments}];
     if (comma !== undefined) edits.push({from: comma, to: comma + 1});
     for (const {from, to, replacement = ''} of edits.sort((a, b) => b.from - a.from)) {
@@ -84,8 +90,10 @@ function editObject(text, keys, value, fallbackIndent, newline, object = indexOb
     text = text.slice(0, property.from) + JSON.stringify(value, null, 2).replace(/\n/g, newline + indent) + text.slice(property.to);
   } else if (value !== undefined) {
     const indent = properties.length ? indentAt(text, properties[0].start) : fallbackIndent;
+    const tail = text.slice(opening + 1);
     text = text.slice(0, opening + 1) +
-      `${newline}${indent}${JSON.stringify(key)}: ${JSON.stringify(value, null, 2).replace(/\n/g, newline + indent)}${properties.length ? ',' : ''}${newline}` + text.slice(opening + 1);
+      `${newline}${indent}${JSON.stringify(key)}: ${JSON.stringify(value, null, 2).replace(/\n/g, newline + indent)}${properties.length ? ',' : ''}` +
+      (tail.startsWith(newline) ? tail : newline + tail);
   }
   return text;
 }

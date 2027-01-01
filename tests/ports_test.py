@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from generator import manifest
 from generator import PROJECT_ROOT
+from generator import source
 from generator.ports import generate_ports
 from generator.ports import generate_vscode
 
@@ -105,14 +106,47 @@ class PortsTest(unittest.TestCase):
         self.assertEqual(ansi["*.zip"], "35")
         self.assertTrue(all(value.isdigit() for value in ansi.values()))
 
-    def test_optional_ghostty_gradient_and_cli_roles(self):
+    def test_ghostty_gradient_preserves_original_colors_and_ansi(self):
         ports = generate_ports()
-        gradient = ports["ghostty/iris-nocturne-gradient.ghostty"].decode()
-        self.assertIn("background = #2C2457", gradient)
-        self.assertIn(
-            "background-image = backgrounds/iris-nocturne-dark.png", gradient
+        theme = ports["ghostty/themes/iris-nocturne"].decode().splitlines()
+        include = ports["ghostty/iris-nocturne-gradient.ghostty"].decode()
+        palette, _ = source.load_dark_theme()
+        self.assertEqual(
+            [line for line in theme if line.startswith("palette = ")],
+            [
+                f"palette = {index}={color}"
+                for index, color in enumerate(palette["ansi"])
+            ],
         )
-        self.assertNotIn("opacity", gradient)
+        self.assertNotIn("palette", include)
+        # A config-file overrides the theme. An empty fill restores Ghostty's
+        # default of dimming unfocused splits with the active background.
+        effective = {}
+        for line in theme + include.splitlines():
+            if line and not line.startswith(("#", "palette = ")):
+                key, value = line.split("=", 1)
+                effective[key.strip()] = value.strip()
+        self.assertEqual(
+            effective,
+            {
+                "background": "#2C2457",
+                "background-image": "backgrounds/iris-nocturne-dark.png",
+                "foreground": "#F4F2F9",
+                "cursor-color": "#9DA9FF",
+                "cursor-text": "#2C255B",
+                "selection-background": "#2F3768",
+                "selection-foreground": "#F4F2F9",
+                "search-background": "#4B3E7C",
+                "search-foreground": "#F1E7FF",
+                "search-selected-background": "#6A6196",
+                "search-selected-foreground": "#FBF8FF",
+                "split-divider-color": "#6E6A92",
+                "unfocused-split-fill": "",
+            },
+        )
+
+    def test_fastfetch_and_starship_roles(self):
+        ports = generate_ports()
         colors = json.loads(ports["fastfetch/iris-nocturne.json"])
         self.assertEqual(colors["keys"], "blue")
         self.assertEqual(colors["hardware_title"], "bright_cyan")

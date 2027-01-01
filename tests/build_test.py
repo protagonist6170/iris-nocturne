@@ -78,7 +78,7 @@ class BuildTest(unittest.TestCase):
                 updated = generate_ports()
         for name in (
             "bat/iris-nocturne.tmTheme",
-            "ghostty/themes/iris-nocturne",
+            "ghostty/iris-nocturne-gradient.ghostty",
             "fzf/iris-nocturne.sh",
             "neovim/lua/iris_nocturne/palette.lua",
             "lazygit/iris-nocturne.yml",
@@ -86,19 +86,17 @@ class BuildTest(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertNotEqual(original[name], updated[name])
-        for name in ("zsh/iris-nocturne.zsh", "starship/iris-nocturne.toml"):
+        for name in (
+            "ghostty/themes/iris-nocturne",
+            "zsh/iris-nocturne.zsh",
+            "starship/iris-nocturne.toml",
+        ):
             with self.subTest(name=name):
                 self.assertEqual(original[name], updated[name])
         name = "vscode/themes/iris-nocturne-color-theme.json"
         expected = json.loads(original[name])
         # Only the shared Neovim UI roles can affect the VS Code export.
         for key in (
-            "editorGroup.border",
-            "sideBar.border",
-            "panel.border",
-            "multiDiffEditor.border",
-            "sideBarTitle.background",
-            "multiDiffEditor.headerBackground",
             "editorRuler.foreground",
             "list.highlightForeground",
             "list.focusHighlightForeground",
@@ -128,24 +126,39 @@ class BuildTest(unittest.TestCase):
             )
 
         canvas = vs["editor.background"]
-        selected = vs["menu.selectionBackground"]
+        palette = source.load_dark_theme()[0]["colors"]
+        selected = palette["terminal_raised"]
         ghostty = dict(
             line.split(" = ", 1)
             for line in outputs["ghostty/themes/iris-nocturne"]
             .decode()
             .splitlines()
-            if " = " in line
+            if " = " in line and not line.startswith("palette = ")
         )
-        self.assertEqual(ghostty["selection-background"], selected)
-        # Terminal search and diff emphasis stay quieter than editor highlights.
-        self.assertEqual(ghostty["search-selected-background"], "#6A6196")
-        self.assertEqual(ghostty["search-background"], "#4B3E7C")
-        palette = source.load_dark_theme()[0]["colors"]
-        for role, key in {
-            "editor_selection": "editor.selectionBackground",
-            "editor_reference_text": "editor.wordHighlightTextBackground",
-        }.items():
-            self.assertEqual(palette[role], over(vs[key], canvas), role)
+        self.assertEqual(
+            ghostty,
+            {
+                "background": canvas,
+                "foreground": vs["terminal.foreground"],
+                "cursor-color": vs["editorCursor.foreground"],
+                "cursor-text": canvas,
+                "selection-background": over(
+                    vs["terminal.selectionBackground"], canvas
+                ),
+                "selection-foreground": vs["terminal.foreground"],
+                "search-background": vs["editor.findMatchHighlightBackground"],
+                "search-foreground": vs["editor.findMatchHighlightForeground"],
+                "search-selected-background": vs["editor.findMatchBackground"],
+                "search-selected-foreground": vs["editor.findMatchForeground"],
+                "split-divider-color": vs["editorGroup.border"],
+                "unfocused-split-fill": vs["titleBar.activeBackground"],
+            },
+        )
+        self.assertEqual(palette["editor_selection"], "#3F499D")
+        self.assertEqual(
+            palette["editor_reference_text"],
+            over(vs["editor.wordHighlightTextBackground"], canvas),
+        )
         # Neovim needs opaque equivalents of the gradient stylesheet's tints.
         midpoint = "#1C2C55"
         for role, tint in {
@@ -182,7 +195,7 @@ class BuildTest(unittest.TestCase):
             defaults["lineHighlight"], vs["editor.lineHighlightBackground"]
         )
         self.assertEqual(
-            defaults["findHighlight"], ghostty["search-selected-background"]
+            defaults["findHighlight"], palette["terminal_find_current"]
         )
         self.assertEqual(defaults["selection"], selected)
         shared = xml["settings"][1:]
@@ -193,8 +206,8 @@ class BuildTest(unittest.TestCase):
         ]
         delta = outputs["delta/iris-nocturne.gitconfig"].decode()
         self.assertIn(
-            f'grep-match-word-style = "{ghostty["search-foreground"]} '
-            f'{ghostty["search-background"]}"',
+            f'grep-match-word-style = "{palette["terminal_find_match_text"]} '
+            f'{palette["terminal_find_match"]}"',
             delta,
         )
         for token, change, word in (

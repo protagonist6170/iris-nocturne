@@ -11,10 +11,12 @@ configuration directory. Select Iris in your Ghostty config.
 theme = iris-nocturne
 ```
 
-The theme defines background, foreground, cursor, selection, split dividers,
-search matches, and 16 ANSI colors. Current matches use `#6A6196` and other
-matches use `#4B3E7C`. Keep font, window, keybinding, and opacity settings in
-your Ghostty config.
+The solid theme uses the VS Code editor background (`#2C255B`) with a lavender
+cursor (`#C6A9FF`) and violet selection (`#4E427F`). The current search match
+is gold (`#FFD18A`) and other matches are violet (`#6B579C`). Unfocused splits
+use a dark purple tint at your configured opacity. Both modes share the same
+16 ANSI colors. Keep font, window, keybinding, and opacity settings in your
+Ghostty config.
 
 The optional background uses explicit overrides that remain active when
 you change themes. A configuration with both resources looks like this.
@@ -29,6 +31,11 @@ home/.config/ghostty/
 ```
 
 ## Enable the gradient
+
+**Update the theme and gradient include together.** The include restores the
+original cursor, selection, search colors and split divider over the solid
+theme. The empty `unfocused-split-fill` resets the tint to Ghostty's default.
+Current search matches use `#6A6196` and other matches use `#4B3E7C`.
 
 [iris-nocturne-dark.png](../../assets/backgrounds/iris-nocturne-dark.png) is a
 static rendering of Xcode 27's Neon Noir dark background. Ghostty loads the PNG

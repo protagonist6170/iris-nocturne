@@ -131,6 +131,7 @@ class Background {
     const current = await fs.readFile(this.workbench, 'utf8');
     const image = state.imageHash && await readImage(this.imageFile);
     const changed = state.identity !== this.identity || state.expected !== hash(current) ||
+      (state.gradient && this.css && !current.includes(this.css)) ||
       (state.imageHash && (!image || hash(image) !== state.imageHash));
     return {status: changed ? 'changed' : 'ready', gradient: state.gradient};
   }
@@ -347,6 +348,15 @@ class Background {
   change(snapshot, key, after) {
     return {...snapshot.fields.find((entry) => entry.key === key), after: value(after)};
   }
+  #restoreSettings(entries, snapshot, changes) {
+    for (const entry of entries) {
+      if (entry.key === 'workbench.colorTheme') continue;
+      if (!equal(entry.before, entry.after) &&
+          equal(snapshot.fields.find((field) => field.key === entry.key).before, entry.after)) {
+        changes.push({key: entry.key, source: entry.source, before: entry.after, after: entry.before});
+      }
+    }
+  }
   async apply({reapply = false, unsavedResources = []} = {}) {
     return this.locked(async () => {
       let state = await this.state();
@@ -404,6 +414,13 @@ class Background {
         others.splice(Math.min(Math.max(irisIndex, 0), others.length), 0, {iris: true});
         state.imports = others;
       }
+      // Retire 0.1.36's saved palette overrides on the next explicit review.
+      // Use the same ownership check as Disable so subsequent user edits survive.
+      const retired = state.saved.filter(({key}) =>
+        key.startsWith('color:') && !Object.hasOwn(irisColors, key.slice(6)));
+      this.#restoreSettings(retired, snapshot, changes);
+      delete state.appearanceHash;
+      state.saved = state.saved.filter((entry) => !retired.includes(entry));
       for (const [key, after] of MANAGED_SETTINGS) {
         const change = this.change(snapshot, key, after);
         const old = state.saved.findIndex((entry) => entry.key === key);
@@ -436,13 +453,7 @@ class Background {
       const current = await fs.readFile(this.workbench, 'utf8');
       if (hash(current) !== state.expected) throw new Error('The workbench was modified outside Iris. Nothing was overwritten.');
       const changes = [];
-      for (const entry of state.saved) {
-        if (entry.key === 'workbench.colorTheme') continue;
-        if (!equal(entry.before, entry.after) &&
-            equal(snapshot.fields.find((field) => field.key === entry.key).before, entry.after)) {
-          changes.push({key: entry.key, source: entry.source, before: entry.after, after: entry.before});
-        }
-      }
+      this.#restoreSettings(state.saved, snapshot, changes);
       const html = render(state.base, state.imports, false, this.css);
       state.gradient = false;
       delete state.imageHash;

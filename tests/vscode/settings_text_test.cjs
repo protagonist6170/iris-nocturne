@@ -32,6 +32,26 @@ test('inserting and removing a color preserves other themes and prunes empty obj
   }
 });
 
+test('adding and removing gradient defaults leaves no blank lines around personal colors', () => {
+  const appearance = require('../../ports/vscode/extension/managed-appearance.json');
+  const colors = appearance['workbench.colorCustomizations']['[Iris Nocturne]'];
+  const source = [
+    '{',
+    '  "workbench.colorCustomizations": {',
+    '    "[Iris Nocturne]": {',
+    '      // keep this override',
+    '      "editor.foreground": "#123456",',
+    '    },',
+    '  },',
+    '}',
+  ].join('\r\n');
+  let text = source;
+  for (const [key, color] of Object.entries(colors)) text = parseSettings(text).edit('color:' + key, color);
+  assert.equal(text.split('\r\n').length, source.split('\r\n').length + Object.keys(colors).length);
+  for (const key of Object.keys(colors)) text = parseSettings(text).edit('color:' + key, undefined);
+  assert.equal(text, source);
+});
+
 test('removing the last color retains its comment and enclosing theme', () => {
   const source = [
     '{ "workbench.colorCustomizations": {',

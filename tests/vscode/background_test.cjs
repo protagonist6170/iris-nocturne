@@ -167,6 +167,40 @@ test('inspection is read-only and reports unmanaged, ready and changed applicati
   assert.equal(await fs.readFile(f.background.stateFile, 'utf8'), state);
 });
 
+test('Reapply retires the previous palette only where Iris still owns the color', async (t) => {
+  const f = await fixture(t, {'color:focusBorder': '#123456'});
+  await complete(f.background, 'apply');
+  const state = await f.background.state();
+  const {source} = state.saved.find(({key}) => key === 'color:terminal.background');
+  for (const [key, color] of [
+    ['color:editorCursor.foreground', '#9DA9FF'],
+    ['color:menu.background', '#323366'],
+    ['color:tab.activeBackground', '#9DA9FF30'],
+  ]) {
+    state.saved.push({key, source, before: value(undefined), after: value(color)});
+    f.config.set(key, color);
+  }
+  f.config.set('color:menu.background', '#abcdef');
+  await fs.writeFile(f.background.stateFile, JSON.stringify(state));
+  const upgrade = new Background({...f.options, css: '/* shared controls */' + f.options.css});
+  assert.deepEqual(await upgrade.inspect(), {status: 'changed', gradient: true});
+  const review = await upgrade.apply({reapply: true});
+  assert.equal(review.pendingSave, true);
+  await upgrade.apply({reapply: true});
+  assert.deepEqual(await upgrade.inspect(), {status: 'ready', gradient: true});
+  assert.equal(f.config.has('color:editorCursor.foreground'), false);
+  assert.equal(f.config.has('color:tab.activeBackground'), false);
+  assert.equal(f.config.get('color:menu.background'), '#abcdef');
+  assert.equal(f.config.get('color:focusBorder'), '#123456');
+  assert.equal(f.config.get('color:terminal.background'), '#00000000');
+  const saved = (await upgrade.state()).saved.filter(({key}) => key.startsWith('color:'));
+  assert.deepEqual(saved.map(({key}) => key.slice(6)), irisColorKeys);
+  await complete(upgrade, 'disable');
+  assert.equal(f.config.get('color:menu.background'), '#abcdef');
+  assert.equal(f.config.get('color:focusBorder'), '#123456');
+  assert.equal(await fs.readFile(f.file, 'utf8'), BASE);
+});
+
 test('enable is idempotent; disable preserves edits and original HTML', async (t) => {
   const f = await fixture(t, {'color:terminal.background': '#123456'});
   await complete(f.background, 'apply');

@@ -5,7 +5,7 @@ and an optional purple-to-blue workbench gradient. Iris covers the editor,
 sidebars, integrated terminal, and Jupyter Notebook. Fonts, file icons, product icons, keybindings,
 language services, and workspace layout remain under your control.
 
-**Version 0.1.35** includes the theme, iris icon, local background PNG, background
+**Version 0.1.37** includes the theme, iris icon, local background PNG, background
 manager, settings example, this guide, and the MIT license. Share only
 `iris-nocturne.vsix`. No separate image download or CSS loader is needed.
 
@@ -39,6 +39,12 @@ The solid theme is ready. Installing the extension and selecting its theme do
 not patch the application. To read this guide later, select Iris in Extensions
 and open **Details**. It is also installed as the extension's `README.md`.
 
+If the gradient is already enabled, run **Iris Nocturne: Reapply Background**
+after upgrading to 0.1.37. This refreshes the gradient stylesheet. If you
+enabled the gradient with 0.1.36, the command also prepares removal of the
+old color defaults that Iris recorded and you have left unchanged. Review and
+save any draft, repeat the command, then reload. Solid users can skip this step.
+
 To upgrade from 0.1.0, install the new VSIX over the existing extension. If
 you used the legacy CSS Loader to inject a background, keep it installed
 until you complete the migration below. Record your previous theme if you
@@ -66,17 +72,20 @@ records instead of applying a backup to a different document. Existing settings
 drafts must be saved or undone before a new review can be prepared.
 
 Iris locates its own background, records the managed settings, backs up the
-workbench, and merges the transparent canvas overrides and custom title-bar
-setting into the review drafts. Unrelated top-level settings and comments stay
-in place; the edited color object is merged with its existing values. No CSS URL
+workbench, and prepares the custom title bar and theme-scoped colors for review.
+Unrelated settings and comments stay in place. No CSS URL
 or manual CSP editing is needed.
 
 The canvas overrides are `terminal.background`, `terminalStickyScroll.background`,
 `terminalStickyScrollHover.background`, `minimap.background`,
 `editorGutter.background`, `notebook.cellEditorBackground`, and
 `notebook.outputContainerBackgroundColor`, scoped to `[Iris Nocturne]` inside
-`workbench.colorCustomizations`. The packaged `background/settings.example.json`
-is an inspection reference, not a replacement for your `settings.json`.
+`workbench.colorCustomizations`.
+
+These seven transparent canvases are the only color overrides. Both modes
+read control colors from the native theme. The optional stylesheet adds the
+background image and translucent layers. You can inspect the managed fields
+in `background/settings.example.json` without copying them into your settings.
 
 If Workspace settings override the managed settings, Iris stops and identifies
 the conflicting key. Adjust that override yourself before retrying. Permission
@@ -267,20 +276,34 @@ without confirming it. Both use purple.
 ## Check the result
 
 Inspect single and split editors, switch focus, and open Python, C++, TSX, the
-terminal, and a Notebook with existing output. Sidebars and editor groups should
-progress from purple to blue, with a subtle veil over inactive editor groups.
-The default hover tint is `#A8A2EC1C`. Active selection uses `#9DA9FF30`,
-inactive selection uses `#9DA9FF18`, and keyboard focus uses `#9DA9FF24`.
-In gradient mode, trees use a lighter hover tint (`#A8A2EC10`). Trees and
-the Extensions list keep a stronger selection (`#9DA9FF20`) when focus moves
-to the editor. Hovering a selected row preserves its selection color. Buttons,
-tiles, and sliders blend the default hover tint with their own base color.
+terminal, and a Notebook with existing output.
+
+| Region | Solid mode | Gradient mode |
+|---|---|---|
+| Title bar and Activity Bar | Deep violet `#211A43` | Original blue-violet frame and gradient rail |
+| Sidebars, panel and inactive tabs | `#271F50` | Purple-to-blue gradient |
+| Editor and terminal | `#2C255B` | Original background image and panel gradient |
+| Active tab | `#403374` | `#9DA9FF30` |
+| Standard status bar | `#352B65` | Window gradient |
+| Active tree row | `#514183` | `#9DA9FF30` |
+| Tree row after focus leaves | `#3A3068` | `#9DA9FF20` |
+
+Both modes use violet popups (`#352B65`), current results (`#514183`), borders
+(`#7969AC`), focus outlines (`#C6A9FF`) and editor selections (`#9877FF66`).
+The default hover tint is `#C6A9FF1C`. Buttons, tiles and sliders blend it
+with their own base color. Keyboard focus uses `#C6A9FF24`.
+
+In solid mode, the sidebar title and tab strip match the sidebar. Editor
+splits and panel dividers use `#554983`. In gradient mode, a subtle veil covers
+inactive editor groups. Unfocused active tabs use `#9DA9FF18`. Trees use
+a lighter hover tint (`#A8A2EC10`). Hovering a selected tree row or extension
+result preserves its selection.
 
 Find follows Neovim's `CurSearch` and `Search` colors. The current match uses
 dark text on gold (`#FFD18A`). Other matches use near-white text on solid
 purple (`#6B579C`), even over the blue end of the gradient. The Search Editor
 uses the same purple fill. Gradient mode also applies the near-white match
-text to the Search Editor and Search sidebar. Editor selections use indigo.
+text to the Search Editor and Search sidebar.
 
 Whitespace and column rulers in solid mode follow Neovim's `Whitespace` and
 `ColorColumn`. In gradient mode, default rulers use a translucent blue-gray
@@ -305,7 +328,7 @@ use a blue tint, and the current execution line uses a separate teal tint.
 The Source Control graph uses sky blue, lavender, and teal for its first three
 lanes and iris blue for the base reference. Reference labels share these colors.
 
-Popups use opaque `#323366` in every region, including
+Popups stay opaque in every region, including
 inside floating editors. This covers the Command Palette, Quick Open, Git Blame,
 documentation, diagnostics, completion, Quick Fix, Find, Rename, Inline Chat,
 menus, breadcrumb pickers, debug exceptions and notifications. Peek titles,
@@ -313,8 +336,6 @@ results, previews and pinned lines share that fill. In gradient mode, popup
 inputs reveal the same surface through their borders. Moving a popup or
 scrolling the code beneath it leaves its color unchanged.
 
-Menus, pickers, Quick Fix, Peek and completion lists use `#2F3768` for the
-current row. Popup borders use `#5D6D9A` and focus outlines use `#9DA9FF`.
 Native macOS menus and dialogs keep their system appearance.
 
 In gradient mode, floating editors, Settings, onboarding and Accessible View
@@ -333,16 +354,10 @@ When a header pins over code, it uses an opaque `#2C255B` backing under that tin
 
 Extension updates have an inset notice. In gradient mode, the Preview badge in
 extension details uses a muted violet fill (`#6A6196`). Ordinary input fields,
-dropdowns and the Chat input in the secondary sidebar share a muted
-blue-violet fill (`#303453`). Chat and filter
-placeholders stay at `#929FC1`. Inline code in gradient-mode popups uses a
-translucent iris tint (`#9DA9FF24`). Settings and solid mode keep the
-violet-gray code background (`#464A6C`). Inlay hints use a lighter blue-gray
-(`#BBC0DA`).
-
-In solid mode, the sidebar title follows `NeoTreeTitleBar`, the tab strip
-and inactive tabs follow `TabLine`, and the standard status bar follows
-`StatusLine`. Editor splits and panel dividers use `WinSeparator`.
+dropdowns and the Chat input in the secondary sidebar share `#271F50`.
+Chat and filter placeholders stay at `#929FC1`. Inline code uses `#463B72`,
+except in gradient-mode popups where it uses a translucent tint (`#9DA9FF24`).
+Inlay hints use `#BBC0DA`.
 
 In gradient mode, both sidebar titles, the panel title, single editor titles
 and multi-tab strips share a translucent vertical gradient. Inactive tabs
@@ -377,11 +392,10 @@ Python's standard library. The background manager uses VS Code and Node built-in
 with no runtime package dependencies. Local validation fixtures are excluded
 from the VSIX.
 
-`ports/vscode/extension/managed-appearance.json` defines the managed
-appearance fields in native settings format. The runtime and generator read
-the same definition. The VSIX bundles it under `background/`, and the exported
-settings example adds the manually selected theme as a reference. Conditional
-restoration and legacy migration rules remain in the background manager.
+`ports/vscode/extension/managed-appearance.json` defines the title bar and
+seven transparent canvases. The build packages this file unchanged and adds
+the manually selected theme to the settings example. Conditional restoration
+and legacy migration rules remain in the background manager.
 
 ## References
 

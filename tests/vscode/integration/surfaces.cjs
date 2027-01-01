@@ -30,7 +30,7 @@ async function checkPickers(page) {
     });
     console.log(name, sample);
     assert.equal(sample.value, prefix, name);
-    assert.equal(sample.fill, 'rgb(50, 51, 102)', name);
+    assert.equal(sample.fill, 'rgb(53, 43, 101)', name);
     assert.equal(sample.image, 'none', name);
     assert.equal(sample.input, 'rgba(0, 0, 0, 0)', name);
   };
@@ -89,8 +89,8 @@ async function explorerRowColors(page) {
   await tree.press('ArrowDown');
   const focused = tree.locator('[role="treeitem"].focused');
   assert.equal(await focused.getAttribute('aria-selected'), 'false', 'ArrowDown must focus an unselected row');
-  await sample('keyboard focus', focused, '#9DA9FF24');
-  await sample('keyboard focus outline color', focused, '#9DA9FF', 'outlineColor');
+  await sample('keyboard focus', focused, '#C6A9FF24');
+  await sample('keyboard focus outline color', focused, '#C6A9FF', 'outlineColor');
   await sample('keyboard focus outline style', focused, 'solid', 'outlineStyle');
   await sample('keyboard focus outline width', focused, '1px', 'outlineWidth');
 
@@ -101,7 +101,7 @@ async function explorerRowColors(page) {
     const layers = () => [list, rows, element].map(node => getComputedStyle(node).backgroundColor)
       .filter(color => color !== 'rgba(0, 0, 0, 0)');
     const reference = document.createElement('span').style;
-    reference.color = '#9DA9FF40';
+    reference.color = '#C6A9FF40';
     const observations = [];
     for (const [name, targets] of [
       ['selected row', [element]], ['rows container', [rows]],
@@ -235,9 +235,13 @@ async function main() {
       const popup = nativeColor('--vscode-editorWidget-background');
       const popupSelection = nativeColor('--vscode-quickInputList-focusBackground');
       const popupBorder = nativeColor('--vscode-editorWidget-border');
-      if (popup !== 'rgb(50, 51, 102)' || popupSelection !== 'rgb(47, 55, 104)' ||
-          popupBorder !== 'rgb(93, 109, 154)') {
+      if (popup !== 'rgb(53, 43, 101)' || popupSelection !== 'rgb(81, 65, 131)' ||
+          popupBorder !== 'rgb(121, 105, 172)') {
         throw new Error('Expected the Iris fixed popup palette');
+      }
+      if (nativeColor('--vscode-input-background') !== 'rgb(39, 31, 80)' ||
+          nativeColor('--vscode-focusBorder') !== 'rgb(198, 169, 255)') {
+        throw new Error('Expected shared violet inputs and focus outlines');
       }
       const clear = 'rgba(0, 0, 0, 0)';
       const selected = 'rgba(157, 169, 255, 0.19)';
@@ -305,6 +309,7 @@ async function main() {
         ['editor-message', ['part editor', 'monaco-editor', 'monaco-editor-overlaymessage', 'message'], popup],
         ['callout', ['spotlight-callout'], popup],
         ['extension-notice', ['extensions-viewlet', 'header', 'notification-container view-notification'], 'rgb(54, 57, 96)'],
+        ['active-rail-item', ['part activitybar', 'action-item checked', 'active-item-indicator'], selected],
         ['extension-selection', ['extensions-viewlet', 'extensions-list', 'monaco-list', 'monaco-list-row selected'], inactive],
         ['current-line', ['part editor', 'monaco-editor focused', 'view-overlays', 'current-line'], lineTint],
         ['current-gutter', ['part editor', 'monaco-editor', 'margin-view-overlays', 'current-line current-line-margin'], lineTint],

@@ -11,32 +11,19 @@
   --iris-rail-background: var(--iris-chrome-gradient), var(--iris-sidebar);
   --iris-panel: linear-gradient(180deg, {{PANEL_TOP}}, {{PANEL_BOTTOM}});
   --iris-unfocused: {{UNFOCUSED}};
+  /* Inherit native control colors. Only change canvases and overlays. */
   --vscode-editor-background: transparent !important;
   --vscode-sideBar-background: transparent !important;
   --vscode-sideBarSectionHeader-background: transparent !important;
   --vscode-panel-background: transparent !important;
   --vscode-editorGroup-emptyBackground: transparent !important;
-  --vscode-editorGroupHeader-tabsBackground: {{editorGroupHeader.tabsBackground}} !important;
-  --vscode-editorGroupHeader-noTabsBackground: {{editorGroupHeader.noTabsBackground}} !important;
-  --vscode-tab-activeBackground: {{tab.activeBackground}} !important;
-  --vscode-tab-inactiveBackground: {{tab.inactiveBackground}} !important;
-  --vscode-tab-unfocusedActiveBackground: {{tab.unfocusedActiveBackground}} !important;
-  --vscode-tab-unfocusedInactiveBackground: {{tab.unfocusedInactiveBackground}} !important;
-  --vscode-scrollbarSlider-background: {{scrollbarSlider.background}} !important;
-  --vscode-scrollbarSlider-hoverBackground: {{scrollbarSlider.hoverBackground}} !important;
-  --vscode-scrollbarSlider-activeBackground: {{scrollbarSlider.activeBackground}} !important;
+  --vscode-tab-activeBackground: {{ACTIVE_TINT}} !important;
+  --vscode-tab-unfocusedActiveBackground: {{INACTIVE_TAB_TINT}} !important;
   --vscode-breadcrumb-background: transparent !important;
   --vscode-notebook-editorBackground: transparent !important;
   --vscode-notebook-cellEditorBackground: transparent !important;
-  --vscode-editorWidget-background: {{editorWidget.background}} !important;
-  --vscode-editorSuggestWidget-background: {{editorSuggestWidget.background}} !important;
-  --vscode-editorHoverWidget-background: {{editorHoverWidget.background}} !important;
-  --vscode-quickInput-background: {{quickInput.background}} !important;
-  --vscode-menu-background: {{menu.background}} !important;
-  --vscode-notifications-background: {{notifications.background}} !important;
-  --vscode-editorWidget-border: {{editorWidget.border}} !important;
-  --vscode-editorSuggestWidget-border: {{editorSuggestWidget.border}} !important;
-  --vscode-editorHoverWidget-border: {{editorHoverWidget.border}} !important;
+  --vscode-notebook-selectedCellBackground: {{ACTIVE_TINT}} !important;
+  --vscode-commandCenter-background: {{COMMAND_TINT}} !important;
   background: var(--iris-background) center / 100% 100% no-repeat !important;
 }
 
@@ -180,7 +167,7 @@
   }
 
   &:focus-within .monaco-list-row.selected {
-    background-color: {{list.activeSelectionBackground}} !important;
+    background-color: {{ACTIVE_TINT}} !important;
   }
 }
 
@@ -214,7 +201,7 @@
   }
 
   &:focus-within > .monaco-scrollable-element > :is(.monaco-list-rows, .monaco-tree-sticky-container) > .monaco-list-row.selected {
-    --iris-row-state: {{list.activeSelectionBackground}};
+    --iris-row-state: {{ACTIVE_TINT}};
   }
 
   &:focus > .monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused,
@@ -364,7 +351,11 @@
   color: var(--vscode-editorError-foreground);
 }
 
-/* Paint a single tint, even when connected tabs have a separate fill. */
+/* Keep the image visible through the active rail item and connected tabs. */
+.monaco-workbench .part.activitybar .action-item.checked .active-item-indicator {
+  background-color: {{ACTIVE_TINT}} !important;
+}
+
 .monaco-workbench .part.editor .editor-group-container .tab {
   --iris-tab: var(--vscode-tab-inactiveBackground);
   background-color: var(--iris-tab) !important;
@@ -374,12 +365,12 @@
   }
 
   &:is(.active, .selected) {
-    --iris-tab: {{tab.activeBackground}};
+    --iris-tab: {{ACTIVE_TINT}};
   }
 }
 
 .monaco-workbench .part.editor .editor-group-container:not(.active) .tab:is(.active, .selected) {
-  --iris-tab: {{tab.unfocusedActiveBackground}};
+  --iris-tab: {{INACTIVE_TAB_TINT}};
 }
 
 .monaco-workbench.modern-ui-tabs .part.editor .editor-group-container .tab:has(> .tab-fill) {
@@ -440,13 +431,13 @@
 .monaco-workbench .part.editor:not(.modal-editor-part) .editor-instance:has(> .settings-editor),
 .monaco-workbench .onboarding-a-card,
 .monaco-workbench .accessible-view {
-  background-color: {{FLOATING_SURFACE}} !important;
+  background-color: {{welcomePage.tileBackground}} !important;
   background-image: var(--iris-background) !important;
   background-size: 100% 100% !important;
 
   /* Nested controls in Settings and onboarding reuse the editor color. */
   &:is(.modal-editor-part, .editor-instance, .onboarding-a-card) {
-    --vscode-editor-background: {{FLOATING_SURFACE}} !important;
+    --vscode-editor-background: {{welcomePage.tileBackground}} !important;
   }
 }
 
@@ -480,7 +471,7 @@
 }
 
 .monaco-workbench .settings-editor .settings-toc-wrapper .monaco-list-row.selected {
-  background-color: {{list.activeSelectionBackground}} !important;
+  background-color: {{ACTIVE_TINT}} !important;
 }
 
 /* Quick Fix uses the list hover color. Breadcrumbs and unfocused Peek
