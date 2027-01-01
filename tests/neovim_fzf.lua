@@ -13,7 +13,7 @@ local function check(provider)
   for key, expected in pairs({
     hl = "#9DA9FF",
     ["hl+"] = "#D2B5FF",
-    ["bg+"] = "#413E7A",
+    ["bg+"] = "#2F3768",
     border = "#5D6D9A",
     separator = "#6E6A92",
     prompt = "#9DA9FF",

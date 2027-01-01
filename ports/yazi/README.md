@@ -35,7 +35,7 @@ and execute permissions use `warning`, `error`, and `added`; images, media,
 archives, and documents use `preprocessor`, `warning`, `constant`, and `added`.
 The current row and parent row set only their backgrounds, preserving filename
 colors. Current rows, active tabs and menu selections share `terminal_raised`
-(`#413E7A`), including the picker, completions, tasks and help. Parent rows
+(`#2F3768`), including the picker, completions, tasks and help. Parent rows
 and inactive tabs use `terminal_inactive` (`#37316A`). The optional Git plugin reads
 `[git]` for file status colors, including blue modifications and yellow untracked files.
 

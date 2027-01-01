@@ -63,12 +63,12 @@ local function load(transparent, italic)
   local fzf = vim.g.fzf_colors
   assert(hl(fzf.hl[2]).fg == 0x9DA9FF)
   assert(hl(fzf["hl+"][2]).fg == 0xD2B5FF)
-  assert(hl(fzf["bg+"][2]).bg == 0x413E7A)
+  assert(hl(fzf["bg+"][2]).bg == 0x2F3768)
   for _, group in ipairs({
     "PmenuSel", "PmenuMatchSel", "BlinkCmpMenuSelection",
     "BlinkCmpDocCursorLine", "NoicePopupmenuSelected",
   }) do
-    assert(hl(group).bg == 0x413E7A, group)
+    assert(hl(group).bg == 0x2F3768, group)
   end
   assert(hl("Visual").bg == 0x3F499D)
   assert(hl("BlinkCmpLabelMatch").fg == 0xE1D6FF)

@@ -22,8 +22,8 @@ for _, transparent in ipairs({ true, false }) do
   end
   for name, expected in pairs({
     LspReferenceText = 0x343568, LspReferenceRead = 0x2A3E6F, LspReferenceWrite = 0x1D4860,
-    Visual = 0x3F499D, VisualNOS = 0x37316A, QuickFixLine = 0x413E7A,
-    PmenuSel = 0x413E7A, PmenuMatchSel = 0x413E7A, BlinkCmpMenuSelection = 0x413E7A,
+    Visual = 0x3F499D, VisualNOS = 0x37316A, QuickFixLine = 0x2F3768,
+    PmenuSel = 0x2F3768, PmenuMatchSel = 0x2F3768, BlinkCmpMenuSelection = 0x2F3768,
     MatchParen = 0x60559A, DiffText = 0x465783, DiffTextAdd = 0x1D5B5B,
     GitSignsAddInline = 0x1D5B5B, GitSignsDeleteInline = 0x73385A,
     GitSignsChangeInline = 0x1D5B5B, GitSignsChangeLnInline = 0x465783,

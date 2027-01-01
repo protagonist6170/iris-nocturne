@@ -4,7 +4,7 @@ Install [iris-nocturne.theme](iris-nocturne.theme) under `themes/` in the btop
 configuration directory and select `color_theme = "iris-nocturne"`. Keep panel
 layout, transparency, and save-on-exit settings in your btop config. Meters
 use `terminal_surface` (`#36325D`), and selected or followed process rows use
-`terminal_raised` (`#413E7A`). Set `theme_background = false` in btop's config
+`terminal_raised` (`#2F3768`). Set `theme_background = false` in btop's config
 to let its main area inherit the terminal background.
 
 Panel borders have their own colors. CPU uses `#7982BF`, memory `#7794BE`,

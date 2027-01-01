@@ -23,11 +23,11 @@ border_style = { fg = "#6E6A92" }
 
 [indicator]
 parent = { bg = "#37316A" }
-current = { bg = "#413E7A" }
+current = { bg = "#2F3768" }
 preview = { underline = true }
 
 [tabs]
-active = { fg = "#F4F2F9", bg = "#413E7A", bold = true }
+active = { fg = "#F4F2F9", bg = "#2F3768", bold = true }
 inactive = { fg = "#B1B6D0", bg = "#37316A" }
 
 [git]
@@ -84,14 +84,14 @@ border = { fg = "#5D6D9A" }
 title = { fg = "#9CBFFF" }
 body = {}
 list = {}
-btn_yes = { fg = "#F4F2F9", bg = "#413E7A" }
+btn_yes = { fg = "#F4F2F9", bg = "#2F3768" }
 btn_no = {}
 
 [spot]
 border = { fg = "#5D6D9A" }
 title = { fg = "#9CBFFF" }
 tbl_col = { fg = "#C9A1FE" }
-tbl_cell = { fg = "#E1D6FF", bg = "#413E7A" }
+tbl_cell = { fg = "#E1D6FF", bg = "#2F3768" }
 
 [notify]
 title_info = { fg = "#8ABFFF" }
@@ -100,30 +100,30 @@ title_error = { fg = "#FF7C96" }
 
 [pick]
 border = { fg = "#5D6D9A" }
-active = { fg = "#F4F2F9", bg = "#413E7A", bold = true }
+active = { fg = "#F4F2F9", bg = "#2F3768", bold = true }
 inactive = {}
 
 [input]
 border = { fg = "#9DA9FF" }
 title = {}
 value = {}
-selected = { fg = "#F4F2F9", bg = "#413E7A" }
+selected = { fg = "#F4F2F9", bg = "#2F3768" }
 
 [cmp]
 border = { fg = "#5D6D9A" }
-active = { fg = "#F4F2F9", bg = "#413E7A" }
+active = { fg = "#F4F2F9", bg = "#2F3768" }
 inactive = {}
 
 [tasks]
 border = { fg = "#5D6D9A" }
 title = {}
-hovered = { fg = "#F4F2F9", bg = "#413E7A", bold = true }
+hovered = { fg = "#F4F2F9", bg = "#2F3768", bold = true }
 
 [help]
 border = { fg = "#5D6D9A" }
 chord = { fg = "#C9A1FE" }
 action = { fg = "#D2B5FF" }
-hovered = { fg = "#F4F2F9", bg = "#413E7A", bold = true }
+hovered = { fg = "#F4F2F9", bg = "#2F3768", bold = true }
 
 [filetype]
 rules = [

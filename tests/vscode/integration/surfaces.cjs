@@ -235,7 +235,7 @@ async function main() {
       const popup = nativeColor('--vscode-editorWidget-background');
       const popupSelection = nativeColor('--vscode-quickInputList-focusBackground');
       const popupBorder = nativeColor('--vscode-editorWidget-border');
-      if (popup !== 'rgb(50, 51, 102)' || popupSelection !== 'rgb(65, 62, 122)' ||
+      if (popup !== 'rgb(50, 51, 102)' || popupSelection !== 'rgb(47, 55, 104)' ||
           popupBorder !== 'rgb(93, 109, 154)') {
         throw new Error('Expected the Iris fixed popup palette');
       }

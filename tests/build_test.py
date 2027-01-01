@@ -127,7 +127,7 @@ class BuildTest(unittest.TestCase):
             )
 
         canvas = vs["editor.background"]
-        selected = over(vs["list.activeSelectionBackground"], canvas)
+        selected = vs["menu.selectionBackground"]
         ghostty = dict(
             line.split(" = ", 1)
             for line in outputs["ghostty/themes/iris-nocturne"]
@@ -296,7 +296,7 @@ class BuildTest(unittest.TestCase):
         for key, value in {
             "hl": "#9DA9FF",
             "hl+": "#D2B5FF",
-            "bg+": "#413E7A",
+            "bg+": "#2F3768",
             "border": "#5D6D9A",
             "preview-border": "#5D6D9A",
             "separator": "#6E6A92",
@@ -332,7 +332,7 @@ class BuildTest(unittest.TestCase):
             yazi_theme["indicator"]["current"],
             {"bg": colors["terminal_raised"]},
         )
-        self.assertEqual(colors["terminal_raised"], "#413E7A")
+        self.assertEqual(colors["terminal_raised"], "#2F3768")
         for section, key in {
             "tabs": "active",
             "pick": "active",

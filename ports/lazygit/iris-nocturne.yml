@@ -9,7 +9,7 @@ gui:
     searchingActiveBorderColor: ["#C9A1FE", "bold"]
     optionsTextColor: ["#9CBFFF"]
     selectedLineFgColor: ["bold"]
-    selectedLineBgColor: ["#413E7A"]
+    selectedLineBgColor: ["#2F3768"]
     inactiveViewSelectedLineBgColor: ["#37316A"]
     cherryPickedCommitFgColor: ["#2C255B"]
     cherryPickedCommitBgColor: ["#8ACFF5"]

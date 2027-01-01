@@ -168,7 +168,7 @@ argument there too. These snippets do not change `use-fzf-default-opts` or
 out of completion. Put personal color overrides after theme loading.
 
 Normal, preview, and gutter backgrounds inherit the terminal. The current row
-uses `terminal_raised` (`#413E7A`) with `constant` (`#D2B5FF`) for its matched
+uses `terminal_raised` (`#2F3768`) with `constant` (`#D2B5FF`) for its matched
 characters. Other matches, the prompt and the pointer use `accent` (`#9DA9FF`).
 Multi-select markers use `keyword`. The outer and preview borders use
 `terminal_float_border` (`#5D6D9A`). The prompt separator keeps
